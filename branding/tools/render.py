@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generate the Luán branding images from their sources (D-023).
+"""Generate the Luana branding images from their sources (D-023).
 
 Usage:    python3 branding/tools/render.py
 Requires: rsvg-convert, Python 3 with Pillow and NumPy; the Inter font for the preview.
 
 Produces:
-  branding/logo/luan-logo-{256,96}.png
-  branding/logo/luan-logo-dark-256.png   (dark variant, for light backgrounds)
+  branding/logo/luana-logo-{256,96}.png
+  branding/logo/luana-logo-dark-256.png   (dark variant, for light backgrounds)
   branding/grub-theme/{logo,background}.png
   branding/grub-theme/select_{nw,n,ne,w,c,e,sw,s,se}.png
   branding/grub-theme/terminal_box_{nw,n,ne,w,c,e,sw,s,se}.png
@@ -22,7 +22,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 BRANDING_DIR = Path(__file__).resolve().parents[1]
-LOGO_SVG = BRANDING_DIR / "logo" / "luan-logo.svg"
+LOGO_SVG = BRANDING_DIR / "logo" / "luana-logo.svg"
 THEME_DIR = BRANDING_DIR / "grub-theme"
 PREVIEWS_DIR = BRANDING_DIR / "previews"
 
@@ -130,15 +130,15 @@ def preview(background_image: Image.Image) -> Image.Image:
 
     draw.text(
         (width / 2, logo_top + 116 + 18),
-        "Luán",
+        "Luana",
         font=font("SemiBold", 28),
         fill=TEXT_COLOR,
         anchor="mm",
     )
 
     entries = [
-        "Luán",
-        "Luán (previous version)",
+        "Luana",
+        "Luana (previous version)",
         "Windows Boot Manager",
         "UEFI Firmware Settings",
     ]
@@ -200,13 +200,13 @@ def main() -> None:
     """Render every branding image."""
     PREVIEWS_DIR.mkdir(exist_ok=True)
     for size_px in (256, 96):
-        output = BRANDING_DIR / "logo" / f"luan-logo-{size_px}.png"
+        output = BRANDING_DIR / "logo" / f"luana-logo-{size_px}.png"
         render_svg(LOGO_SVG, output, size_px)
 
     # Dark variant of the same logo, for light backgrounds (e.g. README on GitHub)
     dark_svg = PREVIEWS_DIR / "logo-dark.svg"
     dark_svg.write_text(LOGO_SVG.read_text().replace("#FFFFFF", LOGO_ON_LIGHT_COLOR))
-    render_svg(dark_svg, BRANDING_DIR / "logo" / "luan-logo-dark-256.png", 256)
+    render_svg(dark_svg, BRANDING_DIR / "logo" / "luana-logo-dark-256.png", 256)
     dark_svg.unlink()
     render_svg(LOGO_SVG, THEME_DIR / "logo.png", 96)
 

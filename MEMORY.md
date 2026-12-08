@@ -11,7 +11,8 @@ describes only the current state; the history of each choice is in the git commi
 
 ## 1. Basic requirements
 
-Set by the user (2026-11-11 to 2026-11-13).
+Set by the user (2026-11-11 to 2026-11-13; application model changed on 2026-12-08:
+R-29…R-31, R-34, R-37…R-41, R-43…R-47).
 
 | ID | Requirement |
 |---|---|
@@ -20,8 +21,8 @@ Set by the user (2026-11-11 to 2026-11-13).
 | R-04 | Keep support for the main modern hardware (audio, Bluetooth, Wi‑Fi, GPU, etc.) in the kernel and firmware. |
 | R-05 | Architectures: **mobile ARM** (smartphones, tablets) and **Intel/AMD desktop**. |
 | R-09 | Each application is a process that can have subprocesses; its windows belong to its own process (shell and panels included). |
-| R-10 | All system dialogs are replaced by predefined dialogs of the system, built with the native framework. |
-| R-11 | Each application declares in its `package.json` name, metadata and the native APIs it requires, also as an extra security layer. |
+| R-10 | All system dialogs are replaced by predefined dialogs of the system, built with `systemui`. |
+| R-11 | Each application declares in its `package.json` name, metadata and the native APIs it requires, also as an extra security layer; the user then grants them one by one (R-45). |
 | R-12 | Each application has basic system APIs: filesystem, devices, windows, system services. |
 | R-13 | An application can request root access from its `package.json` and/or through dedicated APIs. |
 | R-14 | The system must be **secure**. |
@@ -39,20 +40,25 @@ Set by the user (2026-11-11 to 2026-11-13).
 | R-26 | **Desktop:** boot from both UEFI and legacy BIOS, with the same image. |
 | R-27 | **Encryption without TPM:** the data partition must work on older PCs without a TPM chip too. |
 | R-28 | **Desktop processors:** all 64-bit x86 processors (baseline x86-64 instructions). |
-| R-29 | **App APIs as objects in the script context**, like the `chrome.*` APIs of extensions: apps reach them from a global object, without importing them. |
-| R-30 | **Dynamic script loading with `include("url")`** and its counterpart **`includeAsync("url")`**, not with the language's own module system. Each included script exposes its symbols to the includer through its exports; included scripts are cached; cyclic imports are prevented. |
-| R-31 | **Isolated root for each app:** scripts, images and other resources are loaded only from there, with a dedicated protocol (`app://`), and only the app itself can access its own resources. External files only through the filesystem system APIs. |
+| R-29 | **System APIs as modules, the Electron way:** the system APIs are modules imported by the app's main script like any other module (`import { readText } from "luana/fs"`); `electron` and Node's modules (`fs`, `node:fs`…) are their compatibility names. No protocols of our own (the user's choice, 2026-12-08). |
+| R-30 | **Standard modules with named exports:** scripts are loaded with the language's `import` (static) and `import()` (dynamic) and expose their symbols with named `export`s; each module runs once and is cached; cyclic imports are forbidden; no code from the network (the user's choice, 2026-12-08, replacing `include()` and `includeAsync()`). |
+| R-31 | **Isolated root for each app:** the app's pages, scripts, images and other resources are loaded from its own files with `file://`, as in Electron; only the app itself can see its own files, and it reaches other files only through the filesystem APIs, within its permissions. |
 | R-32 | **Design:** a hybrid of Windows 11, macOS Big Sur and Xiaomi MIUI. |
-| R-33 | **Interoperability between devices:** the devices running Luán, desktop and mobile, cooperate as a single ecosystem, on the model of Apple's. |
-| R-34 | **UI framework `systemui`:** our own framework to build graphical interfaces (buttons, headers, footers, text fields and everything an interface needs), reached as `system.ui.*` like the other APIs (R-29). An app that wants it declares `systemui` in its `package.json`. Developers can create their own custom components. Apps (system apps included) do not write HTML: interfaces are written in Lua or XML (R-40), with a class and event model; the framework owns the component tree and its removal. |
-| R-35 | **Class and event model for the APIs:** the system APIs (`system.*`) also follow the class and event model, like `system.ui`. |
-| R-36 | **Developer guides:** a documentation folder of indexed Markdown pages for `systemui`, organized by component, written as a real guide for programmers on how to build interfaces with the framework; the same kind of guide for all the system APIs (`system.*`), organized by namespace. |
-| R-37 | **Native interface, Lua as the main language:** applications do not run on a web engine. The main script of every app is written in **object-oriented Lua**; Lua is the main language of the project for apps, shell and system interfaces. |
-| R-38 | **Own graphics framework on EGL**, the same on desktop and mobile, that draws the components of `systemui`. |
-| R-39 | **App formats:** an app is a **folder** whose resources are reached with `app://` (R-31), or a **`.pak` package** (a zip archive with the `.pak` extension). |
-| R-40 | **Component descriptions** either in a Lua script or in **XML**, Android-layout style. |
+| R-33 | **Interoperability between devices:** the devices running Luana, desktop and mobile, cooperate as a single ecosystem, on the model of Apple's. |
+| R-34 | **UI library `systemui`:** our own library of interface components (buttons, headers, footers, text fields and everything an interface needs) with the system style, usable as HTML tags and imported from `luana/ui` like the other APIs (R-29). An app that wants it declares `systemui` in its `package.json`. Developers can create their own custom components. Class and event model; the library owns the lifecycle of its components and their removal. |
+| R-35 | **Class and event model for the APIs:** the system APIs (`luana/…` modules) also follow the class and event model, like `luana/ui`. |
+| R-36 | **Developer guides:** a documentation folder of indexed Markdown pages for `systemui`, organized by component, written as a real guide for programmers on how to build interfaces with the library; the same kind of guide for all the system APIs (`luana/…`), organized by module. |
+| R-37 | **Web applications:** every app, shell, system dialogs and setup included, is a **web app** written in TypeScript (R-46), HTML and CSS and run by **WPE WebKit** from the project's fork, with our own APIs (`luana/…` modules) in place of Node.js and Electron; we manage the engine ourselves. Lua is no longer used (the user's choice, 2026-12-08). |
+| R-38 | **Graphics on EGL**, the same on desktop and mobile: WebKit draws every app with the GPU through EGL and OpenGL ES. |
+| R-39 | **App formats:** an app is a **folder** (in developer mode) or an **asar archive**, Electron's package format, signed by the project's tools (the user's choice, 2026-12-08, replacing `.pak`). |
+| R-40 | **Interfaces described in HTML and CSS**, with the `systemui` components as tags; no layout language of our own. |
 | R-42 | **Release images:** besides being buildable, the project publishes ready-to-use files: an installation image for desktops and a flashable image for each supported mobile device (D-056). |
-| R-41 | **WebKit** is the base for web views and for a future web browser; on mobile another library may be used if needed, but the goal is a single system on both kinds of device (WPE WebKit chosen, D-051). |
+| R-41 | **WebKit** is the base for every app, for web views and for the web browser; on mobile another library may be used if needed, but the goal is a single system on both kinds of device (WPE WebKit chosen, D-051). |
+| R-43 | **Memory: close the gap with Electron.** Web apps must use much less memory than the same app on Electron: one engine shared by all apps, no Node.js, apps in the background frozen and their memory given back; measured, with a budget per app (D-063). |
+| R-44 | **Electron apps without Electron:** existing Electron apps can run through a compatibility layer that re-implements the Electron and Node.js APIs on top of the `luana` modules, with a porting tool; Node's native modules are emulated too (D-064). |
+| R-47 | **Electron's architecture for every app:** a main script that uses the system APIs and opens the windows, pages that do not see the system APIs, and preload scripts, `contextBridge` and IPC between them; a Luana app and an Electron app have the same structure (the user's choice, 2026-12-08, D-049). |
+| R-45 | **Permissions granted by the user:** at an app's first launch the system shows the permissions it asks for (its own, and those behind the Node.js and Electron APIs it uses); the user can deselect each one, and revoke any of them at any time from the system settings (D-065). |
+| R-46 | **TypeScript** in place of JavaScript, for apps, shell and system interfaces (D-066). |
 
 ---
 
@@ -66,7 +72,8 @@ Set by the user (2026-11-11 to 2026-11-13).
   - each app runs in a sandbox (`bubblewrap` + `seccomp` filter), with filesystem,
     network and devices denied by default;
   - the permissions declared in `package.json` are an **upper bound**: the broker
-    grants them only after installation/approval by the user;
+    grants only those the user approved at the app's first launch, and stops
+    granting one as soon as it is revoked (R-45, D-065);
   - root (R-13) never gives the app a root shell: the broker performs specific
     privileged operations on its behalf, after confirmation with a system dialog, and
     records them in the audit log.
@@ -76,37 +83,36 @@ Set by the user (2026-11-11 to 2026-11-13).
 ### D-006 — System dialogs through portals · `confirmed` (2026-11-11)
 - **What:** our own `xdg-desktop-portal` backend and polkit agent show the requests
   (file selection, permissions, password, authentication) as system dialogs of the
-  shell, built with the native framework (D-054).
+  shell, built with `systemui` (D-054).
 - **Why:** R-10. It is the point where toolkits and the system services already ask for
-  an interaction; replacing it there also covers software not written for Luán.
+  an interaction; replacing it there also covers software not written for Luana.
 
 ### D-007 — Own Wayland compositor · `confirmed` (2026-11-11)
-- **What:** a minimal compositor written for Luán, in Rust on Smithay (D-013).
-  Each app window is a separate Wayland surface; the shell (a native app of the
-  framework, D-054) draws panels and decorations through *layer-shell* and decides
+- **What:** a minimal compositor written for Luana, in Rust on Smithay (D-013).
+  Each app window is a separate Wayland surface; the shell (a web app like the
+  others, D-054) draws panels and decorations through *layer-shell* and decides
   window layout and animations through a private compositor ↔ shell protocol.
-- **Why:** R-14 and the animations of the framework (D-050): windows isolated per
+- **Why:** R-14 and the system animations (D-050): windows isolated per
   process, animations under the control of the shell.
 - **Discarded alternatives:** a single process drawing every app (weak isolation), an
   existing compositor (little control over animations).
 
 ### D-009 — Desktop boot menu: GRUB 2 with own theme · `confirmed` (2026-11-11)
-- **What:** GRUB 2 (UEFI, and BIOS with the same disk, D-059) with a Luán theme:
+- **What:** GRUB 2 (UEFI, and BIOS with the same disk, D-059) with a Luana theme:
   centered menu, logo at the top, own background and fonts (D-023, in the image since
   D-060). Windows and other systems are found by GRUB itself at every boot (D-060).
 - **Secure Boot:** with no upstream distribution there is no `shim` already signed by
-  Microsoft. Initial phase: Luán keys enrolled by the user
+  Microsoft. Initial phase: Luana keys enrolled by the user
   (MOK) during installation; getting a shim signed by Microsoft is a long-term goal.
-- **Logo:** the Luán logo (D-062), an SVG exported to PNG for the theme.
+- **Logo:** the Luana logo (D-062), an SVG exported to PNG for the theme.
 - **Why:** R-18. GRUB supports graphical themes, multiboot and Secure Boot.
 - **Discarded alternatives:** systemd-boot (no graphical theme); rEFInd (to be
   re-evaluated if GRUB turns out awkward to integrate).
 
 ### D-010 — Desktop installation medium · `confirmed` (2026-11-11)
 - **What:** a hybrid `.iso` installation image (D-056), for USB sticks and DVDs, that starts only the bare minimum (kernel,
-  compositor, Lua runtime and framework, broker) and opens the installation wizard
-  directly (a native app, D-054); no user session or apps. No web engine on the
-  medium.
+  compositor, app host with WPE WebKit, broker) and opens the installation wizard
+  directly (a web app like the others, D-054); no user session or other apps.
 - **Why:** R-17 and R-19. The wizard needs the graphics stack running, so the
   installation environment has to boot; it stays a closed environment dedicated to
   installation, not a usable live system.
@@ -126,10 +132,10 @@ Set by the user (2026-11-11 to 2026-11-13).
   model); fastboot only (less comfortable where a recovery is already installed).
 
 ### D-012 — System built from source with Yocto/OpenEmbedded · `confirmed` (2026-11-11)
-- **What:** every component (toolchain, libc, libraries, WebKit, Skia, kernel) is compiled
+- **What:** every component (toolchain, libc, libraries, WebKit, kernel) is compiled
   from source with Yocto/OpenEmbedded, on the current LTS branch. Our code lives in own
-  layers: `meta-luan` (common user space, the same on all platforms),
-  `meta-luan-desktop` and `meta-luan-mobile` (hardware layer, D-014), plus
+  layers: `meta-luana` (common user space, the same on all platforms),
+  `meta-luana-desktop` and `meta-luana-mobile` (hardware layer, D-014), plus
   one layer for each mobile device.
 - **Discarded alternatives:** Buildroot (struggles with WebKit and with many
   devices), own tool in Rust (all to be written and maintained).
@@ -140,14 +146,14 @@ Set by the user (2026-11-11 to 2026-11-13).
   process is needed from Phase 1. For WebKit see D-019.
 
 ### D-013 — Native components in Rust · `confirmed` (2026-11-11)
-- **What:** compositor (on Smithay), Luau runtime host and graphics framework (D-049,
-  D-050), broker, system daemons and own build tools in Rust. External C/C++ libraries
-  (Luau, Skia, WPE WebKit, Mesa) are used through bindings.
+- **What:** compositor (on Smithay), app host (D-049, D-050), broker, memory manager
+  (D-063), system daemons and own build tools in Rust. External C/C++ libraries
+  (WPE WebKit with its JavaScriptCore, Mesa) are used through bindings.
 - **Why:** R-22; memory safety in the most exposed components (R-14).
 - **Discarded alternatives:** C with wlroots.
 
 ### D-014 — Single user space, per-platform hardware layer · `confirmed` (2026-11-11)
-- **What:** everything above the kernel (libc, compositor, runtime, framework, shell,
+- **What:** everything above the kernel (libc, compositor, app host, WebKit, shell,
   apps) is identical on desktop and mobile. Only the **hardware layer** changes:
   - **desktop (amd64):** mainline Linux kernel, Mesa for the GPU, linux-firmware
     firmware;
@@ -158,7 +164,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   the rest is compiled twice (amd64, arm64) without changes.
 - **Constraints:**
   - libhybris requires glibc (D-015);
-  - the framework (D-050) and WPE WebKit (D-051) must work with EGL through libhybris:
+  - WPE WebKit (D-050, D-051) must work with EGL through libhybris:
     to be checked early, it is the main technical risk on the mobile side;
   - most phones do not boot a mainline kernel: a per-device kernel or the vendor's
     Android kernel through Halium/libhybris is needed, so phones are supported only from
@@ -178,7 +184,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   dependencies, but udev/sessions/seats to be rebuilt.
 
 ### D-017 — Differentiated desktop / mobile setup · `confirmed` (2026-11-11)
-- **What:** a single setup app (native framework, D-054) with steps enabled according to
+- **What:** a single setup app (a web app, D-054) with steps enabled according to
   the platform (R-24).
   - **Desktop (from the USB image, D-010):** language → keyboard layout → time zone →
     network (optional) → disk: partitioning/formatting, next to Windows too → disk
@@ -213,25 +219,25 @@ Set by the user (2026-11-11 to 2026-11-13).
     stable version;
   - our own fixes: for known vulnerabilities without an official fix, for hardening
     (unneeded features disabled, more restrictive build options) and for the
-    integration with the framework (D-050) and the broker;
+    integration with the app host (D-050, D-055) and the broker;
   - each fix of ours, when of general interest, is proposed upstream.
 - **Why:** a diverging fork loses the official fixes, which are the vast majority of
   those available (WebKit is a project of millions of lines with a dedicated security
   team); an aligned one adds a layer of ours without giving them up.
-- **In Yocto:** the `wpewebkit` recipe of `meta-luan` points to the fork and to
+- **In Yocto:** the `wpewebkit` recipe of `meta-luana` points to the fork and to
   the tag released by us.
 - **Repository:** `aptecstudio/WebKit`, fork of `WebKit/WebKit` with all branches.
   - `main`: copy of the official one, without our changes;
-  - `luan/<version>`: our work branch, created from the stable branch
+  - `luana/<version>`: our work branch, created from the stable branch
     `webkitglib/<version>`; at each new stable release the next branch is created and
     our patches are re-applied;
   - first branch: `project-os/2.54`, from `webkitglib/2.54` (commit `2b614de`, created
     on 2026-11-11; latest official release at that date: 2.54.2). It keeps the
     project's former name (D-062): renaming it would break the clones and links that
-    already point to it; the next branches follow `luan/<version>`.
+    already point to it; the next branches follow `luana/<version>`.
 
 ### D-020 — GPL-3.0 license · `confirmed` (2026-11-11)
-- **What:** the Luán code is released under the GNU GPL v3 license (`LICENSE`
+- **What:** the Luana code is released under the GNU GPL v3 license (`LICENSE`
   file). The WebKit fork keeps WebKit's original licenses (LGPL/BSD).
 - **Why:** the user's choice; whoever modifies and distributes the system must publish
   its code, avoiding closed forks.
@@ -252,10 +258,10 @@ Set by the user (2026-11-11 to 2026-11-13).
 
 ### D-023 — Logo images and GRUB theme · `confirmed` (2026-11-11)
 - **What:**
-  - the logo (D-062) in `branding/logo/luan-logo.svg`, **monochrome white** on a dark
+  - the logo (D-062) in `branding/logo/luana-logo.svg`, **monochrome white** on a dark
     background, in the style of the elementary OS boot screen, as asked by the user;
-    exported to `luan-logo-{256,96}.png` and, in night blue for light backgrounds such
-    as the README on GitHub, to `luan-logo-dark-256.png`;
+    exported to `luana-logo-{256,96}.png` and, in night blue for light backgrounds such
+    as the README on GitHub, to `luana-logo-dark-256.png`;
   - GRUB theme in `branding/grub-theme/`: logo and name at the top, centered entries
     520 px wide, selected entry highlighted by a light semi-transparent box, countdown
     and key help at the bottom;
@@ -263,7 +269,7 @@ Set by the user (2026-11-11 to 2026-11-13).
     `rsvg-convert`, background and boxes with Pillow/NumPy); `branding/previews/`
     holds an approximate preview, which does not go into the image.
 - **Font:** Inter (OFL‑1.1 license). The `.pf2` files for GRUB are not in the
-  repository: the `luan-grub-theme` recipe downloads Inter from the official
+  repository: the `luana-grub-theme` recipe downloads Inter from the official
   project and makes them with `grub-mkfont` (Regular 14 and 18, Medium 18, SemiBold 28;
   D-060).
 - **Background:** ordered dithering instead of noise, to avoid color banding with a
@@ -283,8 +289,8 @@ Set by the user (2026-11-11 to 2026-11-13).
   images. Discarded alternative: `bitbake-setup` (new in Yocto 6.0, still poorly
   documented).
 - **Sources without poky:** OpenEmbedded-Core and bitbake directly, with our
-  `luan` distribution (`layers/meta-luan/conf/distro/luan.conf`).
-- **`luan-amd64` machine:** baseline x86-64 instructions (D-027); `linux-yocto` 6.18 LTS
+  `luana` distribution (`layers/meta-luana/conf/distro/luana.conf`).
+- **`luana-amd64` machine:** baseline x86-64 instructions (D-027); `linux-yocto` 6.18 LTS
   kernel with the reference configuration for 64-bit PCs (`common-pc-64`), UEFI boot
   with GRUB.
 - **Excluded distribution features** (reasons in the distribution file): x11,
@@ -296,7 +302,7 @@ Set by the user (2026-11-11 to 2026-11-13).
 
 ### D-025 — Kernel and firmware for desktop hardware · `confirmed` (2026-11-11)
 - **Configuration fragments** in
-  `layers/meta-luan-desktop/recipes-kernel/linux/files/`, one per area: disks and
+  `layers/meta-luana-desktop/recipes-kernel/linux/files/`, one per area: disks and
   file systems, graphics, audio, Bluetooth, Wi‑Fi, wired network, input and platform.
   147 options, all checked against the Kconfig files of Linux 6.18.
 - **Built in (=y) only the boot drivers** (NVMe, SATA, ext4, FAT, UEFI framebuffer,
@@ -305,7 +311,7 @@ Set by the user (2026-11-11 to 2026-11-13).
 - **Graphics:** Intel (i915, xe), AMD (amdgpu, the first GCN too, and radeon), NVIDIA
   only with the free nouveau driver; drivers for virtual machines (QEMU, VirtualBox,
   VMware, Hyper‑V).
-- **Firmware:** `packagegroup-luan-desktop-hw`, 27 `linux-firmware` packages plus
+- **Firmware:** `packagegroup-luana-desktop-hw`, 27 `linux-firmware` packages plus
   the Wi‑Fi frequency database; compressed with zstd.
 - **Own recipes** for what OpenEmbedded-Core does not have: Intel SOF audio firmware
   (D-039) and Intel microcode, loaded early (D-043).
@@ -321,7 +327,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   and firmware would be left out.
 
 ### D-026 — A/B partitions, boot and data partition · `confirmed` (2026-11-12)
-- **Disk layout (GPT)**, in `files/wic/luan-ab.wks.in` (`.in` extension: bitbake
+- **Disk layout (GPT)**, in `files/wic/luana-ab.wks.in` (`.in` extension: bitbake
   substitutes variables such as `${EFI_PROVIDER}` in it):
   | # | Name | Size | Contents |
   |---|---|---|---|
@@ -330,24 +336,24 @@ Set by the user (2026-11-11 to 2026-11-13).
   | 3 | `root_a` | 4 GiB | system, copy A: erofs verified by dm-verity, read-only (D-047) |
   | 4 | `root_b` | 4 GiB | system, copy B, written by updates |
   | 5 | `data` | rest | data, created on first boot, encrypted, mounted on `/var` (`/home` → `/var/home`) by the initramfs (D-044) |
-- **Slot selection:** GRUB (`files/wic/luan-grub.cfg`) boots the first valid slot
+- **Slot selection:** GRUB (`files/wic/luana-grub.cfg`) boots the first valid slot
   of `ORDER` that has not been given up; every slot has 3 boot attempts (D-058), and
   `rauc-mark-good` gives them back once the system is up. After 3 boots that did not
-  complete, it switches to the other slot. In the menu the active slot is called "Luán", the other one
-  "Luán (previous version)". `grubenv` values are `1`/`0`, like RAUC's reference
+  complete, it switches to the other slot. In the menu the active slot is called "Luana", the other one
+  "Luana (previous version)". `grubenv` values are `1`/`0`, like RAUC's reference
   layout: RAUC writes them that way, and `true`/`false` made every slot unbootable after
   the first update (found in QEMU).
 - **Updates:** RAUC (`recipes-core/rauc/files/system.conf`); bundles signed in *verity*
-  format, zstd-compressed (`luan-bundle`). The CA certificate goes into the
-  image; keys outside the repository (`LUAN_KEYS`, `tools/gen-dev-keys.sh`).
+  format, zstd-compressed (`luana-bundle`). The CA certificate goes into the
+  image; keys outside the repository (`LUANA_KEYS`, `tools/gen-dev-keys.sh`).
 - **Data partition:** created by `systemd-repart` on the free space, LUKS2, works
   without TPM (R-27). Until step 4d the key is **empty** (placeholder, data not
   protected): the setup will enroll password and recovery key, and the TPM as an extra
   method where present (step 4d and Phase 8). `e2fsprogs-mke2fs` is needed: repart
   creates and encrypts the partition but formats it with `mkfs.ext4`.
-- **EFI partition mount:** `efi.mount` (`luan-storage`) mounts it by the GPT label
+- **EFI partition mount:** `efi.mount` (`luana-storage`) mounts it by the GPT label
   `esp`, like the slots and the data partition, so every slot mounts it the same way;
-  the `/efi` directory is created at build time (`luan_efi_mountpoint`, 0700),
+  the `/efi` directory is created at build time (`luana_efi_mountpoint`, 0700),
   because the read-only system cannot create it. Discarded: an fstab line written by
   wic (it is only on the first-installation disk, not in the slot image that updates
   write) or by the recipe (the FAT serial number changes at every build).
@@ -388,71 +394,109 @@ Set by the user (2026-11-11 to 2026-11-13).
 - **Checks done:** script syntax; run on the build host; window opening checked with
   and without snap variables.
 
-### D-029 — System APIs in the global `system` object · `confirmed` (name and principle), details `proposed`
-- **What (R-29):** in the Lua context of every app there is a global **`system`**
-  object, with one sub-object per area, like `chrome.*` in extensions. Initial proposal
-  of the namespaces:
-  | Namespace | Contents |
+### D-029 — System APIs as `luana` modules of the main script · `requirement` (R-29, R-47, the user, 2026-12-08), details `proposed`
+- **What:** the system APIs are modules imported by the app's **main script** (D-049),
+  like `electron` and Node's modules in an Electron app:
+  `import { readText, writeText } from "luana/fs"`. There is no global object and no
+  protocol of our own: an app sees only what it imports. Initial list:
+  | Module | Contents |
   |---|---|
-  | `system.runtime` | information about the app, background workers and their messages |
-  | `system.windows` | create, close, move the app's windows |
-  | `system.ui` | the `systemui` component framework (R-34, D-045, D-050) |
-  | `system.process` | the app's subprocesses (R-09) |
-  | `system.fs` | files outside the app folder, within the granted limits (R-31) |
-  | `system.storage` | private, persistent app data |
-  | `system.devices` | devices (camera, audio, USB, Bluetooth…) |
-  | `system.services` | system services (network, notifications, power…) |
-  | `system.dialogs` | native system dialogs (R-10, D-054) |
-  | `system.permissions` | granted permissions, requesting new permissions |
-  | `system.root` | privileged operations mediated by the broker (R-13, D-005) |
-- **Security rule:** a namespace exists in the `system` object only if the app declared
-  it in `package.json` and the user granted it; otherwise it is `nil`, like the
-  `chrome.*` APIs not declared in the manifest (AGENTS.md §5.1). Web content in web
-  views never sees `system` (D-051).
-- **Style:** the class and event model (R-35, D-045), with waiting calls that suspend
-  the calling coroutine (D-053); errors raised with a code (`PermissionDenied`,
-  `NotFound`…).
-- **Why `system`:** the user's choice; independent of the final name of the system.
+  | `luana` | the app and its windows: `app`, `BrowserWindow`, `ipcMain`, `Menu`, `Tray`… (the `electron` module is an alias of it, D-064) |
+  | `luana/runtime` | information about the app, lifecycle events (`suspend`, `restore`, D-063), workers |
+  | `luana/ui` | the `systemui` component library, for the pages (R-34, D-045) |
+  | `luana/process` | the app's subprocesses (R-09) |
+  | `luana/fs` | files outside the app, within the granted limits (R-31) |
+  | `luana/storage` | private, persistent app data |
+  | `luana/devices` | devices (camera, audio, USB, Bluetooth…) |
+  | `luana/services` | system services (network, notifications, power…) |
+  | `luana/dialogs` | system dialogs (R-10, D-054) |
+  | `luana/permissions` | state of the app's permissions, asking again for a denied one (D-065) |
+  | `luana/root` | privileged operations mediated by the broker (R-13, D-005) |
+  | `luana/shell` | window list, launching apps, notification center: only for the shell and the system apps signed by the project (D-067) |
+- **Where they can be used (as in Electron with `contextIsolation` and the sandbox):**
+  - **main script:** every module declared in `package.json`;
+  - **preload scripts:** `luana/ipc` (`ipcRenderer`) and `contextBridge`, to expose to
+    the page only the functions the app chooses;
+  - **pages:** no system module; only `luana/ui` (pure interface code) and what the
+    preload exposes through `contextBridge`.
+- **How it works (proposed):** the main script runs in a JavaScriptCore context inside
+  the app host (D-049); the `luana` modules are built into the host, so importing one
+  needs no file and no address; each call is checked against the granted permissions
+  before it reaches the broker.
+- **Security rules:**
+  - a module the app did not declare in `package.json` does not load: the import
+    fails with `PermissionDenied`;
+  - a module declared but whose permission the user deselected or revoked loads, and
+    its calls fail with `PermissionDenied`, so the app can explain and ask again
+    (D-065);
+  - pages never reach the modules directly; remote pages get no preload at all
+    (AGENTS.md §5.4, D-049).
+- **Style:** the class and event model (R-35, D-045); waiting calls return promises
+  (D-053); errors are thrown with a code (`PermissionDenied`, `NotFound`…).
+- **Why:** the user's choice: work as Electron does, so the same knowledge and the same
+  code serve Luana apps and Electron apps; the main script holding the privileges and
+  the pages holding none is also the model Electron's own security guide recommends.
+- **Discarded alternatives:** `luana` modules importable by the pages (the previous
+  model: a protocol of our own and privileged APIs reachable from web content); a
+  global `system` object (the first model).
 - **To be defined in Phase 4:** full list of functions, in `docs/api/`.
 
-### D-030 — `include()` and `includeAsync()` · `confirmed` (principle), details `proposed`
-- **What (R-30), in Lua (D-053):**
-  - `include(url)` loads and runs a script and **returns its exports** (the table the
-    chunk returns, or its `exports` table); `includeAsync(url)` does the same while
-    suspending only the calling coroutine;
-  - the included script runs in its own scope (it does not pollute the includer's
-    variables) and sees `exports`, `include`, `includeAsync`, `class` and `system`;
-  - **cache:** each script is run only once per VM; later inclusions of the same
-    address return the same exports;
-  - **cycles:** if a script includes another one that is still loading along the same
-    chain, the inclusion fails with an `IncludeCycleError` that shows the chain (e.g.
-    `app://a.lua → app://b.lua → app://a.lua`). This also applies to `includeAsync`:
-    the chain of whoever requested the load is checked, so two asynchronous loads do
-    not stay stuck waiting for each other (the user's choice: an error, not partial
-    exports as in Node.js).
-- **Allowed addresses (proposed):** only `app://`, i.e. the app folder or `.pak` (R-31,
-  D-052); relative addresses are resolved against the including script. No scripts
-  from the network: remote code must not be able to reach the native APIs
-  (AGENTS.md §5.4). Lua's own `require` and `load` of bytecode are not available
-  (D-049).
+### D-030 — Standard modules, named exports, no cycles · `requirement` (R-30, the user, 2026-12-08), details `proposed`
+- **What (R-30):** the app's scripts are standard ES modules:
+  ```ts
+  // lib/config.ts
+  export const MAX_ITEMS = 50;
+  export function readConfig(): Config { … }
 
-### D-031 — App folder and `app://` protocol · `confirmed` (principle), details `proposed`
-- **What (R-31):** each app has an isolated root, a folder or a `.pak` file (D-052); its
-  resources are reached with **`app://` followed by the path inside it**, for example
-  `app://img/logo.png` or `app://lib/utils.lua`.
-- **Only the app accesses its own resources (the user's choice):** the same address in
-  two apps points to two different roots; an app has no way to refer to another one's
-  resources. Implementation (proposed): the `app://` resolver lives in the native host
-  of each app and is bound to its root; a web view of the app gets its own handler bound
-  to the same root (D-051).
+  // main.ts
+  import { readConfig, MAX_ITEMS } from "./lib/config.js";
+  const { Chart } = await import("./lib/chart.js"); // loaded only when needed
+  ```
+  - **named exports only**, no `export default` (the user's choice): a symbol has the
+    same name everywhere it is used, and tools can follow it;
+  - each module has its own scope and runs **once**; later imports get the same
+    module (the engine's cache);
+  - `import()` loads a module only when it is needed, returning a promise;
+  - CommonJS `require()` is accepted only for the Electron and Node.js code of ported
+    apps (D-064).
+- **Allowed module names:** relative paths, resolved inside the app's own files
+  (R-31, D-031); in the main script and in preloads also `luana` and `luana/…`
+  (D-029), Node's modules (`fs`, `node:fs`…) and `electron` (D-064); in pages also
+  `luana/ui` (D-045). **No code from the network:** a library is bundled into the app's
+  archive, so the signature covers all the code and the app works offline (AGENTS.md
+  §5.4).
+- **Cycles forbidden:** the standard allows cyclic imports, we do not. Static imports
+  can be read without running the code, so the packager (D-066) checks the whole graph
+  when it builds and when it installs an app, and fails with the chain
+  (`a.ts → b.ts → a.ts`); in developer mode the host makes the same check when it
+  loads the modules.
+- **Why:** the user's choice; it is the module system every web library, TypeScript
+  and Electron already use, it never blocks the page while loading, and the engine
+  caches and optimizes it.
+- **Discarded alternatives:** `include()` and `includeAsync()` (the first model:
+  synchronous loading blocks the page, and every library would need converting);
+  `export default` (one symbol with different names in different files).
+
+### D-031 — App root and `file://` addresses · `requirement` (R-31, the user, 2026-12-08), details `proposed`
+- **What (R-31):** as in Electron, the main script opens its windows on the app's own
+  files with `file://` (`win.loadFile("index.html")`), and pages reach images, styles
+  and scripts with relative paths. No protocol of our own (the user's choice; it
+  replaces `app://`).
+- **Only the app sees its own files (proposed):** the app's processes (host, web
+  process, network process) run in a sandbox whose file system shows only the app's
+  archive or folder, the system libraries and the shared read-only `systemui` files
+  (D-045, D-005); a `file://` address outside them does not exist for the app. WebKit's
+  file access settings stay at their restrictive defaults (no universal access from
+  `file://`).
 - **Security rules (proposed):**
-  - normalized paths: no `..` or symbolic links that leave the root;
-  - app root read-only (it is the installed package); the data the app writes lives
-    elsewhere, through `system.storage` or `system.fs`;
-  - no `file://`; external files only through `system.fs`, within the permission
-    limits;
-  - in web views `app://` is registered as a secure context, so the web APIs that
-    require it work.
+  - the app's files are read-only (they are the installed archive, D-052); the data
+    the app writes lives elsewhere, through `luana/storage` or `luana/fs`;
+  - external files only through `luana/fs` (or Node's `fs`), within the permission
+    limits, never through `file://` addresses in the pages;
+  - pages from the app's own files are a secure context, so the web APIs that require
+    it work.
+- **Discarded alternatives:** the `app://` protocol (the previous model; the user chose
+  to work as Electron does).
 
 ### D-032 — Windows 11, macOS Big Sur, Xiaomi MIUI hybrid design · `confirmed` (requirement), details in Phase 5
 - **What (R-32):** the visual style combines the three references; it is defined in
@@ -460,7 +504,7 @@ Set by the user (2026-11-11 to 2026-11-13).
 - **Inspiration, not copying:** visual language and behaviors are taken up, not icons,
   logos, wallpapers or other protected graphic elements of the three systems.
 
-### D-033 — Ecosystem of Luán devices · `proposed` (2026-11-11)
+### D-033 — Ecosystem of Luana devices · `proposed` (2026-11-11)
 - **What:** a system service in Rust (*continuity daemon*) that connects the devices of
   the same user. Planned features, in priority order (to be confirmed, DA-12):
   1. **pairing** of devices with a QR code or a numeric code; a key pair per device;
@@ -470,7 +514,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   4. the phone's **notifications, calls and text messages** shown and handled on the
      desktop;
   5. **app continuity** (*handoff*): an app picks up on the desktop what was being done
-     on the phone and vice versa, through an API of the `system` object (D-029);
+     on the phone and vice versa, through a `luana` module (D-029);
   6. **sync** of settings, contacts, calendar, passwords and Wi‑Fi networks;
   7. **instant hotspot** from the phone and **unlocking** the desktop with the phone
      nearby;
@@ -484,7 +528,7 @@ Set by the user (2026-11-11 to 2026-11-13).
     declared in `package.json` (e.g. `devices.handoff`, `devices.share`);
   - every device can be revoked; revocation invalidates its keys on all the others;
   - protocol with a version number and negotiation, so that devices with different
-    Luán versions keep talking to each other (backward compatibility, R-25).
+    Luana versions keep talking to each other (backward compatibility, R-25).
 - **Device discovery:** Bluetooth LE for proximity, then local network. Today the
   distribution excludes `zeroconf` (Avahi): to decide whether to re-enable mDNS only for
   this service or to use an own announcement (DA-12).
@@ -507,7 +551,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   image of 8.6 GB nominal (4 GB slots A and B) and 695 MB actually used.
 - **Measured in QEMU (2026-11-12):** system 612 MB used in the slot; idle memory in use
   about 70 MB out of 2 GB. Incremental build after a fix: 2-3 minutes.
-- **Limitations:** not enough for WPE WebKit and Skia (Phase 2), which want more than
+- **Limitations:** not enough for WPE WebKit (Phase 2), which wants more than
   2 GB of RAM per compilation process and much more disk. DA-11 stays open.
 - **Discarded alternative:** a separate preparation script for small hosts:
   `tools/setup-host.sh` already covers Debian 13.
@@ -541,7 +585,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   (`kas/desktop-amd64.yml:kas/dev.yml`, bitbake settings: all cores, work files kept).
   The low-resources mode (`kas/low-resources.yml`, D-034) stays as a second choice and
   is enabled only explicitly with `tools/build.sh --low-resources` or
-  `LUAN_LOW_RESOURCES=1`.
+  `LUANA_LOW_RESOURCES=1`.
 - **Resource check:** the script measures RAM and free space. In default mode it warns
   below 15 GB of RAM (a 16 GB PC shows a bit less) and, at the first build, below
   100 GB free (estimate: without `rm_work`; to be measured on the build host); with
@@ -604,12 +648,12 @@ Set by the user (2026-11-11 to 2026-11-13).
   | Purpose | Packages | Reason |
   |---|---|---|
   | Kernel | `kernel-base`, `kernel-modules` (meta-package of the modules) | the Linux kernel's modules; the kernel itself is on the EFI partition, in each slot's boot files (D-014, D-048) |
-  | Hardware | `packagegroup-luan-desktop-hw`, `wireless-regdb-static` | firmware group and Wi‑Fi regulatory database (D-025) |
+  | Hardware | `packagegroup-luana-desktop-hw`, `wireless-regdb-static` | firmware group and Wi‑Fi regulatory database (D-025) |
   | Boot | `grub-efi`, `grub-common`, `grub-bootconf`, `grub-editenv`, `grub-locale-it` | GRUB boot menu (D-009); `grub-editenv` for RAUC (D-026) |
   | Init and devices | `systemd`, `systemd-conf`, `systemd-extra-utils`, `systemd-udev-rules`, `systemd-vconsole-setup`, `systemd-serialgetty`, `systemd-mime`, `udev`, `udev-hwdb`, `kmod`, `libkmod2`, `libsystemd0`, `libsystemd-shared`, `libudev1`, `libseccomp`, `libnss-myhostname2`, `libnss-resolve2`, `libnss-systemd2`, `volatile-binds` | systemd as init (D-016) and its direct dependencies; `systemd-serialgetty` for the serial console |
   | Network | `systemd-networkd`, `netbase` | network configuration (DHCP included); protocol and service tables |
   | IPC | `dbus-1`, `dbus-common`, `dbus-tools`, `libdbus-1-3`, `libexpat1` | D-Bus, needed by systemd and by RAUC's service |
-  | Encryption and storage | `cryptsetup`, `systemd-crypt`, `libdevmapper`, `luan-storage`, `e2fsprogs-mke2fs`, `e2fsprogs-e2fsck`, `libext2fs2`, `libe2p2`, `libcom-err2`, `dosfstools`, `util-linux-fsck`, `util-linux-mount`, `util-linux-umount`, `libmount1`, `libblkid1`, `libfdisk1`, `libsmartcols1`, `libuuid1` | LUKS2 data partition, repart, mounts and file system checks (D-026, D-038) |
+  | Encryption and storage | `cryptsetup`, `systemd-crypt`, `libdevmapper`, `luana-storage`, `e2fsprogs-mke2fs`, `e2fsprogs-e2fsck`, `libext2fs2`, `libe2p2`, `libcom-err2`, `dosfstools`, `util-linux-fsck`, `util-linux-mount`, `util-linux-umount`, `libmount1`, `libblkid1`, `libfdisk1`, `libsmartcols1`, `libuuid1` | LUKS2 data partition, repart, mounts and file system checks (D-026, D-038) |
   | Updates | `rauc`, `rauc-conf`, `rauc-service`, `rauc-mark-good`, `libglib-2.0-0`, `libjson-glib-1.0-0`, `libnl-3-200`, `libnl-genl-3-200`, `libcurl4`, `libnghttp2-14`, `libidn2-0`, `libunistring5`, `libffi8`, `libpcre2`, `shared-mime-info`, `shared-mime-info-data`, `libxml2` | signed A/B updates (D-018, D-026). `libcurl` (with `nghttp2`, `idn2`) and `libnl` come from RAUC's default `network` and `streaming` features: kept for installing updates directly over HTTPS (Phase 8); `shared-mime-info` and `libxml2` are required by GLib |
   | Crypto and certificates | `libssl3`, `libcrypto3`, `openssl`, `openssl-bin`, `openssl-conf`, `ca-certificates` | bundle signature checking (RAUC), HTTPS for updates; certificate authorities for HTTPS |
   | Login and accounts | `libpam`, `libpam-runtime`, `pam-plugin-*` (deny, env, faildelay, group, keyinit, limits, loginuid, mail, motd, namespace, nologin, permit, rootok, securetty, shells, umask, unix, warn), `shadow-base`, `shadow-securetty`, `util-linux-agetty`, `util-linux-sulogin`, `libcrypt2` | authentication (`pam` distribution feature, logind), text login, emergency shell |
@@ -631,9 +675,9 @@ Set by the user (2026-11-11 to 2026-11-13).
   is written).
 
 ### D-039 — Intel SOF audio firmware from sof-bin · `confirmed` (2026-11-12)
-- **What:** own recipe `sof-bin` (`layers/meta-luan-desktop/recipes-bsp/sof-bin/`),
+- **What:** own recipe `sof-bin` (`layers/meta-luana-desktop/recipes-bsp/sof-bin/`),
   version 2026.09.2, from the official releases of the SOF project
-  (`github.com/thesofproject/sof-bin`), added to `packagegroup-luan-desktop-hw`.
+  (`github.com/thesofproject/sof-bin`), added to `packagegroup-luana-desktop-hw`.
   The tarball is pinned by SHA-256, the same digest GitHub publishes for the release
   asset. Installed in `/lib/firmware/intel` with the upstream layout (`sof`,
   `sof-ipc4`, `sof-ipc4-lib`, `sof-ipc4-tplg`, `sof-tplg`, `sof-ace-tplg` link).
@@ -689,7 +733,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   `do_kernel_configcheck` does not report options dropped for a missing dependency, and
   `tools/check-kernel-fragments.py` checks only names and types (D-025).
 - **What:**
-  - new task `do_luan_configcheck` in the kernel bbappend, after
+  - new task `do_luana_configcheck` in the kernel bbappend, after
     `do_kernel_configcheck` and before `do_compile`: every `CONFIG_…` line (and every
     "is not set") of our fragments must be in the final `.config` with the same
     value, otherwise the build stops listing file, line, requested and actual value;
@@ -736,21 +780,21 @@ Set by the user (2026-11-11 to 2026-11-13).
   chain).
 
 ### D-043 — systemd initramfs and early microcode (steps 4c.1 and 3b) · `proposed` (2026-11-12, on the `build/verified-boot` branch)
-- **initramfs** (`luan-initramfs`, in `meta-luan`): systemd in initrd mode
+- **initramfs** (`luana-initramfs`, in `meta-luana`): systemd in initrd mode
   (`/init` → systemd, `/etc/initrd-release` from `os-release`). It opens the slot with
   dm-verity (D-047), checks and mounts it on `/sysroot`, prepares the data partition and
   the `/etc` overlay (D-044) and switches to it. Packages: `systemd`, `udev`, udev
   rules, `mount`, `fsck`, `e2fsck`, `os-release`, BusyBox, without recommendations;
   systemd's hard dependencies (PAM, D-Bus, OpenSSL, kbd, cryptsetup libraries…) come
   along. `cpio.zst`: about 19 MB — to be slimmed in the size budget.
-- **Microcode** (`luan-microcode`, in `meta-luan-desktop`): builds
+- **Microcode** (`luana-microcode`, in `meta-luana-desktop`): builds
   `microcode.cpio`, an uncompressed archive with `kernel/x86/microcode/GenuineIntel.bin`
   (all of `intel-ucode/` from Intel's official release `microcode-20261110`, pinned to
   the commit of its tag; `intel-ucode-with-caveats/` left out, as Intel advises) and
   `AuthenticAMD.bin` (the `amd-ucode` containers of linux-firmware 20260410, the same
   file and digest as OE-Core's recipe). Reproducible: fixed times and owner, sorted
   entries. 19.5 MB.
-- **Boot:** the machine lists early archives in `LUAN_EARLY_INITRD`; they are put
+- **Boot:** the machine lists early archives in `LUANA_EARLY_INITRD`; they are put
   uncompressed and first, before the initramfs, in each slot's UKI and in the BIOS boot
   files on the EFI partition (D-048): the kernel finds the microcode at the start of
   the first archive, as early loading requires.
@@ -771,9 +815,9 @@ Set by the user (2026-11-11 to 2026-11-13).
 ### D-044 — Persistent /etc overlay, data partition handled by the initramfs (step 4c.2) · `proposed` (2026-11-12, on the `build/verified-boot` branch)
 - **Data partition in the initramfs:** `/etc` is needed before the system starts, so
   creation, unlocking and mounting of the data partition move from the system to the
-  initramfs (package `luan-storage-initrd`, added by the machine through
-  `LUAN_INITRD_INSTALL`):
-  - `luan-repart.service`: after `/sysroot` is mounted, `systemd-repart
+  initramfs (package `luana-storage-initrd`, added by the machine through
+  `LUANA_INITRD_INSTALL`):
+  - `luana-repart.service`: after `/sysroot` is mounted, `systemd-repart
     --root=/sysroot` reads the partition definition of the system
     (`/usr/lib/repart.d/50-data.conf`, which stays in one place) and works on the disk
     of the slot. systemd's own initrd repart service looks inside the initramfs and
@@ -782,16 +826,16 @@ Set by the user (2026-11-11 to 2026-11-13).
   - `sysroot-var.mount`: fsck of the data partition, then mount on `/sysroot/var`; the
     mount stays after the switch as `/var`. The system itself has no `crypttab` or
     `var.mount`.
-- **`/etc` overlay** (`luan-etc-overlay.service`, before `initrd-fs.target`):
+- **`/etc` overlay** (`luana-etc-overlay.service`, before `initrd-fs.target`):
   lower layer the read-only `/etc` of the slot, upper and work directories in
-  `/var/lib/luan/etc-overlay/` on the encrypted data partition. Kernel:
+  `/var/lib/luana/etc-overlay/` on the encrypted data partition. Kernel:
   `CONFIG_OVERLAY_FS=y` (built in, no modules in the initramfs). BusyBox added to the
   initramfs (`mkdir`, and `/bin/sh` for the emergency shell).
-- **Update conflicts** (`/usr/lib/luan/etc-overlay-conflicts`, RAUC
+- **Update conflicts** (`/usr/lib/luana/etc-overlay-conflicts`, RAUC
   post-install handler): mounts the booted slot without the overlay (non-recursive
   bind mount of `/`) and the new slot read-only, and for every file changed or deleted
   locally (upper layer) checks whether the update changes it; the list goes to
-  `/var/lib/luan/etc-conflicts` and to RAUC's log. The local version is kept; the
+  `/var/lib/luana/etc-conflicts` and to RAUC's log. The local version is kept; the
   update never fails because of it.
 - **`ldconfig.service` masked:** with a writable `/etc` it wrote `ld.so.cache` into the
   overlay, a copy that could go stale after an update and hide the cache of the new
@@ -813,38 +857,45 @@ Set by the user (2026-11-11 to 2026-11-13).
   the overlay later (programs read `/etc` from the first moment); one mount unit for
   the overlay (its directories must exist first, a mount unit cannot create them).
 
-### D-045 — `systemui` component framework and class/event model of the APIs · `requirement` (R-34, R-35, R-36), details `proposed`
-- **What the user fixed:** `system.ui.*` is our UI framework (R-34), drawn natively
-  (D-050) and used from Lua or XML (R-40, D-053); an app declares `systemui` in
-  `package.json` to use it; built-in components (buttons, headers, footers, text
-  fields…) plus custom components; no HTML; classes and events. The other `system.*`
-  APIs use the same class and event model (R-35).
+### D-045 — `systemui` component library and class/event model of the APIs · `requirement` (R-34, R-35, R-36), details `proposed`
+- **What the user fixed:** `systemui` is our UI component library (R-34), written in
+  TypeScript, HTML and CSS (R-37, R-40, R-46) and imported from `luana/ui` by the
+  pages; an app declares
+  `systemui` in `package.json` to use it; built-in components (buttons, headers,
+  footers, text fields…) plus custom components; classes and events. The other
+  `luana` modules use the same class and event model (R-35).
 - **First reading of the design (to be defined in Phase 4, `docs/api/ui.md`):**
-  - a base class (`system.ui.Component`) that every component extends, built-in and
-    custom alike: it owns its node of the framework, its children and its listeners;
-    removing a component removes its subtree and releases listeners and resources, so
-    apps do not leak memory or leave orphan nodes;
+  - components are standard **web components** (custom elements with shadow DOM,
+    e.g. `<sys-button>`), so they work in plain HTML, with any web library and from
+    code (`import { Button } from "luana/ui"`, then `new Button()`); a base class
+    (`Component`, which extends `HTMLElement`) is extended by built-in and custom components alike;
+  - lifecycle: a component removed from the page releases its listeners and resources
+    in `disconnectedCallback`, so apps do not leak memory;
   - events with one uniform interface on components and APIs (`on(name, handler)` /
-    `off(name, handler)`); waiting calls suspend the calling coroutine (D-053);
+    `off(name, handler)`, on top of the standard `addEventListener`); waiting calls
+    return promises (D-053);
   - the visual style of Phase 5 (D-032) applied by default, so apps look like the
     system without styling code; themes and light/dark from the system;
-  - security rule of D-029: `system.ui` exists only if `systemui` is declared in
-    `package.json`; the framework gives no extra native access;
-  - exact name and form of the `package.json` field defined with the manifest
-    specification (`docs/manifest.md`).
+  - **one copy for all apps:** the library is served read-only from the system image
+    (`/usr/share/luana/ui`, mapped to `luana/ui` by an import map), not bundled in
+    each app, so its files are shared in memory and
+    on disk (D-063);
+  - security rule of D-029: `luana/ui` loads only if `systemui` is declared in
+    `package.json`; it is interface code only and gives no native access.
 - **Consequences:** the system dialogs (R-10), the shell (Phase 5) and the system apps
-  (Phase 6) are built with `systemui` (D-054); so the framework comes before the shell.
+  (Phase 6) are built with `systemui` (D-054); so the library comes before the shell.
 - **Developer guide (R-36):** `docs/systemui/`, in English (AGENTS.md §6): an index
   (`README.md`) linking every page; getting started (declaring `systemui` in
-  `package.json`, first window, in Lua and in XML); one page per component with
-  purpose, properties, XML attributes, methods, events and examples; pages on custom
-  components and on the component lifecycle (tree, removal). Each component ships with
-  its page, so code and guide stay in step. The other `system.*` APIs get the same kind
-  of guide in `docs/api/` (the user's choice, R-36): one page per namespace
-  (`system.fs`, `system.windows`…) with its classes, methods, events, the permission to
-  declare in `package.json`, errors and examples.
+  `package.json`, first window); one page per component with purpose, properties, HTML
+  attributes, methods, events and examples; pages on custom components and on the
+  component lifecycle. Each component ships with its page, so code and guide stay in
+  step. The other `luana` modules get the same kind of guide in `docs/api/` (the
+  user's choice, R-36): one page per module (`luana/fs`, `luana/windows`…) with
+  its classes, methods, events, the permission to declare in `package.json`, errors
+  and examples.
 - **Why:** the user's choice; a single way to build interfaces for us and for
-  third-party developers, consistent look, no low-level drawing in app code.
+  third-party developers, consistent look; standard web components keep every web
+  library and existing web code usable.
 
 ### D-046 — Code style checked by standard tools · `requirement` (AGENTS.md §7, 2026-11-12), details `proposed`
 - **What (user's request):** standard naming and style conventions of every language,
@@ -853,10 +904,12 @@ Set by the user (2026-11-11 to 2026-11-13).
 - **Tools** (run together by `tools/lint.sh`, installed by `tools/setup-host.sh` through
   pipx, no root needed): ShellCheck (`shellcheck-py`, `.shellcheckrc`), ruff for PEP 8
   and PEP 257 (`ruff.toml`), oelint-adv for the OpenEmbedded style guide
-  (`tools/oelint-constants.json` declares the RAUC and Luán variables it does not
-  know). Rust (`cargo fmt`, `clippy`), Luau (StyLua, selene,
-  `luau-analyze`), XML layouts (schema validation) and JavaScript (ESLint, Prettier)
-  are run as soon as the repository has code in that language (AGENTS.md §7).
+  (`tools/oelint-constants.json` declares the RAUC and Luana variables it does not
+  know). Rust (`cargo fmt`, `clippy`) and TypeScript, HTML and CSS
+  (`tsc`, ESLint, Prettier) are run as soon as the repository has code in that language
+  (AGENTS.md §7); TypeScript is checked when the repository has a `tsconfig.json`,
+  with the tools of its own `package.json`. The Luau and XML layout checks were removed
+  with AGENTS.md v1.7 (2026-12-08, the user's authorization).
   `tools/lint.sh` checks the files tracked by git: new files are added (`git add`)
   before running it, otherwise they are skipped (a ShellCheck finding in a new script
   of step 4d was found only in step 4e this way).
@@ -875,9 +928,9 @@ Set by the user (2026-11-11 to 2026-11-13).
   - BitBake: multi-line values without leading space (except `:append`, where it is
     needed), descriptions within 88 columns, `HOMEPAGE`, alphabetical dependencies,
     `DEPENDS +=`, `${localstatedir}`, `[doc]` for every custom task and function,
-    recipe files with a version (`luan-storage_1.0.bb`,
-    `luan-boot-config_1.0.bb`); **bbappends limited to our distribution or
-    machine** (`:luan`, `:luan-amd64`), so the layers stay usable next to
+    recipe files with a version (`luana-storage_1.0.bb`,
+    `luana-boot-config_1.0.bb`); **bbappends limited to our distribution or
+    machine** (`:luana`, `:luana-amd64`), so the layers stay usable next to
     others ("Yocto Project compatible" rule). Final values of 23 affected variables
     compared before and after: same effect (only order and wording differ).
 - **Why:** the repository is public and must be understandable by any developer; tools
@@ -892,13 +945,13 @@ Set by the user (2026-11-11 to 2026-11-13).
   `type=raw`). Kernel: `CONFIG_EROFS_FS=y`.
 - **Root hash:** in the kernel command line of each slot's boot files on the EFI
   partition (the UKI and `boot.env`, D-048), generated at build time by
-  `luan_slot_boot.bbclass` from the parameters of `image_types_verity`.
+  `luana_slot_boot.bbclass` from the parameters of `image_types_verity`.
 - **Kernel command line:** `root=/dev/mapper/root rootfstype=erofs roothash=…
   systemd.verity_root_data=PARTLABEL=root_x systemd.verity_root_hash=PARTLABEL=root_x
   systemd.verity_root_options=…`: systemd-veritysetup-generator in the initramfs
   (already there with systemd's `cryptsetup` feature) opens the slot before mounting
   it.
-- **Updates:** the bundle hook (`luan-bundle-hook`, `slot-post-install`) writes the
+- **Updates:** the bundle hook (`luana-bundle-hook`, `slot-post-install`) writes the
   slot's boot files (D-048). RAUC runs slot hooks after writing the slot and **before**
   marking it bootable, while the system post-install handler runs only after the
   marking (checked in RAUC 1.15.2's source): if the hook fails, the slot stays not
@@ -911,7 +964,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   the message on screen (a PC far from its user would wait forever).
 - **Boot menu tracked by the build:** `grub.cfg` reaches wic only through the
   `bootloader --configfile` line, which bitbake does not track; the machine adds the
-  file to `do_image_wic[file-checksums]`, through `LUAN_DESKTOP_LAYERDIR` set in
+  file to `do_image_wic[file-checksums]`, through `LUANA_DESKTOP_LAYERDIR` set in
   `layer.conf`.
 - **Discarded alternatives:** ext4 with dm-verity (it works only if ext4 never tries
   to write, e.g. no journal replay; erofs is read-only by design and has no unused
@@ -934,9 +987,9 @@ Set by the user (2026-11-11 to 2026-11-13).
 
 ### D-048 — Unified kernel image per slot on the EFI partition, lz4hc slots (step 4c.4) · `confirmed` (2026-11-12, on the `build/verified-boot` branch)
 - **Boot files out of the slot:** each slot's boot files live on the EFI partition, in
-  `EFI/luan/A` and `EFI/luan/B`, built by `luan_slot_boot.bbclass`
+  `EFI/luana/A` and `EFI/luana/B`, built by `luana_slot_boot.bbclass`
   as `<image>.slot-boot/`:
-  - `luan.efi`: **unified kernel image (UKI)** made with `ukify` (systemd 259):
+  - `luana.efi`: **unified kernel image (UKI)** made with `ukify` (systemd 259):
     systemd-boot stub, kernel, CPU microcode then initramfs (the microcode must be
     first and uncompressed), `os-release`, and the kernel command line with the
     dm-verity root hash. GRUB starts it with `chainloader … @0` (slot A) or `@1`;
@@ -954,7 +1007,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   Profile 0 is also what runs if the UKI is started with no argument. Found while
   building: joining both slots as separate profiles makes `ukify` add an empty base
   profile (`ID=main`, no command line) as `@0`.
-- **One command line, from the build:** `LUAN_KERNEL_CMDLINE` in the machine, with
+- **One command line, from the build:** `LUANA_KERNEL_CMDLINE` in the machine, with
   the reason of each option; the class adds root hash, tree parameters and the slot's
   part. `grub.cfg` composes no kernel options: it reads `cmdline_x` from each slot's `boot.env` (only that name) and never chooses a
   slot without it.
@@ -991,7 +1044,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   slot A, profiles `slot-a` and `slot-b`, the second with its own `.cmdline`). Slot A
   boots through the UKI (no `BOOT_IMAGE=` from GRUB), `/dev/mapper/root` verified on
   `nvme0n1p3`, erofs lz4hc, system `running`, no failed units, free memory as before
-  (about 1.87 GB of 2 GB). A/B update: the hook writes `EFI/luan/B`, B boots with
+  (about 1.87 GB of 2 GB). A/B update: the hook writes `EFI/luana/B`, B boots with
   profile `@1` of its own UKI (`root_b`, `rauc.slot=B`) and is confirmed. Interrupted
   boot of B → A. One corrupted block in B (block 119138, the first compressed block of
   `/usr/lib/systemd/systemd`), B re-armed, one `reboot`: the firmware starts twice by
@@ -1000,181 +1053,184 @@ Set by the user (2026-11-11 to 2026-11-13).
   (`linux …/A/bzImage $A_CMDLINE`, `initrd` microcode + initramfs): boots, verified,
   `running`.
 
-### D-049 — Native application model, Luau as the main language · `requirement` (R-37, 2026-11-13), Luau `confirmed` (the user's choice, 2026-11-13), details `proposed`
-- **What:** the main script of every app, of the shell and of the system interfaces is
-  Lua, run by **Luau** (the Lua dialect made by Roblox for untrusted code, MIT
-  license), embedded in a native host in Rust through the `mlua` crate (D-013). One Luau
-  VM per app process, created empty: only the granted `system` namespaces (D-029) and
-  the language's safe standard library are in it.
-- **Why Luau (the user's choice, among Luau, Lua 5.4 and LuaJIT):**
-  - **made for sandboxing:** no `io`, `os.execute`, `debug` or file loading in the
-    language; `luaL_sandbox` makes built-in libraries and globals read-only, so one
-    script cannot change what another one sees;
-  - **backward compatibility as a policy** (R-25): Luau does not break existing code
-    between versions, while PUC Lua changes semantics between minor versions
-    (5.1 → 5.2 → 5.3 → 5.4);
-  - optional **types** (`--!strict`) checked by `luau-analyze`: large apps and the
-    framework API are checked before they run;
-  - fast interpreter without a JIT: no writable and executable memory needed (W^X
-    stays on). Luau's optional native code generation stays **off** (to be measured
-    later, only for system code if ever).
-- **Security rules (proposed):** only Lua **source** is loaded, never bytecode supplied
-  by the app (bytecode is not verified by the VM); the host compiles and may cache the
-  bytecode itself, outside the app's reach. A memory limit and an interrupt callback
-  per VM stop runaway scripts. Web content never reaches the VM (AGENTS.md §5.4,
-  D-051).
-- **Process model (proposed):** one process per app (R-09: subprocesses stay), one
-  main thread that runs the Lua VM and the UI of its windows (D-050); background work in
-  separate VMs (`system.runtime` workers) that exchange only copied messages, no shared
-  Lua state. Windows are native and belong to the app's process (R-09).
-- **Discarded alternatives:** Lua 5.4 (standard, but breaking changes between minor
-  versions, R-25); LuaJIT (fastest, but stuck at Lua 5.1 and its JIT needs writable and
-  executable memory); JavaScript on JavaScriptCore (R-37: the main language is Lua).
+### D-049 — Web application model: TypeScript, HTML and CSS on WPE WebKit · `requirement` (R-37, the user, 2026-12-08), details `proposed`
+- **What:** every app, shell and system interfaces included, is a web app:
+  TypeScript (compiled to JavaScript by the packager, D-066), HTML and CSS from its
+  own files (`file://`, D-031), run by **WPE WebKit** from the project's fork (D-019,
+  D-051), with the `luana` modules (D-029) in place of Node.js, and with **Electron's
+  architecture** (R-47).
+  We build and patch the engine ourselves, and adapt its APIs where needed; no
+  Electron, no Chromium.
+- **Process model (proposed, R-09, R-47), the same as an Electron app's:**
+  | Electron | Luana |
+  |---|---|
+  | Main process: Node.js running the main script | **App host**: a small Rust program running the main script in a **JavaScriptCore context** (JavaScriptCore's GLib API, part of WPE); no Node.js. It creates the windows, answers every UI request of the engine (D-055) and implements the `luana` modules by talking to the broker (D-005) |
+  | Renderer processes | WebKit's **web process**: all the app's windows are related views sharing it |
+  | Preload scripts, `contextBridge`, IPC | The same: preloads run in an isolated script world (`WebKitScriptWorld`) of each page and talk to the main script through IPC messages carried by the host |
+  | Network service, GPU process | WebKit's **network process**; GPU process left off where WPE allows it (D-063) |
+  Every process of the app lives in the app's own cgroup (D-063). Background work runs
+  in workers.
+- **Pages hold no privilege (proposed):** pages never import system modules; they get
+  only what the app's preload exposes through `contextBridge`, and every IPC message
+  is checked by the main script and then by the host's permission check. A preload
+  runs only on pages loaded from the app's own files: remote pages, iframes from the
+  network and web views get none (AGENTS.md §5.4).
+- **Default content security policy of app pages (proposed):** scripts only from
+  the app's own files and the shared `systemui` files, no `eval` or `new Function`, network
+  requests only to the hosts declared in `package.json`, like the extensions of the
+  Chrome Manifest V3. Remote content goes into web views (D-051).
+- **JavaScriptCore JIT:** on, since web apps need it; JavaScriptCore keeps its JIT
+  memory write-protected while code runs. A lower-memory profile with fewer JIT tiers
+  is part of D-063.
+- **Why:** the user's choice (2026-12-08): developers find far more web apps than Lua
+  apps, and the web is the most widespread way to write interfaces; the memory cost of
+  web apps is addressed by D-063 and existing Electron apps by D-064.
+- **Discarded alternatives:** Lua apps on our own framework (the previous model: few
+  developers and apps would have had to adapt to it); Lua and web apps side by side
+  (two runtimes and two UI libraries to maintain; the user chose web only); Electron
+  or Chromium per app (the memory and update problem we want to avoid, R-43); Node.js
+  next to WebKit (a second JavaScript engine, V8, more memory and more surface).
 
-### D-050 — Graphics framework on EGL + OpenGL ES, drawn with Skia · `requirement` (R-38, EGL, 2026-11-13), details `proposed`
-- **What:** the framework that draws the components of `systemui` (R-34) in every
-  app, in the shell and in the system dialogs. Layers, from the bottom:
-  1. **Wayland + EGL + OpenGL ES 2.0/3.x**: Mesa on desktop, the Android drivers
-     through libhybris on mobile (D-014); the app draws into its own Wayland surface;
-  2. **Skia** (Ganesh GL backend, Rust bindings `skia-safe`) for shapes, images,
-     gradients, blur, text; **CPU raster fallback** in Skia when there is no usable
-     GPU (virtual machines, old PCs, R-25), the same drawing code;
-  3. **text:** Skia's paragraph module with HarfBuzz and ICU (shaping, bidirectional
-     text, line breaking), fonts through fontconfig;
-  4. **layout:** flexbox and grid with the `taffy` crate;
-  5. **our components**, input (mouse, touch, keyboard, gestures), focus, animations
-     (property animations with curves and springs, run on the frame clock of the
-     compositor) and accessibility (`accesskit` crate) — written by us, in Rust, with
-     the Lua API on top.
-- **Why Skia:** the same 2D engine of Android, Chrome and Flutter, so it runs on the
-  same GPUs and drivers we target on both devices; mature text; long fuzzing history
-  (R-14); a CPU path for hardware without GPU acceleration.
-- **Discarded alternatives:** own renderer directly on GLES (antialiasing, text and
-  blur are years of work); `femtovg` (light, but less complete text and effects);
-  `vello` and Skia Graphite (need Vulkan or compute shaders: they would exclude older
-  GPUs and many phone drivers, R-25).
-- **Costs and risks:** Skia is a large C++ build (gn and ninja, inside a Yocto recipe:
-  `skia-safe` must build from source, never download prebuilt binaries); on mobile the
-  EGL path through libhybris is the main technical risk (Phase 7 feasibility check,
-  for the framework and WPE together).
-- **Compositor (D-007):** the shell is a native app of the framework (D-054) that draws panels and decorations through *layer-shell*, and the
-  private compositor ↔ shell protocol stays.
+### D-050 — No drawing framework of our own: WebKit draws, the compositor composes · `requirement` (R-38, 2026-12-08), details `proposed`
+- **What:** WebKit draws every app with the GPU through **EGL + OpenGL ES 2.0/3.x**
+  (Mesa on desktop, the Android drivers through libhybris on mobile, D-014); since
+  WebKit 2.46 its 2D drawing uses the Skia copy bundled in WebKit's own tree, with a
+  CPU path when there is no usable GPU (virtual machines, old PCs, R-25).
+- **Presentation (proposed):** the host's own WPE platform (D-055) receives each frame
+  as a GPU buffer (`WPEBufferDMABuf`) and attaches it **unchanged** to the window's
+  Wayland surface through `linux-dmabuf`: no extra copy and no second full-window
+  texture in the host (D-063); shared-memory buffers when there is no GPU.
+- **Why:** with web-only apps there is nothing left for a framework of our own to
+  draw; letting WebKit draw and the compositor compose is the shortest path, with the
+  least memory and the least code to maintain.
+- **Discarded alternatives:** our own framework on Skia (`skia-safe`) drawing WebKit
+  as a texture inside its scene (the previous model: a second Skia, a separate large
+  build and one more copy of every frame); WebKit's built-in Wayland platform (it opens
+  windows of its own, D-055).
+- **Compositor (D-007):** the shell is a web app (D-054) that draws panels and
+  decorations through *layer-shell*, and the private compositor ↔ shell protocol
+  stays.
 
-### D-051 — WPE WebKit for web views and the browser, on both targets · `confirmed` (the user's choice, 2026-11-13)
-- **What (R-41):** web content is shown with **WPE WebKit**, the WebKit port made for
-  embedding without GTK, instead of WebKitGTK. Through its platform API (WPEPlatform,
-  the stable default since 2.54) it hands its frames to the embedder as GPU buffers
-  (`WPEBufferDMABuf` on desktop, `WPEBufferAndroid` on Android), which the framework
-  draws as a texture inside its own scene (D-050): a `WebView` component like any
-  other, with no GTK in the image. How WPE is kept from showing UI of its own: D-055.
+### D-051 — WPE WebKit for every app, web view and the browser, on both targets · `confirmed` (the user's choice, 2026-11-13; for every app since 2026-12-08)
+- **What (R-37, R-41):** WPE WebKit, the WebKit port made for embedding without GTK,
+  runs every app (D-049), the web views of the apps and the browser. Through its
+  platform API (WPEPlatform, the stable default since 2.54) it hands its frames to the
+  host as GPU buffers (`WPEBufferDMABuf` on desktop, `WPEBufferAndroid` on Android),
+  which the host shows in its Wayland surfaces (D-050). How WPE is kept from showing UI
+  of its own: D-055.
 - **Same fork:** WPE and WebKitGTK are built from the same WebKit tree, from the same
   `webkitglib/<version>` stable branches and with the same security advisories, so the
   fork `aptecstudio/WebKit` and its `project-os/2.54` branch (D-019) stay valid; only
   the build changes (`-DPORT=WPE`).
+- **Web views:** an app can show remote content (a site, a login page) in a web view,
+  a separate view with its own WebKit context (storage, cookies) and **no** access to the
+  `luana` modules; the app talks to it only through a message channel it declares (`webview`
+  permission in `package.json`).
 - **Mobile:** the same WPE on the libhybris EGL path; fallback if that fails: Igalia's
   WPE port for Android (to be evaluated in the Phase 7 feasibility check). Chromium/CEF
   and Android's WebView were set aside: another engine to maintain, or one that needs
   Android's Java runtime.
-- **Security rules:** web content never sees `system` or the Lua VM (AGENTS.md §5.4);
-  an app talks to its own web view only through a message channel it declares
-  (`webview` permission in `package.json`); each web view has its own WebKit context
-  (storage, cookies) bound to its app.
-- **Why:** one engine, one build and one set of fixes for the browser and the web views
+- **Why:** one engine, one build and one set of fixes for apps, web views and browser
   on desktop and mobile; GTK 4 only to host a widget would be a large extra surface
   (AGENTS.md §5.5).
-- **Discarded alternatives:** WebKitGTK on both targets (GTK 4 in the image only for
-  the web view, and a GTK widget does not fit into our EGL scene); WebKitGTK on desktop
-  and another library on mobile (two engines); Servo (embeddable and in Rust, but not
-  yet mature enough for a full browser; to be watched).
+- **Discarded alternatives:** WebKitGTK (GTK 4 in the image); WebKitGTK on desktop and
+  another library on mobile (two engines); Servo (embeddable and in Rust, but not yet
+  mature enough for full apps; to be watched).
 
-### D-052 — App folders and `.pak` packages · `requirement` (R-39, 2026-11-13), details `proposed`
-- **What:** an app is either a folder or a `.pak` file; in both cases its resources
-  are reached with `app://` (R-31, D-031) and the manifest is `package.json` at the
-  root (R-11, data and not code: it is read without running any script).
-- **`.pak` format (proposed):** a zip archive read **in place**, never extracted: the
-  `app://` resolver opens entries directly (stored or deflate only). Rules checked at
-  installation and when the package is opened:
-  - entry names normalized: no `..`, no absolute paths, no backslashes, no symbolic
-    links, no duplicate names, no encrypted entries;
-  - central directory and local headers must agree (no two readings of the same
-    archive);
-  - limits on number of entries, size and compression ratio (no zip bombs);
-  - **signature over the whole file**, in a block placed before the central directory,
-    like Android's APK signature scheme v2, not per entry like JAR signing (per-entry
-    signing left room for flaws such as Android's "Janus"). Closes DA-05 if approved.
-- **Folders (proposed):** for development; an unsigned folder app runs only in
-  developer mode, after an explicit choice of the user; installed apps are signed
-  `.pak` files.
-- **Why:** R-39; reading in place keeps the app read-only (D-031) and avoids a second
-  copy on disk.
+### D-052 — App folders and signed asar archives · `requirement` (R-39, the user, 2026-12-08), details `proposed`
+- **What:** an app is either a folder (developer mode) or an **asar archive**, the
+  package format of Electron (the user's choice, replacing `.pak`); the manifest is
+  `package.json` at its root (R-11, data and not code: it is read without running any
+  script), as in Electron.
+- **Reading in place (proposed), as Electron does:** the archive is never extracted.
+  Electron reads asar files through its own patches of Node's `fs` and of Chromium's
+  file loader; we do the same in two places:
+  - in our Node.js `fs` emulation of the main script (D-064);
+  - in WebKit's file loader, with a patch of our fork (D-019): a `file://` path that
+    goes through an `.asar` file is read from inside the archive.
+- **Integrity and signature (proposed):** the asar header lists every file with its
+  SHA-256 and the hashes of its 4 MiB blocks (Electron's asar integrity); every block
+  read is checked against them, so a changed byte is found as with dm-verity. The
+  project's tools sign the header (which covers every file through its hashes) and
+  append the signature after the archive data, where standard asar readers do not
+  look. Installed apps must be signed; an unsigned folder app runs only in developer
+  mode, after an explicit choice of the user.
+- **Checked at installation and when the archive is opened:** file names normalized
+  (no `..`, no absolute paths, no duplicates, no links leaving the archive), offsets
+  and sizes inside the file, limits on number of files and total size.
+- **Native modules:** `.node` files cannot be loaded from inside an archive (Electron
+  keeps them in `app.asar.unpacked`); they are written at installation into a
+  read-only folder of the app, checked against the hashes of the header (D-064).
+- **Why:** R-39; one format for Luana apps and Electron apps, read in place, so the
+  app stays read-only and there is no second copy on disk.
+- **Discarded alternatives:** `.pak`, a zip with a whole-file signature (the previous
+  model: a format of our own, and a protocol of our own to read it); mounting the
+  archive with FUSE (every program would see a folder, but one more process per app
+  and `/dev/fuse` inside the sandbox, more kernel surface); an erofs image mounted with
+  dm-verity (strong, but not Electron's format).
 
-### D-053 — Lua programming model: classes, events, coroutines, XML layouts · `requirement` (R-30, R-35, R-40), details `proposed` (2026-11-13)
-- **Classes:** a built-in `class()` function, since Lua has no classes:
-  `local Card = class("Card", system.ui.Component)` with an `init` constructor,
-  `super` calls, observable properties (for data binding) and `on`/`off`/`emit`
-  events (R-35); Luau types describe them for `luau-analyze`.
-- **Asynchronous calls:** every event handler runs in a coroutine, and the `system`
-  functions that wait (files, network, dialogs) suspend only that coroutine: the code
-  reads straight (`local text = system.fs.readText(path)`) without blocking the
-  interface or chaining callbacks.
-- **`include(url)` and `includeAsync(url)` (R-30, D-030):** unchanged rules (own scope,
-  cache, `IncludeCycleError` with the chain, only `app://`); in Lua the included chunk
-  returns its exports as a table (an `exports` table is also provided, for R-30).
-  `includeAsync` suspends the calling coroutine. Lua's `require` is not available.
-- **XML layouts (R-40):** a file per screen or component, e.g. `app://layout/main.xml`:
-  elements are components (`<Column>`, `<Button>`), attributes are their properties,
-  `id` names an element, `@string/…` and `@drawable/…` point to the app's resources
-  (translations, images), `on:click="onSave"` binds an event to a method of the
-  controller class. Parsed by the Rust host (`quick-xml`) and checked against the
-  framework's schema; no scripts inside XML. In Lua the same tree is built with
-  constructors, and `self:find("id")` reaches an element in both cases.
-- **Why:** the user's requirements; coroutines are Lua's natural way to wait, and XML
-  keeps the layout separate from the logic, as on Android.
+### D-053 — TypeScript programming model: classes, events, promises, modules · `requirement` (R-30, R-35, R-40), details `proposed` (2026-12-08)
+- **Language:** TypeScript in `strict` mode (R-46, D-066); the definitions of the
+  `luana` modules and of `systemui` (`.d.ts`) are in `sdk/`.
+- **Classes:** the language's own `class` syntax; the objects of the `luana`
+  modules and the `systemui` components are classes with `on`/`off`/`emit` events
+  (R-35).
+- **Asynchronous calls:** the system functions that wait (files, network, dialogs)
+  return promises, so code reads straight with `await`
+  (`const text = await readText(path)` in the main script, with `readText` imported
+  from `luana/fs`) without blocking the interface.
+- **Modules (R-30, D-030):** `import` and `import()`, named exports only, no cycles.
+- **Interfaces (R-40):** HTML and CSS, with the `systemui` components as tags; any web
+  library (or none) may be used on top.
+- **Why:** the user's requirements; promises and `await` are the standard way to wait
+  in TypeScript and JavaScript, and standard HTML keeps existing web code and skills usable.
 
-### D-054 — Shell, system dialogs and setup in the native framework · `confirmed` (the user's choice, 2026-11-13)
+### D-054 — Shell, system dialogs and setup as web apps · `confirmed` (the user's choice, 2026-11-13; web apps since 2026-12-08)
 - **What:** the shell (Phase 5), the system dialogs (R-10, D-006: the portal backend
-  and polkit agent show native dialogs), the desktop installation
-  wizard (D-010) and the first-boot setup (D-017) are Lua apps of the framework, like
-  every other app. Web content lives only in web views and in the browser (D-051).
-- **Why:** a single framework for everything; the installation medium (D-010) needs
-  only the framework and no web engine, so it is smaller and starts faster.
+  and polkit agent show them), the desktop installation wizard (D-010) and the
+  first-boot setup (D-017) are web apps built with `systemui`, like every other app.
+- **Memory:** the shell and the dialog service are always running, so they get the
+  strictest budget of D-063 and are never frozen; a dialog opens as a view of the
+  already running dialog service, not as a new process.
+- **Why:** a single model for everything; the installation medium (D-010) needs the
+  same host and engine as the installed system, nothing more.
 
 ### D-055 — Web views show only our system UI · `requirement` (the user, 2026-11-13), details `proposed`
 - **What (the user's requirement):** WPE WebKit must never show dialogs, menus or windows
   of its own: every request of a web page for UI goes through the system dialogs (R-10)
-  and the components of the framework.
+  and the components of `systemui`.
 - **Why it is possible:** unlike WebKitGTK, which builds GTK dialogs and menus by itself
   when a signal is not handled, WPE has no toolkit and passes these requests to the
   embedder through signals of `WebKitWebView`; WebKit's Wayland, DRM and headless
   outputs are only *platform implementations* of WPEPlatform, and an embedder can
   provide its own by subclassing `WPEDisplay`, `WPEView` and `WPEToplevel`.
 - **How (proposed):**
-  1. **Own WPE platform:** the framework implements `WPEDisplay`, `WPEView` and
+  1. **Own WPE platform:** the app host implements `WPEDisplay`, `WPEView` and
      `WPEToplevel` (Rust, through bindings) and sets it as the primary display, so the
      web process renders off-screen and WPE never opens a Wayland window or talks to the
-     compositor: its frames reach us as `WPEBuffer`s, and input comes only from our
-     component. The built-in Wayland and DRM platforms are left out of the build in the
-     fork (headless kept only for tests), so no code path can create a window of its
-     own.
-  2. **Every UI request handled** by the `WebView` component, which answers it and
+     compositor: its frames reach the host as `WPEBuffer`s (shown as in D-050), and
+     input comes only from the host's windows. The built-in Wayland and DRM platforms
+     are left out of the build in the fork (headless kept only for tests), so no code
+     path can create a window of its own.
+  2. **Every UI request handled** by the app host, which answers it and
      stops the default handler (the signal returns `TRUE`):
      | WebKit signal | Shown with |
      |---|---|
-     | `script-dialog` (`alert`, `confirm`, `prompt`, leave-page confirmation) | system dialog (`system.dialogs`) |
-     | `show-option-menu` (`<select>` lists) | popup menu of the framework |
-     | `context-menu` | context menu of the framework |
+     | `script-dialog` (`alert`, `confirm`, `prompt`, leave-page confirmation) | system dialog (`luana/dialogs`) |
+     | `show-option-menu` (`<select>` lists) | `systemui` popup menu, in a popup surface of the app drawn by its own web process |
+     | `context-menu` | `systemui` context menu, drawn the same way |
      | `run-file-chooser` | system file dialog through the broker (D-005, D-006); the page receives only the chosen files |
      | `permission-request` (location, notifications, camera, microphone, clipboard, pointer lock…) | system permission dialog; denied when unanswered, as WebKit's own default |
      | `authenticate` (HTTP login, client certificates) | system credentials dialog |
-     | `load-failed-with-tls-errors` | error page of the framework; no bypass by default (AGENTS.md §5.6) |
+     | `load-failed-with-tls-errors` | system error page; no bypass by default (AGENTS.md §5.6) |
      | `show-notification` | system notifications |
-     | `create`, `ready-to-show`, `close` (`window.open`), `enter-fullscreen`, `leave-fullscreen` | windows of the framework, decided by the app |
+     | `create`, `ready-to-show`, `close` (`window.open`), `enter-fullscreen`, `leave-fullscreen` | windows of the app host, decided by the app |
      | `decide-policy` (downloads, new windows, navigation) | the app, then the system download and permission rules |
   3. **Portal requests:** whatever WebKit asks through `xdg-desktop-portal` (e.g. the
      file chooser from its sandbox) reaches our portal backend, which shows the same
      native dialogs (D-006).
   4. **Guard for new WebKit versions:** a test lists the signals of `WebKitWebView`
-     and fails if one that can ask for UI is not handled by the component; it runs at
+     and fails if one that can ask for UI is not handled by the host; it runs at
      every rebase of the fork (D-019), so a new kind of request cannot slip through
      with WebKit's default. A set of test pages triggers each request and checks that
      our handler answers and that the app has no surface other than its own windows.
@@ -1190,9 +1246,9 @@ Set by the user (2026-11-11 to 2026-11-13).
 - **What gets published at every release:**
   | Target | File | Use |
   |---|---|---|
-  | Desktop amd64 | `luan-<version>-amd64.iso` | installer (D-010): **hybrid ISO**, boots from USB stick and DVD, UEFI and BIOS (R-26); written with Rufus, Etcher, Ventoy or `dd` |
-  | Each phone model | `luan-<version>-<device>-fastboot.zip` | images plus flashing script (D-011) |
-  | Each phone model with a custom recovery | `luan-<version>-<device>-recovery.zip` | install from the recovery (D-011) |
+  | Desktop amd64 | `luana-<version>-amd64.iso` | installer (D-010): **hybrid ISO**, boots from USB stick and DVD, UEFI and BIOS (R-26); written with Rufus, Etcher, Ventoy or `dd` |
+  | Each phone model | `luana-<version>-<device>-fastboot.zip` | images plus flashing script (D-011) |
+  | Each phone model with a custom recovery | `luana-<version>-<device>-recovery.zip` | install from the recovery (D-011) |
   | All | `SHA256SUMS` and its signature | integrity of every file, signed with the project's release key |
   No ready-made virtual machine images (the user's choice): in a VM the system is
   installed from the `.iso`, like on a PC. The `.wic` image stays a development output
@@ -1205,16 +1261,16 @@ Set by the user (2026-11-11 to 2026-11-13).
 - **Desktop ISO (proposed):** GRUB for both UEFI (an EFI system partition image inside
   the ISO) and BIOS (El Torito), MBR and GPT for USB booting, made with `xorriso`; the
   medium starts only what the wizard needs (D-010) and no live session (R-19). Secure
-  Boot with Luán keys in Phase 8 (D-009).
+  Boot with Luana keys in Phase 8 (D-009).
 - **Phones (proposed):** the fastboot package flashes the boot images with the vendor
   kernel (D-014), the system image and the verified-boot metadata (`vbmeta`); on models
   that allow a custom verified-boot key (Pixels: `avb_custom_key`), the package installs
-  the project's key, so the bootloader can be locked again with Luán on it. The
+  the project's key, so the bootloader can be locked again with Luana on it. The
   flashing script is POSIX `sh` (Linux and macOS); for Windows, the plain `fastboot`
   commands in the guide, or a script if a language for it is added to AGENTS.md §7.
-- **Where:** GitHub Releases of `aptecstudio/luan` (proposed); the release key
+- **Where:** GitHub Releases of `aptecstudio/luana` (proposed); the release key
   stays outside the repository (AGENTS.md §4).
-- **Why:** R-42: users must be able to install Luán without building it.
+- **Why:** R-42: users must be able to install Luana without building it.
 
 ### D-057 — One-command setup of a build host · `confirmed` (the user's request and approval, 2026-11-14)
 - **What:** `tools/setup-host.sh` (D-028) is the only command a developer runs on a new
@@ -1269,7 +1325,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   Secure Boot; the **development image behaves like the release** (it asks the
   password too); every slot gets **3 boot attempts**, given back at every boot that
   completes.
-- **`luan-data-key`** (`luan-storage`, POSIX sh): `status`, `setup`,
+- **`luana-data-key`** (`luana-storage`, POSIX sh): `status`, `setup`,
   `password`, `recovery-key`.
   - `setup`: recovery key from `systemd-cryptenroll --recovery-key` (unlocking with the
     empty key), shown and typed back to confirm it was saved (dashes, spaces and case
@@ -1296,9 +1352,9 @@ Set by the user (2026-11-11 to 2026-11-13).
   Argon2id derivation of the password slot, about 1.9 s at every boot (QEMU). Kept
   while the partition is created with an empty key; to be removed when the setup of
   Phase 8 creates it with the password.
-- **3 boot attempts per slot** (`luan-grub.cfg`, `X_LEFT` in `grubenv`): GRUB uses
+- **3 boot attempts per slot** (`luana-grub.cfg`, `X_LEFT` in `grubenv`): GRUB uses
   one attempt at every boot of a slot; the third sets `X_TRY=1` and the slot is given
-  up after it. `rauc-mark-good` clears `X_TRY` and `luan-boot-attempts`
+  up after it. `rauc-mark-good` clears `X_TRY` and `luana-boot-attempts`
   (`ExecStartPost`, `rauc-conf`) puts `X_LEFT` back to 3. An empty or `0` count with
   `X_TRY=0`, as after an installation, counts as 3. Why: with one attempt, a PC
   switched off at the password prompt fell back to the previous version and the
@@ -1332,7 +1388,7 @@ Set by the user (2026-11-11 to 2026-11-13).
 ### D-059 — BIOS boot with GRUB in the same disk image (step 4e) · `confirmed` (the user's approval, 2026-11-14)
 - **What:** the disk that boots from UEFI also boots from a legacy BIOS (R-26), with the
   same `grub.cfg`, `grubenv`, slots and boot files on the EFI partition.
-  `luan_bios_boot.bbclass` runs `files/bios/luan-bios-boot` at the end of
+  `luana_bios_boot.bbclass` runs `files/bios/luana-bios-boot` at the end of
   `IMAGE_CMD:wic`, before the `.wic.bmap` map is made:
   - `core.img` built with `grub-mkimage -O i386-pc` (modules of `grub-native`) with only
     the modules the menu needs on BIOS: `biosdisk part_gpt fat normal configfile echo
@@ -1365,7 +1421,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   MBR entry is marked active.
 - **Checks done (QEMU, 2026-11-14, window visible):** new disk from SeaBIOS: no EFI
   firmware (`/sys/firmware/efi` missing), GRUB menu without the UEFI entry, slot A from
-  `/EFI/luan/A/bzImage`, dm-verity root, encrypted data and `/etc` overlay,
+  `/EFI/luana/A/bzImage`, dm-verity root, encrypted data and `/etc` overlay,
   system `running`, `grubenv` written by GRUB on BIOS (`A_LEFT` back to 3); keys set up,
   update to B, slot B from its own `bzImage` and confirmed; B interrupted 3 times at the
   password prompt (screenshots) → A at the fourth boot, `B_TRY=1`, EFI partition clean.
@@ -1373,12 +1429,12 @@ Set by the user (2026-11-11 to 2026-11-13).
   by the script is identical, byte for byte, to the one first tested by hand.
 ### D-060 — Boot menu theme in the image, other systems found by GRUB (step 5b) · `confirmed` (the user's approval, 2026-11-14)
 - **What:**
-  - `luan-grub-theme` recipe: the theme of `branding/grub-theme` (D-023, single
+  - `luana-grub-theme` recipe: the theme of `branding/grub-theme` (D-023, single
     source, read from outside the layer) with the Inter 4.1 fonts of the official
     release converted to `.pf2` by `grub-mkfont` (Regular 14 and 18, Medium 18,
     SemiBold 28), only ASCII, Latin-1, Latin Extended-A, punctuation and arrows;
     Inter's OFL license next to them. Deployed and copied by wic to
-    `EFI/BOOT/themes/luan` on the EFI partition, where `grub.cfg` already looked.
+    `EFI/BOOT/themes/luana` on the EFI partition, where `grub.cfg` already looked.
   - `grub-mkfont` enabled only in `grub-native` (bbappend, with `freetype-native`): the
     GRUB of the image does not change, nothing is added to the system.
   - `grub-mkfont` names a font "<name> <style> <size>" and reads the style only from the
@@ -1441,7 +1497,7 @@ Set by the user (2026-11-11 to 2026-11-13).
 ### D-061 — Hardware services: NetworkManager, ModemManager, BlueZ, PipeWire (step 3c) · `confirmed` (the user's approval, 2026-11-22)
 - **What (the user's request: the hardware side complete before the hardware
   session, step 6):** the services that make network, Bluetooth and audio usable,
-  in `packagegroup-luan-services` (`meta-luan`, shared with mobile); their
+  in `packagegroup-luana-services` (`meta-luana`, shared with mobile); their
   build options in the distribution configuration, trimmed to what is used.
   - **Network: NetworkManager** for wired, Wi‑Fi and mobile networks, with
     **wpa_supplicant** for Wi‑Fi and **ModemManager** (MBIM and QMI) for mobile
@@ -1478,7 +1534,7 @@ Set by the user (2026-11-11 to 2026-11-13).
     languages, unused, made by running each library under emulation); the BlueZ
     bbappend drops the run-time dependencies of the never-installed Python test
     scripts, which made the build compile PyGObject.
-  - **Development images only** (`kas/dev.yml`): `packagegroup-luan-dev-tools`
+  - **Development images only** (`kas/dev.yml`): `packagegroup-luana-dev-tools`
     with `nmcli`, `iw`, `speaker-test`/`aplay`/`amixer`, `lspci`, `lsusb`, to test the
     hardware by hand; `bluetoothctl` and `wpctl` come with their services.
   - **`tools/run-qemu.sh --audio-file=FILE`:** an HD Audio sound card whose output is
@@ -1511,22 +1567,21 @@ Set by the user (2026-11-11 to 2026-11-13).
   boot; harmless today (no user session in the initramfs, the system's udev sets the
   ACLs without errors), to be understood before the graphical session (Phase 2).
 
-### D-062 — Final name Luán and logo · `confirmed` (the user's choice, 2026-11-22)
+### D-062 — Final name Luana and logo · `confirmed` (the user's choice; Luán on 2026-11-22, Luana on 2026-12-08)
 - **What:**
-  - the system is called **Luán** (it settles DA-06b; "project-os" was the working
-    name). Text for people (documentation, comments, boot menu, `DISTRO_NAME`, UKI
-    titles, systemd unit descriptions) writes **Luán**;
-  - every technical name uses the ASCII form **`luan`**: layers `meta-luan` and
-    `meta-luan-desktop`, distribution `luan`, machine `luan-amd64`, recipes and files
-    `luan-*`, paths such as `/var/lib/luan` and `/EFI/luan`, variables `LUAN_*`,
-    BitBake functions and classes `luan_*` (AGENTS.md §7), host name `luan`,
-    repository `aptecstudio/luan`; messages printed by scripts start with `luan:`, and
-    the development certificates use `O=Luan` (ASCII, no `-utf8` needed);
-  - **logo:** a crescent moon with two four-pointed stars in its hollow, a large one
-    and a small one above it (the user removed the lower third star of the draft),
-    **white** on night blue (the user asked for white instead of the first yellow
-    draft), night blue `#1B2559` on light backgrounds. The final file is
-    `branding/logo/luan-logo.svg`: the crescent is one path (outer circle minus the
+  - the system is called **Luana** (the user's choice of 2026-12-08, replacing Luán;
+    "project-os" was the working name). Text for people (documentation, comments, boot
+    menu, `DISTRO_NAME`, UKI titles, systemd unit descriptions) writes **Luana**;
+  - every technical name uses the lowercase form **`luana`**: layers `meta-luana` and
+    `meta-luana-desktop`, distribution `luana`, machine `luana-amd64`, recipes and
+    files `luana-*`, paths such as `/var/lib/luana` and `/EFI/luana`, variables
+    `LUANA_*`, BitBake functions and classes `luana_*` (AGENTS.md §7), host name
+    `luana`, repository `aptecstudio/luana`; messages printed by scripts start with
+    `luana:`, and the development certificates use `O=Luana`;
+  - **logo (unchanged with the new name, the user's choice):** a crescent moon with two
+    four-pointed stars in its hollow, a large one and a small one above it, **white** on
+    night blue, night blue `#1B2559` on light backgrounds. The final file is
+    `branding/logo/luana-logo.svg`: the crescent is one path (outer circle minus the
     bite circle) instead of an SVG mask, so `rsvg-convert` and any other renderer draw
     it the same way;
   - **concept:** the design canvas the logo was chosen on is kept in
@@ -1536,18 +1591,207 @@ Set by the user (2026-11-11 to 2026-11-13).
     until the visual style of Phase 5 decides the system fonts. On the smallest app
     icons the small stars are dropped (one star at 48 px, the crescent alone at
     24 px), so the mark stays readable.
-- **Why:** the user's choice. The accented letter is kept only where people read it:
-  file names, package names, host names, variables and URLs must stay ASCII, and one
-  form everywhere (`luan`) avoids mixing `luan`, `luán` and `lu-an`.
+- **Why:** the user's choice. Luana is plain ASCII, so the name for people and the
+  technical name differ only in case.
 - **Not renamed:** the `project-os/2.54` branch of the WebKit fork (D-019), which
-  already exists; the next branches follow `luan/<version>`.
-- **Effects of the rename:** the development keys moved from
-  `~/.config/project-os/keys` to `~/.config/luan/keys`; on a build host prepared
-  before the rename, `tools/setup-host.sh` installs `/etc/sysctl.d/60-luan-bitbake.conf`
-  and the old `60-project-os-bitbake.conf` can be deleted; a build directory made
-  before the rename rebuilds the recipes whose names, distribution or machine changed.
-- **Discarded alternatives:** `luan-os` as the technical name (longer, and the project
-  needs no suffix to be told apart); `luán` in identifiers (not valid in most of them).
+  already exists; the next branches follow `luana/<version>`.
+- **Effects of the rename (nothing is installed anywhere yet, so no migration of
+  installed systems is needed):** the development keys move from
+  `~/.config/luan/keys` to `~/.config/luana/keys`; on a build host prepared before the
+  rename, `tools/setup-host.sh` installs `/etc/sysctl.d/60-luana-bitbake.conf` and the
+  old `60-luan-bitbake.conf` can be deleted; a build directory made before the rename
+  rebuilds the recipes whose names, distribution or machine changed. The GitHub
+  repository and the local folder are renamed by the user.
+- **Discarded alternatives:** `luana-os` as the technical name (longer, and the project
+  needs no suffix to be told apart); a new logo (the crescent and the stars fit the new
+  name too, the user's choice).
+
+### D-063 — Memory model of web apps: closing the gap with Electron · `requirement` (R-43, the user, 2026-12-08), details `proposed`
+- **The problem:** an Electron app carries its own copy of Chromium and Node.js, which
+  are not shared with other apps (each app ships its own version), and runs at least a
+  browser process with Node, a GPU process, a network service and one renderer per
+  window, with two JavaScript heaps (Node in the main process, V8 in the page). Ten
+  Electron apps are ten browsers.
+- **Where the memory goes, and what we do about each part (proposed):**
+  | Cost in Electron | In Luana |
+  |---|---|
+  | One Chromium + Node.js per app, not shared | **One engine for all:** `libWPEWebKit` and JavaScriptCore are in the read-only system image (D-047); every app maps the same pages, counted once in the page cache |
+  | Main process with Node.js and its heap | **No Node.js:** the app host is a small Rust program; the `luana` modules are native code in it (D-029, D-049). The Electron layer runs its main script without Node (D-064) |
+  | GPU process + compositor copy of each frame | WebKit buffers attached unchanged to the Wayland surfaces, **no extra copy** (D-050); WebKit's GPU process left off where WPE allows it |
+  | A renderer per window | The app's windows are **related views sharing one web process** (D-049) |
+  | UI library and fonts bundled in each app | **`systemui` installed once in the system image** and shared by every app (D-045); fonts from the system through fontconfig; shared read-only files |
+  | Default caches sized for a browser | **Cache model `document-viewer`** for apps (small memory cache, no back/forward page cache); `web-browser` only in the browser |
+  | Apps keep running when hidden | **Lifecycle with freezing and discarding** (below) |
+- **Engine settings per app (proposed):** WebKit's memory pressure settings
+  (`WebKitMemoryPressureSettings`: memory limit, conservative and strict thresholds,
+  kill threshold) set by the host for the app's web process and network process, so
+  WebKit itself drops caches and runs the garbage collector before the limit; a
+  **low-memory profile** for devices with little RAM (fewer JavaScriptCore JIT tiers,
+  smaller caches), to be measured before it is chosen; features the apps do not need
+  left out of the fork's build (D-019 hardening), which also saves memory.
+- **Lifecycle of an app (proposed, as on Android and iOS):**
+  1. **visible:** full speed;
+  2. **hidden** (minimized, other workspace, phone screen off): the page sees
+     `visibilitychange`, WebKit throttles timers and stops animation frames;
+  3. **frozen** after a short delay (proposed 30 s, measured in Phase 4): every process
+     of the app is stopped with the cgroup freezer (`cgroup.freeze`); zero CPU, and its
+     memory can be compressed;
+  4. **discarded** under memory pressure: the app received a `suspend` event before
+     freezing (to save its state with `luana/storage`) and the host saved its session
+     (`webkit_web_view_get_session_state`); its processes are ended, the window keeps
+     its last image, and reopening it restarts the app with a `restore` event.
+  Apps that must keep working in the background (music, downloads, calls) declare it
+  in `package.json` (`background` permission, granted by the user) and are never
+  frozen, only limited; the shell and the dialog service are never frozen (D-054).
+- **Memory manager (proposed):** a small Rust service, part of the broker (D-005),
+  that knows which apps are visible (from the compositor) and reads memory pressure
+  from the kernel (PSI); it freezes hidden apps and, under pressure, discards the
+  least recently used frozen ones. Each app runs in its own systemd slice with
+  `MemoryHigh` (the budget, slows the app down) and `MemoryMax` (hard limit);
+  `systemd-oomd` stays as the last line. **zram** (compressed swap in RAM) holds the
+  memory of frozen apps, which compresses well (closes the swap question of Phase 1 if
+  approved).
+- **Measuring (proposed):** `tools/measure-memory.sh` reports the PSS (proportional
+  set size: shared pages split among their users) of every process of each app and of
+  its cgroup; the same sample app is measured on Luana and on Electron on the same
+  machine. Budgets per app (normal, shell, low-memory profile) are fixed in this entry
+  after the first measurements (Phase 2 test client, then Phase 4), not before.
+- **Limits, said plainly:** the system can share the engine and reclaim what an app no
+  longer uses, but not shrink what the app itself keeps alive (its JavaScript heap and
+  DOM): a heavy app stays heavy; budgets and freezing stop it from weighing on the
+  others.
+- **Discarded alternatives:** one shared host process for all apps, to share a single
+  network process too (it saves memory but one crash or exploit reaches every app,
+  against R-09 and AGENTS.md §5.2); a prestarted "zygote" web process cloned for each
+  app (fast and shared, but every app would have the same memory layout, which weakens
+  ASLR; to be reconsidered only with re-randomization); killing hidden apps without
+  freezing first (loses work and makes switching slow).
+
+### D-064 — Electron and Node.js compatibility layer · `requirement` (R-44, the user, 2026-12-08), details `proposed`
+- **What:** existing Electron apps run on Luana **without Electron**, Chromium or
+  Node.js, through a layer that re-implements their APIs on top of the `luana`
+  modules and of the app host. Since every Luana app already has Electron's
+  architecture (R-47), the layer is mostly a matter of names; **Node's native
+  modules are emulated too** (the user's choice).
+- **How an Electron app is made, and where each part goes (proposed):**
+  | Electron | On Luana |
+  |---|---|
+  | Main script (Node.js): windows, menus, IPC, files | Runs like the main script of any Luana app, in the JavaScriptCore context of the app host (D-049): no Node, no extra process |
+  | `require("electron")` / `import … from "electron"` | An alias of the `luana` module (D-029), completed where Electron has more: `app`, `BrowserWindow`, `ipcMain`/`ipcRenderer`, `contextBridge`, `dialog`, `shell`, `clipboard`, `Notification`, `Menu`, `Tray`, `nativeTheme`, `screen`, `webContents`… |
+  | Node core modules (`fs`, `node:fs`…) | Re-implemented on the `luana` modules: `fs` (only the folders granted through `luana/fs`), `path`, `events`, `url`, `util`, `buffer`, `timers`, `stream`, `crypto`, `os`, `process`, `child_process` (with the `luana/process` permission), `net`/`http` (with the network permission)… |
+  | npm packages in JavaScript | Work when bundled in the app's archive |
+  | **Native modules (`.node`)** | **Node-API on JavaScriptCore:** we implement Node-API, Node's stable C interface for native modules, on top of JavaScriptCore's C API (the approach of the Bun runtime), so a `.node` file built for Linux on the same processor loads as it is. In addition, **mediated replacements in Rust** of the most used native modules (`sqlite3`/`better-sqlite3`, `keytar`, `node-pty`…), with the same API, that go through the broker |
+  | Pages loaded with `file://` (`win.loadFile()`), also inside `app.asar` | The same, natively (D-031, D-052); `file://` outside the app's files does not exist in its sandbox (external files go through `fs`, i.e. `luana/fs` and its permissions) |
+  | `.asar` archives | The same format, read in place (D-052); `luana-port` adds the signature |
+  | Schemes registered by the app (`protocol.registerSchemesAsPrivileged`, `protocol.handle`, e.g. `app://-/` of `electron-serve`) | Supported: registered as URI schemes of the app's WebKit context, answered by the app's handler in the main script (they are the app's schemes, not ours) |
+  | Development server (`http://localhost`) | Only in developer mode |
+  | Preload scripts with `contextBridge` | Supported, in an isolated script world (`WebKitScriptWorld`) of the page |
+  | Renderer pages | Web pages on WPE (D-049) |
+  | `nodeIntegration: true` | **Not supported**: it would give web content native access (AGENTS.md §5.4) |
+- **Native code and security:** a `.node` module is machine code: it does not go
+  through the `luana` modules, so the only barrier is the app's sandbox (namespaces
+  and seccomp, D-005). Therefore:
+  - loading a third-party `.node` needs the **"Native code" permission**, asked at the
+    first launch like the others (D-065) and explained to the user;
+  - when a mediated replacement exists, it is used instead of the original module, and
+    the permission is not needed;
+  - `.node` files are built for one processor: a module built only for x86-64 does
+    not run on arm64 phones; the porting tool reports it.
+- **Permissions:** the Node.js and Electron APIs an app uses are mapped to the same
+  permissions as the `luana` modules (D-065): `fs.readFile` on the Documents folder
+  asks for "Files: read Documents", `child_process` for "Run programs"; the user sees
+  and deselects them at the first launch like for any app.
+- **Porting tool (proposed):** `luana-port` reads an Electron project, lists the APIs and
+  modules it uses, what is supported, emulated, replaced or missing, writes the
+  `package.json` with the permissions those APIs need and builds the signed asar archive
+  with the packager (D-066).
+- **Engine differences:** Electron apps are tested only on Chromium; the APIs that
+  exist only in Chromium are listed in the tool's report, with polyfills where they
+  are simple.
+- **Why:** R-44; most desktop web apps today are Electron apps, and the layer brings
+  them over without bringing Electron's memory cost (R-43).
+- **Discarded alternatives:** running real Electron (Chromium per app, the very problem
+  of R-43); shipping Node.js for the main scripts (a second engine, V8, plus more
+  memory and surface); porting only by hand (the user chose the layer); refusing
+  native modules (many popular apps need one: the user chose to emulate them).
+
+### D-065 — Permissions granted at first launch, deselectable and revocable · `requirement` (R-45, the user, 2026-12-08), details `proposed`
+- **What:**
+  - at an app's **first launch**, before its first page loads, a system dialog lists
+    the permissions it asks for in `package.json`, including those behind the Node.js
+    and Electron APIs it uses (D-064); each one is ticked and **can be deselected on
+    its own**; the app starts with what the user left ticked;
+  - every permission can be **revoked at any time** from the system settings (the app's
+    page in Settings), and given back from there; a revoked permission stops working
+    at once, also in a running app;
+  - **system apps signed with the project's key** (shell, Settings, file manager,
+    terminal…) get the permissions they need without the dialog, since they are part
+    of the system (the user's choice); they are still listed in Settings, and their
+    privileged operations still go through the broker and its audit log (D-005).
+- **Level of a permission (the user's choice): an area with its scope**, written for
+  people, e.g. "Files: read Documents", "Files: write Documents", "Run programs",
+  "Network: api.example.com", "Camera", "Microphone", "Notifications", "Run in the
+  background", "Native code". The `luana` modules, the Node.js APIs and the Electron
+  APIs are all mapped to these entries, so the list stays short and understandable.
+- **When a permission is denied (the user's choice):**
+  - the API throws `PermissionDenied`, which the app must handle;
+  - the app can ask again through `luana/permissions`, which shows the system dialog
+    **only after a user action** (a click, a key) and never by itself;
+  - after **two refusals** of the same permission, the app can no longer ask: the user
+    can give it back only from Settings.
+- **Where it lives:** the broker keeps the granted permissions per app and checks every
+  call (D-005); the dialogs are system dialogs (R-10); the specification is
+  `docs/permissions.md` (Phase 3), the dialog is built in Phase 5 and the Settings page
+  in Phase 6.
+- **Why:** R-45; the user decides, piece by piece, and can change idea later.
+- **Discarded alternatives:** one entry per API function (too many entries to
+  understand); one entry per module (too coarse: reading and writing files would be
+  one permission); permissions approved at installation as a whole (the previous
+  model: all or nothing); asking every time a denied API is used (an app could flood
+  the user with requests).
+
+### D-066 — TypeScript, compiled by the packager · `requirement` (R-46, the user, 2026-12-08), details `proposed`
+- **What:** apps, shell, `systemui` and the system interfaces are written in
+  **TypeScript** in `strict` mode, in place of JavaScript (the user's choice).
+- **When it becomes JavaScript (the user's choice):**
+  - **at packaging:** `luana-pack`, the tool that builds an app's archive (part of the SDK, on
+    the developer's machine), checks the types (`tsc --noEmit`), compiles the
+    TypeScript to JavaScript with source maps, checks the import graph (no cycles,
+    only allowed addresses, D-030) and that every `luana` module imported is
+    declared in `package.json`, then builds and signs the asar archive (D-052). The archive
+    contains only JavaScript: no compiler in the system image, nothing to compile at
+    launch, less memory;
+  - **in developer mode:** a folder app (D-052) can be run straight from its `.ts`
+    files: the app host strips the types on the fly with a TypeScript transformer
+    written in Rust (`swc` or `oxc`, to be chosen in Phase 4), keeping the result in
+    a cache; no type checking there, which stays the job of the editor and of
+    `luana-pack`.
+- **SDK (`sdk/`):** the `.d.ts` definitions of the `luana` modules and of `systemui`,
+  plus those of the compatibility layer (`node:…`, `electron`).
+- **Why:** R-46; types catch errors before the app runs, and give editors the system
+  APIs with their documentation; compiling at packaging keeps the devices light
+  (R-43).
+- **Discarded alternatives:** compiling at every launch on the device (a compiler in
+  the image and a slower first launch); JavaScript only (the previous model).
+
+### D-067 — System shell · `confirmed` (the user's approval, 2026-12-08), details in Phase 5
+- **What:**
+  1. **one process** for panel, launcher, notifications and control center: related
+     views sharing one web process (D-049, D-063); if it stops, systemd restarts it in
+     under a second and the apps stay open, since their windows belong to the
+     compositor;
+  2. **lock screen as a separate app** using the standard `ext-session-lock-v1`
+     protocol: if it stops, the compositor keeps the screen locked, so an error in the
+     shell can never unlock the device;
+  3. **window animations in the compositor** (Rust), with curves and durations chosen
+     by the shell through the private protocol (D-007); the shell animates only its
+     own panels, since a web page cannot move other apps' windows smoothly;
+  4. **`luana/shell` module** (window list, launching apps, notification center)
+     only for the system apps signed with the project's key (D-029, D-065);
+  5. **one shell for desktop and phone**, which adapts its layout to the screen and to
+     touch (bar and windows on PCs, gestures and control center on phones, D-014).
+- **Why:** low memory for the always-running part (R-43), a lock that does not depend on
+  the shell staying alive (R-14), smooth animations, one codebase for both devices.
 
 ---
 
@@ -1577,13 +1821,13 @@ First reading of the traits to combine, to be confirmed in Phase 5:
 ## 4. Code structure (proposed)
 
 ```
-luan/
+luana/
 ├── AGENTS.md  MEMORY.md  ROADMAP.md
 ├── README.md     # project presentation (requested by the user on 2026-11-11)
 ├── layers/       # Yocto layers (D-012)
-│   ├── meta-luan/           # common user space: recipes, images, GRUB theme
-│   ├── meta-luan-desktop/   # amd64 hardware layer: mainline kernel, Mesa, firmware
-│   ├── meta-luan-mobile/    # common arm64 hardware layer: Halium/libhybris
+│   ├── meta-luana/           # common user space: recipes, images, GRUB theme
+│   ├── meta-luana-desktop/   # amd64 hardware layer: mainline kernel, Mesa, firmware
+│   ├── meta-luana-mobile/    # common arm64 hardware layer: Halium/libhybris
 │   └── meta-device-<name>/  # one layer per phone: kernel, firmware, recovery
 │                            # package (pixel-…, samsung-…, oppo-…)
 ├── kas/          # Yocto build configuration (D-024): versions, layers, machine
@@ -1591,14 +1835,19 @@ luan/
 ├── build/        # build output (not versioned)
 ├── sources/      # external repositories fetched by kas (not versioned)
 ├── branding/     # logo and its concept, GRUB theme, generation script, previews
-├── runtime/      # app host: Luau VM, `include`, `app://` resolver, `.pak` reader
-├── framework/    # graphics framework: EGL/GLES, Skia, layout, components, web view
-├── broker/       # permission daemon and native APIs
+├── host/         # app host: main script on JavaScriptCore, `luana` modules, WPE
+│                 # views and platform, preload and IPC, asar reader
+├── systemui/     # component library (web components in TypeScript), `luana/ui`
+├── compat/       # Electron and Node.js layer, Node-API on JavaScriptCore,
+│                 # native module replacements, `luana-port` (D-064)
+├── pack/         # `luana-pack`: type check, compile, graph check, signed asar (D-066)
+├── broker/       # permission daemon, native APIs, memory manager (D-063)
 ├── portal/       # xdg-desktop-portal backend and polkit agent (native dialogs)
 ├── shell/        # system shell: panels, launcher, notifications, dialogs
 ├── apps/         # system applications (settings, files, terminal,
 │                 # desktop installer, first-boot setup…)
-├── sdk/          # Luau type definitions of the `system` object and of `systemui`
+├── sdk/          # TypeScript definitions (`.d.ts`) of `luana`, `luana/ui`, Node.js,
+│                 # `electron`
 └── docs/         # specifications (package.json format, APIs, permission model)
 ```
 

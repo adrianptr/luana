@@ -1,13 +1,12 @@
 #!/bin/sh
-# Checks the code style of Luán (AGENTS.md §7) with the standard tool of each
+# Checks the code style of Luana (AGENTS.md §7) with the standard tool of each
 # language. A change is complete only when this script passes.
 #
 # Usage: tools/lint.sh
 #
 # Tools (installed by tools/setup-host.sh, through pipx): ShellCheck (shellcheck-py),
-# ruff, oelint-adv. Rust (cargo fmt, clippy), Luau (StyLua, selene, luau-analyze) and
-# JavaScript (ESLint, Prettier) are checked as soon as the repository has code in that
-# language; XML layouts are validated once the framework's schema exists (Phase 4).
+# ruff, oelint-adv. Rust (cargo fmt, clippy) and TypeScript, HTML and CSS (tsc,
+# ESLint, Prettier) are checked as soon as the repository has code in that language.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -85,24 +84,13 @@ if [ -n "$(tracked_files 'Cargo.toml' '*/Cargo.toml')" ]; then
     run_check "Rust (cargo clippy)" cargo clippy --all-targets -- -D warnings
 fi
 
-# Luau, the main language of apps and shell (D-049); --!strict files are type-checked
-luau_files=$(tracked_files '*.lua' '*.luau')
-if [ -n "$luau_files" ]; then
-    require_tool stylua
-    require_tool selene
-    require_tool luau-analyze
-    # shellcheck disable=SC2086
-    run_check "Luau (StyLua)" stylua --check $luau_files
-    # shellcheck disable=SC2086
-    run_check "Luau (selene)" selene $luau_files
-    # shellcheck disable=SC2086
-    run_check "Luau (luau-analyze)" luau-analyze $luau_files
-fi
-
-if [ -n "$(tracked_files 'package.json' '*/package.json')" ]; then
+# TypeScript, HTML and CSS: apps, shell and systemui (D-049, D-066); the tools come from
+# the repository's own package.json, never from the network (--no-install)
+if [ -n "$(tracked_files 'tsconfig.json' '*/tsconfig.json')" ]; then
     require_tool npx
-    run_check "JavaScript (ESLint)" npx --no-install eslint .
-    run_check "JavaScript (Prettier)" npx --no-install prettier --check .
+    run_check "TypeScript (tsc)" npx --no-install tsc --noEmit --project .
+    run_check "TypeScript (ESLint)" npx --no-install eslint .
+    run_check "TypeScript, HTML, CSS (Prettier)" npx --no-install prettier --check .
 fi
 
 if [ "$failed" -ne 0 ]; then
