@@ -88,7 +88,7 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Memory model of web apps (R-43, D-063), Electron and Node.js layer with native
       modules (R-44, D-064), permissions at first launch (R-45, D-065), system shell
       (D-067); `README.md` updated
-- [x] `AGENTS.md` v1.7 (the user's authorization, 2026-12-08): name, §1, §5.1, §7;
+- [x] `AGENTS.md` v1.8 (the user's authorizations, 2026-12-08): name, §1, §5.1, §7;
       Luau checks removed from `tools/lint.sh`, TypeScript checks added (D-046)
 - [ ] Approval of the `proposed` details of D-029…D-031, D-049, D-050, D-052, D-053,
       D-055, D-063…D-066

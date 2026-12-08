@@ -1,8 +1,8 @@
 # AGENTS.md — Guide for AI agents and people
 
-> **Status:** v1.7 — created on 2026-11-11, last changed on 2026-12-08 (name Luana, web
-> apps in TypeScript, permissions at first launch). Every change made with the user's explicit
-> authorization; the history of this file is in git.
+> **Status:** v1.8 — created on 2026-11-11, last changed on 2026-12-08 (name Luana, web
+> apps in TypeScript with Electron's architecture, permissions at first launch). Every
+> change made with the user's explicit authorization; the history of this file is in git.
 > **This file is locked.** See §2 before proposing any change.
 
 ## 1. Purpose
@@ -16,8 +16,9 @@ Luana is an operating system **built from source starting from the Linux kernel*
 with a **single user space for desktop and mobile (on an Android base)**, reduced to the
 essentials, where **every app is a web app** (shell and system dialogs included):
 written in **TypeScript**, HTML and CSS, run by **WebKit** (WPE, from the project's fork)
-on **EGL** (Wayland), with our own system APIs imported as modules (`system:…`) in place
-of Node.js and Electron, and a compatibility layer for existing Electron apps.
+on **EGL** (Wayland), **with Electron's architecture and package format**: a main script
+that uses our system modules (`luana/…`) in place of Node.js, pages that hold no
+privilege, and a compatibility layer for existing Electron apps.
 
 ## 2. Rules on the governance documents
 
