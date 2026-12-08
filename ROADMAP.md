@@ -37,15 +37,15 @@ To be settled with the user before starting the phases indicated. Once decided, 
 move to `MEMORY.md` as a `confirmed` entry and leave this list.
 
 - [ ] **DA-03 — Reference mobile devices** *(blocks Phase 7)*
-  First: a Google Pixel (exact model to be given). Then: the older Oppo and
-  Samsung models (exact models to be given). For each one: unlockable
+  First: a Google Pixel (exact model to be given). Then: older Oppo and Samsung
+  models (exact models to be given). For each one: unlockable
   bootloader? custom recovery available?
 - [ ] **DA-11 — Build host** *(blocks the Phase 1 checks)*
   Yocto must run on a build machine (VM or physical): at least 16 GB of RAM,
   250 GB of disk, many cores. Ubuntu Server 24.04/26.04 LTS recommended. Guide and
   scripts ready (`docs/development.md`, `tools/setup-host.sh`); the machine is missing.
-  *Current build host (D-034):* the build host, Debian 13 (4 cores, 7 GB of
-  RAM, about 74 GB free), meant to stay for a long time, with
+  *Current build host (D-034):* 4 cores, about 8 GB of RAM, Debian 13, meant to stay
+  for a long time, with
   `tools/build.sh --low-resources` (D-036); enough for Phase 1, not for WPE WebKit
   (Phase 2), which needs more RAM and disk on this host or on another one.
 - [ ] **DA-12 — Ecosystem between devices** *(blocks Phase 9; affects Phases 3, 4, 6)*
@@ -194,11 +194,11 @@ with boot menu, A/B partitions and full hardware support.
       steps in `README.md`
   - [x] Script and documentation written; checked with ShellCheck and a run with
         stubbed `sudo`/`pipx`
-  - [x] Real run on the current build host (Debian 13, 4 cores, 7 GB of RAM),
+  - [x] Real run on the build host (Debian 13),
         then full build there (2026-11-14): every check of the script passed,
         `tools/lint.sh` clean, build and full QEMU test of this branch passed
 - [x] First full build and boot in QEMU on the build host
-  - [x] First full build on the build host (2026-11-11)
+  - [x] First full build (2026-11-11)
   - [x] Boot in QEMU with `tools/run-qemu.sh` (2026-11-12): login, encrypted data
         partition, slot A confirmed by RAUC, data persistent after reboot
 - [x] Test in QEMU of an A/B update with a RAUC bundle and of the automatic rollback to

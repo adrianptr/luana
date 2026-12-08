@@ -527,19 +527,14 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **References to study:** KDE Connect / GSConnect (open protocol with similar
   features), Apple Continuity, Google Quick Share.
 
-### D-034 — A PC with few resources as build host · `confirmed` (2026-11-12, host changed 2026-11-14)
+### D-034 — A PC with few resources as build host · `confirmed` (2026-11-12)
 - **What:** until the full build host exists (DA-11), Phase 1 is built on a PC with
-  few resources, with `--low-resources` (D-036):
-  - **current build host** (since 2026-11-14, meant to stay for a long time, the
-    user's choice): the build host, Debian 13, 4 cores, 7 GB of RAM, 220 GB disk with about 74 GB free;
-  - the first builds (2026-11-11/12) ran on the build host (4 cores, 7.4 GB of
-    RAM, 42 GB free).
-
-  Machine names and models never appear in the repository (the user's rule): hosts are
-  described by their resources. `kas/low-resources.yml`
-  sets 2 bitbake tasks and `make -j 3` (at most 6 compilations together, so RAM does
-  not run out), `rm_work` (deletes the work files of each finished recipe) and a clean
-  stop of the build below 5 GB free. Enabled with `--low-resources` (D-036).
+  few resources (4 cores, about 8 GB of RAM, 40-75 GB of free disk, Debian 13), meant
+  to stay for a long time (the user's choice). The user's own computers are never
+  described or named in the repository (the user's rule): only the resources a build
+  needs. `kas/low-resources.yml` sets 2 bitbake tasks and `make -j 3` (at most 6
+  compilations together, so RAM does not run out), `rm_work` (deletes the work files
+  of each finished recipe) and a clean stop of the build below 5 GB free. Enabled with `--low-resources` (D-036).
 - **Why:** the Phase 1 image should fit in about 30-40 GB with `rm_work` (estimate, to
   be measured at the first build); the first build is long, later ones reuse the
   `sstate` cache.
@@ -554,7 +549,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   `tools/setup-host.sh` already covers Debian 13.
 
 ### D-035 — Downloads from the Yocto mirror, no QEMU built by Yocto · `confirmed` (2026-11-12)
-- **Problem (first build on the build host, 2026-11-11):**
+- **Problem (first build, 2026-11-11):**
   - the `git.yoctoproject.org` git server serves clones at about 17 KB/s, even those
     reduced to the last commit: the `linux-yocto` kernel (several GB) would have taken
     days. The connection is not the cause: from kernel.org downloads run at 13 MB/s,
@@ -1311,7 +1306,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   - **file system of the repository**, from `findmnt` (`stat` reports NTFS through
     ntfs-3g only as `fuse`): NTFS, FAT, exFAT, FUSE and network shares are reported
     with the command to clone into a Linux file system. The setup goes on, because the
-    packages are needed anyway. Found on the build host, where the repository is
+    packages are needed anyway. Found on a build host where the repository was
     on an NTFS disk shared with Windows;
   - **git "dubious ownership"** (repository owned by another user, as on that NTFS
     disk): the script offers `safe.directory` for that path only, after asking;
@@ -1327,7 +1322,8 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Why:** other developers must be able to prepare a machine without help; the
   dependencies were partly implicit (branding tools, `python3-venv`) and an NTFS
   checkout failed only hours into the build.
-- **Checks done (2026-11-14), on the current build host** (Debian 13, 4 cores, 7 GB of RAM, repository cloned again on ext4):
+- **Checks done (2026-11-14), on the build host** (Debian 13, repository cloned
+  again on ext4):
   - the script installed everything; its final checks all pass (19 commands, Python
     modules, `en_US.UTF-8`, OVMF, Inter, keys); `tools/lint.sh` clean;
   - first build from zero there, of `main` (before the script was run): 3809 tasks,
