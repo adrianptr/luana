@@ -182,8 +182,12 @@ the same commands play through the speakers.
   directory.
 - **Error about namespaces or "unshare":** run `tools/setup-host.sh` again and accept
   the AppArmor change (see the explanation in the script).
+- **"TMPDIR has changed location":** the project folder was moved or renamed after a
+  build. Delete `build/tmp` (`rm -rf build/tmp`) and build again: `build/sstate-cache`
+  is kept, so the rebuild reuses most of the earlier work.
 - **Error about the keys:** check that `~/.config/luana/keys/ca.cert.pem` exists,
-  or create the keys with `tools/gen-dev-keys.sh`.
+  or create the keys with `tools/gen-dev-keys.sh`. Keys made before the rename to Luana
+  are in `~/.config/luan/keys`: copy that folder to `~/.config/luana/keys`.
 - **The emulator does not start or is extremely slow:** check that `/dev/kvm` exists and
   that your user is in the `kvm` group (`groups`).
 - **The QEMU window does not open when started from VS Code or another snap app:**

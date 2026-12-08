@@ -1,6 +1,7 @@
 # AGENTS.md — Guide for AI agents and people
 
-> **Status:** v1.6 — created on 2026-11-11. Every change made with the user's explicit
+> **Status:** v1.7 — created on 2026-11-11, last changed on 2026-12-08 (name Luana, web
+> apps in TypeScript, permissions at first launch). Every change made with the user's explicit
 > authorization; the history of this file is in git.
 > **This file is locked.** See §2 before proposing any change.
 
@@ -13,9 +14,10 @@ from the same context.
 
 Luana is an operating system **built from source starting from the Linux kernel**,
 with a **single user space for desktop and mobile (on an Android base)**, reduced to the
-essentials, with a **native** graphical interface: apps written in **Lua** on our own
-graphics framework over **EGL** (Wayland), and web content through **WebKit** (WPE) in
-web views and in the browser.
+essentials, where **every app is a web app** (shell and system dialogs included):
+written in **TypeScript**, HTML and CSS, run by **WebKit** (WPE, from the project's fork)
+on **EGL** (Wayland), with our own system APIs imported as modules (`system:…`) in place
+of Node.js and Electron, and a compatibility layer for existing Electron apps.
 
 ## 2. Rules on the governance documents
 
@@ -72,7 +74,10 @@ The project has three governance documents, in the root of the repository:
 Security is a project requirement, not an add-on feature.
 
 1. **Least privilege.** Each application gets only the native APIs declared in its
-   `package.json` and approved; everything else is denied by default.
+   `package.json` and granted by the user; everything else is denied by default. The
+   permissions are shown at the app's first launch, each one can be deselected on its
+   own, and each one can be revoked at any time from the system settings. Only the
+   system apps signed with the project's key get their permissions without asking.
 2. **Isolation.** Each application runs in its own isolated process; access to
    filesystem, devices, windows and services goes through a system intermediary that
    checks permissions.
@@ -110,9 +115,8 @@ understand for someone who has never seen it.
    | Language / file | Convention | Check |
    |---|---|---|
    | Rust | Rust API Guidelines, `rustfmt` formatting | `cargo fmt --check`, `cargo clippy` |
-   | Luau (Lua) | Roblox Lua Style Guide: `camelCase` for locals and functions, `PascalCase` for classes and types, `UPPER_SNAKE_CASE` for constants; `--!strict` type checking | StyLua, selene, `luau-analyze` |
-   | XML layouts | 4-space indentation, one attribute per line when they do not fit on one line, `camelCase` attribute names | validated against the framework's schema |
-   | JavaScript | `camelCase` for variables and functions, `PascalCase` for classes, `UPPER_SNAKE_CASE` for constants; ES modules style, 2-space indentation | ESLint, Prettier |
+   | TypeScript (apps, shell, `systemui`, `sdk/` definitions) | `camelCase` for variables and functions, `PascalCase` for classes, types and interfaces, `UPPER_SNAKE_CASE` for constants; `strict` mode; ES modules with named exports only (no `export default`); 2-space indentation | `tsc --noEmit`, ESLint (`typescript-eslint`), Prettier |
+   | HTML, CSS | 2-space indentation, one attribute per line when they do not fit on one line, lowercase `kebab-case` for custom elements, classes and custom properties | Prettier |
    | Python | PEP 8 (names, layout), PEP 257 (docstrings), type hints | `ruff check`, `ruff format --check` |
    | POSIX shell | POSIX `sh`; `lower_snake_case` for functions and local variables, `UPPER_SNAKE_CASE` for environment variables and constants; 4-space indentation; quoted expansions | ShellCheck |
    | BitBake (recipes, classes, configuration) | OpenEmbedded style guide: variable order, 4-space indentation in functions, `lower_snake_case` function names with the `luana_` prefix | `oelint-adv` |
