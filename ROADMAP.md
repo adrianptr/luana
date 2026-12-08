@@ -26,9 +26,8 @@ Phases are carried out **one at a time**, in order (D-021).
 
 **Next step:** the real hardware test session (step 6).
 One step at a time, with the user's confirmation. Awaiting approval: the `proposed`
-details of the web application model (D-050, D-052, D-055), of its memory model
-(D-063), of the Electron wrapper (D-064), of the permissions (D-065) and of the packager
-(D-066).
+details of D-055 (no WebKit UI), D-063 (memory), D-064 (Electron wrapper), D-065
+(permissions) and D-066 (packager).
 
 ---
 
@@ -41,9 +40,6 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
   First: a Google Pixel (exact model to be given). Then: the older Oppo and
   Samsung models (exact models to be given). For each one: unlockable
   bootloader? custom recovery available?
-- [ ] **DA-05 — App package format** *(blocks Phase 3)*
-  `.pak` (R-39) with a signature over the whole file, read in place: details proposed
-  in D-052, to be approved.
 - [ ] **DA-11 — Build host** *(blocks the Phase 1 checks)*
   Yocto must run on a build machine (VM or physical): at least 16 GB of RAM,
   250 GB of disk, many cores. Ubuntu Server 24.04/26.04 LTS recommended. Guide and
@@ -92,7 +88,8 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
       JavaScript, HTML and CSS (D-046)
 - [x] Approval of D-029, D-030, D-031, D-049 and D-053, with callbacks next to
       promises (the user, 2026-12-08)
-- [ ] Approval of the `proposed` details of D-050, D-052, D-055, D-063…D-066
+- [x] Approval of D-050 and D-052, which closes DA-05 (the user, 2026-12-08)
+- [ ] Approval of the `proposed` details of D-055, D-063…D-066
 - [ ] Build host ready (DA-11)
 
 ## Phase 1 — Base system: Yocto, kernel, boot · `in progress`
@@ -229,8 +226,9 @@ with boot menu, A/B partitions and full hardware support.
 
 - [x] Fork `aptecstudio/WebKit` with work branch `project-os/2.54` from
       `webkitglib/2.54` (D-019)
-- [ ] Mesa (EGL, OpenGL ES 2/3) in the image, with a software renderer for machines
-      without a usable GPU
+- [ ] Mesa (EGL, OpenGL ES 2/3) in the image; without a usable GPU, WebKit's CPU
+      drawing into shared-memory buffers, Smithay's pixman renderer, llvmpipe only as a
+      fallback for WebGL (D-050)
 - [ ] Minimal Rust/Smithay compositor (D-007, D-013)
 - [ ] WPE WebKit recipe that builds from the fork (`-DPORT=WPE`, D-051)
 - [ ] Inventory of the known vulnerabilities of the starting version and check that
@@ -260,7 +258,7 @@ with boot menu, A/B partitions and full hardware support.
 - [ ] Per-process sandbox (namespaces + seccomp), deny by default
 - [ ] Basic APIs: filesystem, devices, windows, system services (R-12)
 - [ ] Mediated root requests with confirmation and audit log (R-13)
-- [ ] `.pak` format (DA-05, D-052): reader in place, entry name and size checks,
+- [ ] `.pak` format (D-052): reader in place, entry name and size checks,
       signature over the whole file, developer mode for unsigned folders, `.node`
       files of wrapped Electron apps written at installation; tests with malformed
       archives (path traversal, duplicates, zip bombs, mismatched headers)

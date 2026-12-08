@@ -199,7 +199,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **What:** read-only system partition, verified with dm-verity and signed; two slots
   (A/B): the update is written to the inactive slot and, if the boot fails, the system
   automatically goes back to the previous one. User data and apps on a separate
-  (encrypted) partition. Apps are installed as signed packages (DA-05), outside the
+  (encrypted) partition. Apps are installed as signed packages (D-052), outside the
   image. Candidate tool: RAUC (integrated in Yocto).
 - **Why:** R-14 (the system cannot be altered at runtime) and atomic updates, the same
   on desktop and mobile, like Android and ChromeOS. Even the mediated "root" (D-005)
@@ -1076,15 +1076,23 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   update problem we want to avoid, R-43); Node.js next to WebKit (a second JavaScript
   engine, V8, more memory and more surface).
 
-### D-050 — No drawing framework of our own: WebKit draws, the compositor composes · `requirement` (R-38, 2026-12-08), details `proposed`
+### D-050 — No drawing framework of our own: WebKit draws, the compositor composes · `requirement` (R-38), `confirmed` (the user's approval, 2026-12-08)
 - **What:** WebKit draws every app with the GPU through **EGL + OpenGL ES 2.0/3.x**
   (Mesa on desktop, the Android drivers through libhybris on mobile, D-014); since
   WebKit 2.46 its 2D drawing uses the Skia copy bundled in WebKit's own tree, with a
   CPU path when there is no usable GPU (virtual machines, old PCs, R-25).
-- **Presentation (proposed):** the host's own WPE platform (D-055) receives each frame
-  as a GPU buffer (`WPEBufferDMABuf`) and attaches it **unchanged** to the window's
-  Wayland surface through `linux-dmabuf`: no extra copy and no second full-window
-  texture in the host (D-063); shared-memory buffers when there is no GPU.
+- **Presentation:** the host's own WPE platform (D-055) receives each frame as a GPU
+  buffer (`WPEBufferDMABuf`) and attaches it **unchanged** to the window's Wayland
+  surface through `linux-dmabuf`: no extra copy and no second full-window texture in
+  the host (D-063).
+- **Without a usable GPU** (virtual machines without 3D acceleration, very old GPUs
+  without OpenGL ES 2.0, missing or broken drivers), chosen by the system at start:
+  - **apps:** WebKit in non-accelerated mode draws with Skia on the CPU into
+    shared-memory buffers (`WPEBufferSHM`, `wl_shm`), the lightest path without a GPU;
+  - **compositor:** Smithay's CPU renderer (pixman);
+  - **Mesa's llvmpipe** (OpenGL ES emulated on the CPU) stays only as a fallback for
+    what needs OpenGL itself, such as WebGL in a page: it works, but emulating OpenGL
+    costs more than drawing on the CPU directly.
 - **Why:** with web-only apps there is nothing left for a framework of our own to
   draw; letting WebKit draw and the compositor compose is the shortest path, with the
   least memory and the least code to maintain.
@@ -1122,7 +1130,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   another library on mobile (two engines); Servo (embeddable and in Rust, but not yet
   mature enough for full apps; to be watched).
 
-### D-052 — App folders and `.pak` packages · `requirement` (R-39, the user's choice confirmed on 2026-12-08), details `proposed`
+### D-052 — App folders and `.pak` packages · `requirement` (R-39), `confirmed` (the user's approval, 2026-12-08)
 - **What:** an app is either a folder or a `.pak` file; in both cases its resources
   are reached with `app://` (R-31, D-031) and the manifest is `package.json` at the
   root (R-11, data and not code: it is read without running any script).
@@ -1136,7 +1144,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   - limits on number of entries, size and compression ratio (no zip bombs);
   - **signature over the whole file**, in a block placed before the central directory,
     like Android's APK signature scheme v2, not per entry like JAR signing (per-entry
-    signing left room for flaws such as Android's "Janus"). Closes DA-05 if approved.
+    signing left room for flaws such as Android's "Janus"). Closes DA-05.
 - **Folders (proposed):** for development; an unsigned folder app runs only in
   developer mode, after an explicit choice of the user; installed apps are signed
   `.pak` files.
