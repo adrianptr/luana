@@ -44,9 +44,10 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
   Yocto must run on a build machine (VM or physical): at least 16 GB of RAM,
   250 GB of disk, many cores. Ubuntu Server 24.04/26.04 LTS recommended. Guide and
   scripts ready (`docs/development.md`, `tools/setup-host.sh`); the machine is missing.
-  *Temporary solution (D-034):* the build host, Debian 13 (4 cores, 7.4 GB of RAM,
-  42 GB free), with `tools/build.sh --low-resources` (D-036); enough for Phase 1, not
-  for WPE WebKit (Phase 2).
+  *Current build host (D-034):* the build host, Debian 13 (4 cores, 7 GB of
+  RAM, about 74 GB free), meant to stay for a long time, with
+  `tools/build.sh --low-resources` (D-036); enough for Phase 1, not for WPE WebKit
+  (Phase 2), which needs more RAM and disk on this host or on another one.
 - [ ] **DA-12 — Ecosystem between devices** *(blocks Phase 9; affects Phases 3, 4, 6)*
   To decide: (a) local network and Bluetooth only, or also a relay service for distant
   devices, and in that case hosted by whom (the user themselves, the project);
@@ -114,7 +115,7 @@ with boot menu, A/B partitions and full hardware support.
 - [x] 2. Minimal image: Linux 6.18 LTS kernel, glibc, systemd; boot in QEMU/UEFI up to a
       text terminal (D-015, D-016)
   - [x] 2a. Image recipe, machine and partition layout written
-  - [x] 2b. First build and boot in QEMU on the build host (laptop, D-034)
+  - [x] 2b. First build and boot in QEMU on the build host (D-034)
 - [x] 3. Kernel configuration for modern hardware (audio, Bluetooth, Wi‑Fi, Intel/AMD
       GPU) and firmware from linux-firmware, each with its reason (R-04, D-025); the
       services that make it usable
@@ -193,7 +194,7 @@ with boot menu, A/B partitions and full hardware support.
       steps in `README.md`
   - [x] Script and documentation written; checked with ShellCheck and a run with
         stubbed `sudo`/`pipx`
-  - [x] Real run on the build host (Debian 13, 4 cores, 7 GB of RAM),
+  - [x] Real run on the current build host (Debian 13, 4 cores, 7 GB of RAM),
         then full build there (2026-11-14): every check of the script passed,
         `tools/lint.sh` clean, build and full QEMU test of this branch passed
 - [x] First full build and boot in QEMU on the build host
