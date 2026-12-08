@@ -23,14 +23,12 @@
 
 Luana is an operating system for **Intel and AMD PCs** and for **smartphones and
 tablets**. Everything you see on screen (panels, windows, settings, dialogs, even the
-installer) is a **web app**, written in **TypeScript**, HTML and CSS and run by the
+installer) is a **web app**, written in **JavaScript**, HTML and CSS and run by the
 **WebKit** engine, drawn on the GPU through **EGL**. There is no Electron and no
 Node.js: Luana manages the engine itself and gives apps its own system APIs (files,
-windows, devices, notifications…), imported like any other module
-(`import { readText } from "luana/fs"`), and only those you allow. Apps are built the
-way Electron apps are: a main script that uses the system, pages that show the
-interface, the same package format. Underneath
-there is an essential Linux system, built piece by piece from source, without starting
+windows, devices, notifications…) through a `system` object always at hand
+(`await system.fs.readText(path)`), and only those you allow. Underneath there is
+an essential Linux system, built piece by piece from source, without starting
 from an existing distribution.
 
 ## What you will get
@@ -52,8 +50,8 @@ from an existing distribution.
   - apps you are not looking at are **frozen**, and their memory is compressed or given
     back when it is needed elsewhere; reopening them brings you back where you were;
   - each app has a memory budget, so one heavy app does not slow down the others.
-- **Your Electron apps, without Electron.** A compatibility layer runs existing Electron
-  apps on Luana's engine and APIs, Node.js's native modules included, and a tool tells
+- **Your Electron apps, without Electron.** A wrapper runs existing Electron apps on
+  Luana's engine and APIs, Node.js's native modules included, and a tool tells
   developers what, if anything, they need to adapt.
 - **You decide what each app can do.** The first time you open an app, Luana shows what
   it wants to use (files, camera, network, running programs…): you can untick each
@@ -99,7 +97,7 @@ graphics, then apps.
 | 1 | Base system: kernel, boot, partitions | in progress |
 | 2 | Graphics: compositor, WebKit engine | to do |
 | 3 | App permissions and isolation | to do |
-| 4 | Web app runtime, TypeScript tools, memory management, Electron compatibility | to do |
+| 4 | Web app runtime, memory management, Electron wrapper | to do |
 | 5 | Interface and visual style | to do |
 | 6 | System apps: settings, files, terminal | to do |
 | 7 | Smartphones and tablets | to do |
@@ -202,7 +200,7 @@ Modes, update tests, current limitations and troubleshooting:
 | Kernel | Linux 6.18 LTS; on phones, the vendor's kernel and drivers |
 | Boot | GRUB, with themed menu and dual boot |
 | Updates | Two copies of the system (A/B), signed bundles |
-| Apps | Web apps in TypeScript, HTML and CSS, with Electron's architecture and package format (asar); system APIs as `luana` modules; Electron and Node.js compatibility layer |
+| Apps | Web apps in JavaScript, HTML and CSS, with Luana's `system` APIs, in `.pak` packages; Electron apps through a wrapper |
 | App engine | WPE WebKit, from a [fork maintained by the project](https://github.com/aptecstudio/WebKit), one copy shared by all apps |
 | Drawing | EGL and OpenGL ES; WebKit's frames go to the screen without extra copies |
 | Memory | one cgroup per app with a budget; hidden apps frozen, compressed in RAM (zram) or closed and restored |

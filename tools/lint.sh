@@ -5,8 +5,8 @@
 # Usage: tools/lint.sh
 #
 # Tools (installed by tools/setup-host.sh, through pipx): ShellCheck (shellcheck-py),
-# ruff, oelint-adv. Rust (cargo fmt, clippy) and TypeScript, HTML and CSS (tsc,
-# ESLint, Prettier) are checked as soon as the repository has code in that language.
+# ruff, oelint-adv. Rust (cargo fmt, clippy) and JavaScript, HTML and CSS (ESLint,
+# Prettier) are checked as soon as the repository has code in that language.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -84,13 +84,12 @@ if [ -n "$(tracked_files 'Cargo.toml' '*/Cargo.toml')" ]; then
     run_check "Rust (cargo clippy)" cargo clippy --all-targets -- -D warnings
 fi
 
-# TypeScript, HTML and CSS: apps, shell and systemui (D-049, D-066); the tools come from
+# JavaScript, HTML and CSS: apps, shell and systemui (D-049, D-053); the tools come from
 # the repository's own package.json, never from the network (--no-install)
-if [ -n "$(tracked_files 'tsconfig.json' '*/tsconfig.json')" ]; then
+if [ -n "$(tracked_files 'package.json' '*/package.json')" ]; then
     require_tool npx
-    run_check "TypeScript (tsc)" npx --no-install tsc --noEmit --project .
-    run_check "TypeScript (ESLint)" npx --no-install eslint .
-    run_check "TypeScript, HTML, CSS (Prettier)" npx --no-install prettier --check .
+    run_check "JavaScript (ESLint)" npx --no-install eslint .
+    run_check "JavaScript, HTML, CSS (Prettier)" npx --no-install prettier --check .
 fi
 
 if [ "$failed" -ne 0 ]; then
