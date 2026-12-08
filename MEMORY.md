@@ -846,7 +846,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   the overlay later (programs read `/etc` from the first moment); one mount unit for
   the overlay (its directories must exist first, a mount unit cannot create them).
 
-### D-045 — `systemui` component library and class/event model of the APIs · `requirement` (R-34, R-35, R-36), details `proposed`
+### D-045 — `systemui` component library and class/event model of the APIs · `requirement` (R-34, R-35, R-36), `confirmed` (the user's approval, 2026-12-08)
 - **What the user fixed:** `systemui` is our UI component library (R-34), written in
   JavaScript, HTML and CSS (R-37, R-40) and reached as `system.ui`; an app declares
   `systemui` in `package.json` to use it; built-in components (buttons, headers,

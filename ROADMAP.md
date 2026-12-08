@@ -92,6 +92,8 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Approval of D-055 and D-065 (the user, 2026-12-08)
 - [x] Approval of D-063, D-064 and D-066 (the user, 2026-12-08); the memory budgets of
       D-063 are fixed after the measurements of Phases 2 and 4
+- [x] Approval of D-045: `systemui` built from JavaScript classes, no custom HTML
+      elements, `destroy()` (the user, 2026-12-08)
 - [x] Luana folder apps without packaging, the same as packaged apps (D-068, the
       user's choice, 2026-12-08); Electron apps get their own development stack in the
       wrapper
