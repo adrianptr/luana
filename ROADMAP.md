@@ -25,8 +25,9 @@ Phases are carried out **one at a time**, in order (D-021).
 | 9 | Ecosystem: interoperability between devices | `proposed` |
 
 **Next step:** the real hardware test session (step 6).
-One step at a time, with the user's confirmation. Awaiting approval: the `proposed`
-details of D-063 (memory), D-064 (Electron wrapper) and D-066 (packager).
+One step at a time, with the user's confirmation. The application model is decided and
+approved (2026-12-08); Phase 2 waits for a build host able to compile WPE WebKit
+(DA-11).
 
 ---
 
@@ -89,7 +90,8 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
       promises (the user, 2026-12-08)
 - [x] Approval of D-050 and D-052, which closes DA-05 (the user, 2026-12-08)
 - [x] Approval of D-055 and D-065 (the user, 2026-12-08)
-- [ ] Approval of the `proposed` details of D-063, D-064, D-066
+- [x] Approval of D-063, D-064 and D-066 (the user, 2026-12-08); the memory budgets of
+      D-063 are fixed after the measurements of Phases 2 and 4
 - [ ] Build host ready (DA-11)
 
 ## Phase 1 — Base system: Yocto, kernel, boot · `in progress`

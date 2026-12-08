@@ -1610,7 +1610,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   needs no suffix to be told apart); a new logo (the crescent and the stars fit the new
   name too, the user's choice).
 
-### D-063 — Memory model of web apps: closing the gap with Electron · `requirement` (R-43, the user, 2026-12-08), details `proposed`
+### D-063 — Memory model of web apps: closing the gap with Electron · `requirement` (R-43), `confirmed` (the user's approval, 2026-12-08); budgets after the measurements
 - **The problem:** an Electron app carries its own copy of Chromium and Node.js, which
   are not shared with other apps (each app ships its own version), and runs at least a
   browser process with Node, a GPU process, a network service and one renderer per
@@ -1671,7 +1671,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   ASLR; to be reconsidered only with re-randomization); killing hidden apps without
   freezing first (loses work and makes switching slow).
 
-### D-064 — Electron wrapper component · `requirement` (R-44, the user, 2026-12-08), details `proposed`
+### D-064 — Electron wrapper component · `requirement` (R-44), `confirmed` (the user's approval, 2026-12-08)
 - **What:** existing Electron apps run on Luana **without Electron**, Chromium or
   Node.js, inside a **wrapper component** that recreates the environment they expect
   (a main process with Node.js, renderer pages, preloads and IPC) on top of the app
@@ -1757,7 +1757,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   model: all or nothing); asking every time a denied API is used (an app could flood
   the user with requests).
 
-### D-066 — `luana-pack`, the packager · `proposed` (2026-12-08)
+### D-066 — `luana-pack`, the packager · `confirmed` (the user's approval, 2026-12-08)
 - **What:** `luana-pack`, part of the SDK, runs on the developer's machine and builds
   an app's `.pak`:
   - checks `package.json` (fields, permissions, declared network hosts);
