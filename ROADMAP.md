@@ -211,16 +211,16 @@ with boot menu, A/B partitions and full hardware support.
 - [x] The PC restarts by itself (`systemd.crash_action=reboot`) when a corrupted
       system block stops the boot, so the rollback needs no manual reset (the user's
       choice, D-047; tested in QEMU 2026-11-12)
-- [ ] `do_kernel_configcheck` warning (seen on 2026-12-08): `USB_SERIAL_FTDI_SIO` is `y`
-      in Yocto's `common-pc` fragment but `m` in the final configuration; find out
-      which of our fragments or dependencies changes it
-- [ ] Understand the `dbus-daemon` "Failed to drop supplementary groups" message seen
-      at every boot (D-038)
+- [x] `do_kernel_configcheck` warning on `USB_SERIAL_FTDI_SIO`: `wwan.cfg` lowered the
+      USB serial core to a module; now built in as in `common-pc` (2026-12-08, D-041)
+- [x] `dbus-daemon` "Failed to drop supplementary groups" message understood: harmless,
+      dbus already runs as `messagebus` and only warns; left as it is (2026-12-08,
+      D-038)
 - [ ] Decide on swap with the memory budget: zram proposed in D-063 for the memory of
       frozen apps; today only the tools are installed, as a systemd dependency (D-038)
 - [ ] Vulnerability monitoring process for the components (D-012)
-- [ ] Remove from the slot the unused `/boot/EFI/BOOT` files of the `grub-efi` package
-      (D-048)
+- [x] Remove from the slot the unused GRUB packages: `grub-efi`, `grub-bootconf`,
+      `grub-common`, about 25 MB (2026-12-08, D-048); full QEMU test passed
 - [ ] Update GRUB and `grub.cfg` on the EFI partition with RAUC, and GRUB's BIOS code
       (`boot.img`, `core.img`); today only the slots and their boot files are updated
       (D-048, D-059)

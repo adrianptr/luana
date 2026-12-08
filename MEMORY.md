@@ -641,7 +641,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   |---|---|---|
   | Kernel | `kernel-base`, `kernel-modules` (meta-package of the modules) | the Linux kernel's modules; the kernel itself is on the EFI partition, in each slot's boot files (D-014, D-048) |
   | Hardware | `packagegroup-luana-desktop-hw`, `wireless-regdb-static` | firmware group and Wi‑Fi regulatory database (D-025) |
-  | Boot | `grub-efi`, `grub-common`, `grub-bootconf`, `grub-editenv`, `grub-locale-it` | GRUB boot menu (D-009); `grub-editenv` for RAUC (D-026) |
+  | Boot | `grub-editenv`, `grub-locale-it` | `grub-editenv` for RAUC (D-026), with its translation; GRUB itself is on the EFI partition, not in the slot (D-048) |
   | Init and devices | `systemd`, `systemd-conf`, `systemd-extra-utils`, `systemd-udev-rules`, `systemd-vconsole-setup`, `systemd-serialgetty`, `systemd-mime`, `udev`, `udev-hwdb`, `kmod`, `libkmod2`, `libsystemd0`, `libsystemd-shared`, `libudev1`, `libseccomp`, `libnss-myhostname2`, `libnss-resolve2`, `libnss-systemd2`, `volatile-binds` | systemd as init (D-016) and its direct dependencies; `systemd-serialgetty` for the serial console |
   | Network | `systemd-networkd`, `netbase` | network configuration (DHCP included); protocol and service tables |
   | IPC | `dbus-1`, `dbus-common`, `dbus-tools`, `libdbus-1-3`, `libexpat1` | D-Bus, needed by systemd and by RAUC's service |
@@ -659,8 +659,16 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   first boot (`running`, no failed units, EFI partition checked, data partition
   created), A/B update to B confirmed by `rauc-mark-good`, boot of B interrupted by a
   reset → automatic rollback to A, EFI partition clean after the reset.
-- **Seen, not fixed (noted in ROADMAP):** `dbus-daemon: Failed to drop supplementary
-  groups: Operation not permitted` at every boot, harmless so far; RAUC's "No bootable
+- **`dbus-daemon: Failed to drop supplementary groups: Operation not permitted`** at
+  every boot (understood 2026-12-08, left as it is): dbus 1.16's unit already starts
+  the daemon as `messagebus` (`User=messagebus`), and `system.conf` still asks it to
+  become `messagebus` (`<user>`); without libaudit, dbus then calls `setgroups()`,
+  which an unprivileged process may not do, and only warns. `setgid`/`setuid` to its
+  own ids succeed and the daemon has no supplementary groups anyway, so nothing is
+  lost. Upstream code unchanged (dbus `main`, checked 2026-12-08). Discarded: a patch
+  to dbus (code to maintain for a log line), running dbus as root so it drops
+  privileges itself (more privilege at start).
+- **Seen, expected:** RAUC's "No bootable
   slot found" message during `rauc-mark-good`, expected (the slot is marked as tried
   until it is confirmed); the kernel warns that the GPT backup header is not at the end
   of the disk on the first boot in QEMU (the emulator disk is enlarged after the image
@@ -750,6 +758,12 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Discarded alternatives:** raising `KCONF_AUDIT_LEVEL` of linux-yocto (it reports
   many options of yocto-kernel-cache that are not ours, and only as warnings); a
   separate script to run by hand (it would be forgotten, like the dependency check).
+- **Our fragments never lower an option of the reference configuration (2026-12-08):**
+  `wwan.cfg` had `CONFIG_USB_SERIAL=m` while Yocto's `common-pc` sets it to `y`; as a
+  module, the USB serial core turned common-pc's built-in FTDI and PL2303 drivers into
+  modules too, and `do_kernel_configcheck` warned about `USB_SERIAL_FTDI_SIO`. Now
+  `wwan.cfg` keeps it built in (`y`), and the modem drivers (`option`, `qcserial`) stay
+  modules. Checked: no warning in the build, `usbserial` and `ftdi_sio` built in.
 
 ### D-042 — Plan of step 3b + 4c: initramfs, persistent /etc, erofs + dm-verity, UKI · `confirmed` (choices of the user, 2026-11-12; details approved 2026-12-08)
 - **Sub-steps**, each tested in QEMU with boot, A/B update and rollback:
@@ -1042,10 +1056,16 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Sizes:** slot 512 MB (507 MB erofs + tree); UKI 52 MB; boot files per slot 104 MB;
   EFI partition with both slots 199 MB of 511 MB; bundle 584 MB (system and boot
   files).
-- **Still open:** the slot's `/boot` keeps `EFI/BOOT/bootx64.efi` and `grub.cfg` from
-  the `grub-efi` package, not used (GRUB on the EFI partition is written by wic) — to
-  remove with the size budget; GRUB and `grub.cfg` on the EFI partition are not
-  updated by RAUC yet; signing of UKI and GRUB with Secure Boot in Phase 8.
+- **No GRUB package in the slot (2026-12-08):** `packagegroup-core-boot` installed
+  `grub-efi` (an unused `/boot/EFI/BOOT/bootx64.efi`, its `grub.cfg` from
+  `grub-bootconf`, GRUB's modules) and `grub-common` (GRUB's tools), about 25 MB in
+  all, while GRUB on the EFI partition is written by wic from GRUB's deployed files.
+  A bbappend of `packagegroup-core-boot`, limited to our machine, removes
+  `EFI_PROVIDER` from it; `WKS_FILE_DEPENDS` still builds GRUB for wic, and RAUC
+  keeps `grub-editenv`. Checked in QEMU (full test, new disk, A/B update, rollback):
+  no `/boot/EFI` and no `/usr/lib/grub` in the slot.
+- **Still open:** GRUB and `grub.cfg` on the EFI partition are not updated by RAUC
+  yet; signing of UKI and GRUB with Secure Boot in Phase 8.
 - **Checks done (QEMU, new disk, 2026-11-12):** UKI sections checked (base `.cmdline`
   slot A, profiles `slot-a` and `slot-b`, the second with its own `.cmdline`). Slot A
   boots through the UKI (no `BOOT_IMAGE=` from GRUB), `/dev/mapper/root` verified on
