@@ -2,7 +2,7 @@ SUMMARY = "Luana — base image"
 DESCRIPTION = "Minimal system: kernel, glibc, systemd. Boots to a text terminal. The \
                next layers (graphics, broker, shell) are added in the following phases \
                of the roadmap."
-HOMEPAGE = "https://github.com/aptecstudio/luana"
+HOMEPAGE = "https://github.com/adrianptr/luana"
 LICENSE = "GPL-3.0-only"
 
 inherit core-image

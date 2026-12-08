@@ -4,7 +4,7 @@ DESCRIPTION = "systemd in initrd mode: finds the system slot given on the kernel
                switches to it; the machine adds what else it needs before the switch, \
                e.g. the encrypted data partition and the /etc overlay (D-042, D-043, \
                D-044, D-047)."
-HOMEPAGE = "https://github.com/aptecstudio/luana"
+HOMEPAGE = "https://github.com/adrianptr/luana"
 LICENSE = "GPL-3.0-only"
 
 # Only what systemd needs to find, verify and mount the root file system (AGENTS.md

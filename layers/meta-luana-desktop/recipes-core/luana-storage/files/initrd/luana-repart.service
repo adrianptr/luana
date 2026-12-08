@@ -6,7 +6,7 @@
 # inside the initramfs and runs before /sysroot is mounted, so it does nothing here.)
 [Unit]
 Description=Create the Luana data partition (first boot)
-Documentation=https://github.com/aptecstudio/luana
+Documentation=https://github.com/adrianptr/luana
 DefaultDependencies=no
 ConditionPathExists=/etc/initrd-release
 Requires=sysroot.mount

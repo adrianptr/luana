@@ -2,7 +2,7 @@ SUMMARY = "Luana — tools for testing the hardware (development images only)"
 DESCRIPTION = "Command-line tools to check network, Bluetooth, audio and devices on a \
                development image (kas/dev.yml, D-061). Never in released images: the \
                system's own settings and the broker take their place (AGENTS.md §5.5)."
-HOMEPAGE = "https://github.com/aptecstudio/luana"
+HOMEPAGE = "https://github.com/adrianptr/luana"
 LICENSE = "GPL-3.0-only"
 
 inherit packagegroup

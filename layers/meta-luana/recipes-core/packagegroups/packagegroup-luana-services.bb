@@ -3,7 +3,7 @@ DESCRIPTION = "The system services that make the hardware usable (D-061): \
                NetworkManager for wired, Wi-Fi and mobile broadband networks, BlueZ \
                for Bluetooth, PipeWire with WirePlumber for audio. Their build options \
                are in the distribution configuration."
-HOMEPAGE = "https://github.com/aptecstudio/luana"
+HOMEPAGE = "https://github.com/adrianptr/luana"
 LICENSE = "GPL-3.0-only"
 
 inherit packagegroup

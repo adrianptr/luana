@@ -2,7 +2,7 @@ SUMMARY = "Luana desktop — theme of the GRUB boot menu"
 DESCRIPTION = "The boot menu theme of branding/grub-theme (D-009, D-023) with the \
                Inter fonts converted to GRUB's .pf2 format, deployed for the EFI \
                partition of the disk image (step 5b, D-060)."
-HOMEPAGE = "https://github.com/aptecstudio/luana"
+HOMEPAGE = "https://github.com/adrianptr/luana"
 LICENSE = "GPL-3.0-only & OFL-1.1"
 LIC_FILES_CHKSUM = "\
     file://${COMMON_LICENSE_DIR}/GPL-3.0-only;md5=c79ff39f19dfec6d293b95dea7b07891 \

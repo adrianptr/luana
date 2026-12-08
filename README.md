@@ -133,7 +133,7 @@ not work: the build needs Linux owners, permissions and links.
 One script installs everything, as a normal user (it asks for the `sudo` password):
 
 ```sh
-git clone https://github.com/aptecstudio/luana.git ~/luana
+git clone https://github.com/adrianptr/luana.git ~/luana
 cd ~/luana
 tools/setup-host.sh          # add --yes to answer "yes" to every question
 ```
@@ -201,7 +201,7 @@ Modes, update tests, current limitations and troubleshooting:
 | Boot | GRUB, with themed menu and dual boot |
 | Updates | Two copies of the system (A/B), signed bundles |
 | Apps | Web apps in JavaScript, HTML and CSS, with Luana's `system` APIs, in `.pak` packages; Electron apps through a wrapper |
-| App engine | WPE WebKit, from a [fork maintained by the project](https://github.com/aptecstudio/WebKit), one copy shared by all apps |
+| App engine | WPE WebKit, from a [fork maintained by the project](https://github.com/adrianptr/WebKit), one copy shared by all apps |
 | Drawing | EGL and OpenGL ES; WebKit's frames go to the screen without extra copies |
 | Memory | one cgroup per app with a budget; hidden apps frozen, compressed in RAM (zram) or closed and restored |
 | Native components | Rust |

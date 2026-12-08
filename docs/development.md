@@ -29,7 +29,7 @@ enough from Phase 2 on, when WPE WebKit is compiled.
 ## 2. Download the project and prepare the machine
 
 ```sh
-git clone https://github.com/aptecstudio/luana.git
+git clone https://github.com/adrianptr/luana.git
 cd luana
 tools/setup-host.sh
 ```

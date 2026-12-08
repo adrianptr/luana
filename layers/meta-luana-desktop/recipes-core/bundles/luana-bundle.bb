@@ -4,7 +4,7 @@ SUMMARY = "Luana desktop — system update bundle"
 DESCRIPTION = "Signed RAUC bundle with the system image: it is installed into the \
                unused slot and becomes active on the next reboot (D-018, D-026, \
                D-048)."
-HOMEPAGE = "https://github.com/aptecstudio/luana"
+HOMEPAGE = "https://github.com/adrianptr/luana"
 LICENSE = "GPL-3.0-only"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-3.0-only;md5=c79ff39f19dfec6d293b95dea7b07891"
 

@@ -3,7 +3,7 @@
 # mount stays in place after the switch, as /var.
 [Unit]
 Description=Luana data (/var), from the initramfs
-Documentation=https://github.com/aptecstudio/luana
+Documentation=https://github.com/adrianptr/luana
 DefaultDependencies=no
 Requires=systemd-cryptsetup@data.service systemd-fsck@dev-mapper-data.service
 After=systemd-cryptsetup@data.service systemd-fsck@dev-mapper-data.service sysroot.mount

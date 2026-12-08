@@ -6,7 +6,7 @@ DESCRIPTION = "Data partition: created on first boot (systemd-repart), unlocked 
                data partition (luana-data-key), /etc conflict report after \
                updates, checking and mounting of the EFI partition on /efi (D-026, \
                D-038, D-044, D-058)."
-HOMEPAGE = "https://github.com/aptecstudio/luana"
+HOMEPAGE = "https://github.com/adrianptr/luana"
 LICENSE = "GPL-3.0-only"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-3.0-only;md5=c79ff39f19dfec6d293b95dea7b07891"
 

@@ -3,7 +3,7 @@ SUMMARY = "Luana desktop — initial state of the A/B boot slots"
 DESCRIPTION = "Generates grubenv, the variable block that GRUB reads to choose the \
                slot to boot and that RAUC updates on every installation (D-026). \
                Factory state: slot A valid, slot B empty."
-HOMEPAGE = "https://github.com/aptecstudio/luana"
+HOMEPAGE = "https://github.com/adrianptr/luana"
 LICENSE = "GPL-3.0-only"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-3.0-only;md5=c79ff39f19dfec6d293b95dea7b07891"
 
