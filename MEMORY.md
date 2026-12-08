@@ -852,38 +852,53 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   `systemui` in `package.json` to use it; built-in components (buttons, headers,
   footers, text fields…) plus custom components; classes and events. The other
   `system` APIs use the same class and event model (R-35).
-- **First reading of the design (to be defined in Phase 4, `docs/api/ui.md`):**
-  - components are standard **web components** (custom elements with shadow DOM,
-    e.g. `<sys-button>`), so they work in plain HTML, with any web library and from
-    code (`new system.ui.Button()`); a base class (`system.ui.Component`, which
-    extends `HTMLElement`) is extended by built-in and custom components alike;
-  - lifecycle: a component removed from the page releases its listeners and resources
-    in `disconnectedCallback`, so apps do not leak memory;
+- **Design (the user's choices, 2026-12-08):**
+  - **no custom HTML elements** (no `<sys-button>`, no `customElements`): an app's
+    HTML holds only plain containers, and the interface is **built from JavaScript**
+    with the classes of `system.ui`:
+    ```js
+    const header = new system.ui.Header({ title: "Documents" });
+    const saveButton = new system.ui.Button({ text: "Save" });
+    saveButton.on("click", (event) => { … });
+    app.append(header.element, saveButton.element);
+    ```
+    each component builds standard HTML elements and exposes the outer one as
+    `element`;
+  - one plain JavaScript base class, `system.ui.Component` (not an `HTMLElement`),
+    extended by built-in and custom components alike;
+  - **lifecycle: `destroy()`**, called by the app, releases the component's listeners
+    and resources and removes its element; destroying a component destroys the
+    components inside it; there is no automatic cleanup, so the guide shows where to
+    call it;
   - events with one uniform interface on components and APIs (`on(name, handler)` /
-    `off(name, handler)`, on top of the standard `addEventListener`); waiting calls
-    take a callback or return a promise (D-053);
+    `off(name, handler)`); waiting calls take an error-first callback or return a
+    promise (D-053); the guide's examples use callbacks;
   - the visual style of Phase 5 (D-032) applied by default, so apps look like the
-    system without styling code; themes and light/dark from the system;
+    system without styling code; themes and light/dark from the system; the library's
+    CSS styles only the elements it builds, never the app's own elements;
   - **one copy for all apps:** the library is served read-only from the system image
-    (`/usr/share/luana/ui`, injected by the host like `system`), not bundled in
-    each app, so its files are shared in memory and
-    on disk (D-063);
+    (`/usr/share/luana/ui`, injected by the host like `system`), not bundled in each
+    app, so its files are shared in memory and on disk (D-063);
   - security rule of D-029: `system.ui` exists only if `systemui` is declared in
     `package.json`; it is interface code only and gives no native access.
 - **Consequences:** the system dialogs (R-10), the shell (Phase 5) and the system apps
   (Phase 6) are built with `systemui` (D-054); so the library comes before the shell.
 - **Developer guide (R-36):** `docs/systemui/`, in English (AGENTS.md §6): an index
   (`README.md`) linking every page; getting started (declaring `systemui` in
-  `package.json`, first window); one page per component with purpose, properties, HTML
-  attributes, methods, events and examples; pages on custom components and on the
+  `package.json`, first window); one page per component with purpose, constructor
+  options, properties, methods, events and examples; pages on custom components and on the
   component lifecycle. Each component ships with its page, so code and guide stay in
   step. The other `system` APIs get the same kind of guide in `docs/api/` (the
   user's choice, R-36): one page per namespace (`system.fs`, `system.windows`…) with
   its classes, methods, events, the permission to declare in `package.json`, errors
   and examples.
 - **Why:** the user's choice; a single way to build interfaces for us and for
-  third-party developers, consistent look; standard web components keep every web
-  library and existing web code usable.
+  third-party developers, consistent look; the components are plain JavaScript
+  classes over standard HTML elements, so they work next to any web library.
+- **Discarded alternatives:** web components with custom tags such as `<sys-button>`
+  (proposed, refused by the user); standard elements turned into components by a CSS
+  class or a `data-ui` attribute; automatic cleanup of the components removed from the
+  page (the user chose `destroy()` only).
 
 ### D-046 — Code style checked by standard tools · `requirement` (AGENTS.md §7, 2026-11-12), details `proposed`
 - **What (user's request):** standard naming and style conventions of every language,
@@ -1869,7 +1884,7 @@ luana/
 ├── branding/     # logo and its concept, GRUB theme, generation script, previews
 ├── host/         # app host: WPE views and platform, `system` bridge, `include`,
 │                 # `app://` resolver, `.pak` reader
-├── systemui/     # component library (web components), `system.ui`
+├── systemui/     # component library (JavaScript classes), `system.ui`
 ├── compat/       # Electron wrapper: main script, `electron`, Node.js, Node-API,
 │                 # native module replacements, `luana-port` (D-064)
 ├── pack/         # `luana-pack`: manifest and include checks, signed `.pak` (D-066)

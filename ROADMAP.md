@@ -335,12 +335,12 @@ compositor.
 
 - [ ] Define the visual style, a Windows 11 / macOS Big Sur / MIUI hybrid (D-032), and
       record it in `MEMORY.md` §3
-- [ ] `systemui` built-in web components (buttons, headers, footers, text fields,
-      lists…) with the system style, reached as `system.ui`; custom components;
-      tests of the component lifecycle (no leaks) (R-34, D-045)
+- [ ] `systemui` built-in components as JavaScript classes (buttons, headers,
+      footers, text fields, lists…) with the system style, reached as `system.ui`;
+      custom components; tests of `destroy()` (no leaks) (R-34, D-045)
 - [ ] `systemui` developer guide (R-36, D-045): a `docs/systemui/` folder of Markdown
       pages, indexed and organized by component (one page per component: purpose,
-      properties, HTML attributes, methods, events, examples), plus getting started,
+      constructor options, properties, methods, events, examples), plus getting started,
       custom components and lifecycle pages; written together with each component, not
       at the end
 - [ ] Shell as a web app (D-054, D-067): panel, launcher, window management,
