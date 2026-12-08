@@ -98,7 +98,7 @@ if [ "$fs_ok" -eq 0 ]; then
     echo "  $repo_dir"
     echo "The setup goes on, but the build will not work from here. Afterwards, clone"
     echo "the project into a Linux file system (ext4, btrfs, xfs), for example:"
-    echo "  git clone https://github.com/aptecstudio/luana.git ~/luana"
+    echo "  git clone https://github.com/adrianptr/luana.git ~/luana"
 fi
 
 say "sudo is needed to install the system packages"

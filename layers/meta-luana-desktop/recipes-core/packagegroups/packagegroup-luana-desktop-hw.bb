@@ -2,7 +2,7 @@ SUMMARY = "Luana desktop — firmware for modern hardware"
 DESCRIPTION = "Firmware for graphics cards, Wi-Fi, Bluetooth, network and processors \
                of Intel/AMD PCs (R-04, D-025). The drivers are in the kernel; here are \
                only the files the drivers load when the devices start."
-HOMEPAGE = "https://github.com/aptecstudio/luana"
+HOMEPAGE = "https://github.com/adrianptr/luana"
 LICENSE = "GPL-3.0-only"
 
 PACKAGE_ARCH = "${MACHINE_ARCH}"

@@ -4,7 +4,7 @@
 # updates.
 [Unit]
 Description=Luana EFI partition (/efi)
-Documentation=https://github.com/aptecstudio/luana
+Documentation=https://github.com/adrianptr/luana
 # Check (and repair) the FAT file system before mounting it: GRUB writes grubenv on it
 # at every boot, and a power loss can leave it dirty
 Requires=systemd-fsck@dev-disk-by\x2dpartlabel-esp.service

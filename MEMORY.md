@@ -224,7 +224,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   team); an aligned one adds a layer of ours without giving them up.
 - **In Yocto:** the `wpewebkit` recipe of `meta-luana` points to the fork and to
   the tag released by us.
-- **Repository:** `aptecstudio/WebKit`, fork of `WebKit/WebKit` with all branches.
+- **Repository:** `adrianptr/WebKit`, fork of `WebKit/WebKit` with all branches.
   - `main`: copy of the official one, without our changes;
   - `luana/<version>`: our work branch, created from the stable branch
     `webkitglib/<version>`; at each new stable release the next branch is created and
@@ -748,7 +748,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   many options of yocto-kernel-cache that are not ours, and only as warnings); a
   separate script to run by hand (it would be forgotten, like the dependency check).
 
-### D-042 — Plan of step 3b + 4c: initramfs, persistent /etc, erofs + dm-verity, UKI · `confirmed` (choices of the user, 2026-11-12), details `proposed`
+### D-042 — Plan of step 3b + 4c: initramfs, persistent /etc, erofs + dm-verity, UKI · `confirmed` (choices of the user, 2026-11-12; details approved 2026-12-08)
 - **Sub-steps**, each tested in QEMU with boot, A/B update and rollback:
   1. **4c.1** systemd initramfs, with Intel (new recipe, from Intel's official files)
      and AMD microcode loaded early (**3b**);
@@ -768,7 +768,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   only until Phase 8 (the UKI would come later, with a second change of the boot
   chain).
 
-### D-043 — systemd initramfs and early microcode (steps 4c.1 and 3b) · `proposed` (2026-11-12, on the `build/verified-boot` branch)
+### D-043 — systemd initramfs and early microcode (steps 4c.1 and 3b) · `confirmed` (the user's approval, 2026-12-08)
 - **initramfs** (`luana-initramfs`, in `meta-luana`): systemd in initrd mode
   (`/init` → systemd, `/etc/initrd-release` from `os-release`). It opens the slot with
   dm-verity (D-047), checks and mounts it on `/sysroot`, prepares the data partition and
@@ -801,7 +801,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   kernel skips microcode updates (the hypervisor handles them): the real check is in
   the hardware test session (ROADMAP step 6.17, D-040).
 
-### D-044 — Persistent /etc overlay, data partition handled by the initramfs (step 4c.2) · `proposed` (2026-11-12, on the `build/verified-boot` branch)
+### D-044 — Persistent /etc overlay, data partition handled by the initramfs (step 4c.2) · `confirmed` (the user's approval, 2026-12-08)
 - **Data partition in the initramfs:** `/etc` is needed before the system starts, so
   creation, unlocking and mounting of the data partition move from the system to the
   initramfs (package `luana-storage-initrd`, added by the machine through
@@ -900,7 +900,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   class or a `data-ui` attribute; automatic cleanup of the components removed from the
   page (the user chose `destroy()` only).
 
-### D-046 — Code style checked by standard tools · `requirement` (AGENTS.md §7, 2026-11-12), details `proposed`
+### D-046 — Code style checked by standard tools · `requirement` (AGENTS.md §7, 2026-11-12), details `confirmed` (the user's approval, 2026-12-08)
 - **What (user's request):** standard naming and style conventions of every language,
   readable layout, comments that explain the why, written into `AGENTS.md` §7 as a fixed
   rule; all the code written so far reviewed against them.
@@ -911,7 +911,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   know). Rust (`cargo fmt`, `clippy`) and JavaScript, HTML and CSS
   (ESLint, Prettier) are run as soon as the repository has code in that language
   (AGENTS.md §7), with the tools of the repository's own `package.json`. The Luau and
-  XML layout checks were removed with AGENTS.md v1.7 (2026-12-08, the user's
+  XML layout checks were removed with AGENTS.md v1.9 (2026-12-08, the user's
   authorization).
   `tools/lint.sh` checks the files tracked by git: new files are added (`git add`)
   before running it, otherwise they are skipped (a ShellCheck finding in a new script
@@ -1128,7 +1128,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   of its own: D-055.
 - **Same fork:** WPE and WebKitGTK are built from the same WebKit tree, from the same
   `webkitglib/<version>` stable branches and with the same security advisories, so the
-  fork `aptecstudio/WebKit` and its `project-os/2.54` branch (D-019) stay valid; only
+  fork `adrianptr/WebKit` and its `project-os/2.54` branch (D-019) stay valid; only
   the build changes (`-DPORT=WPE`).
 - **Web views:** an app can show remote content (a site, a login page) in a web view,
   a separate view with its own WebKit context (storage, cookies) and **no** `system`
@@ -1286,7 +1286,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   the project's key, so the bootloader can be locked again with Luana on it. The
   flashing script is POSIX `sh` (Linux and macOS); for Windows, the plain `fastboot`
   commands in the guide, or a script if a language for it is added to AGENTS.md §7.
-- **Where:** GitHub Releases of `aptecstudio/luana` (proposed); the release key
+- **Where:** GitHub Releases of `adrianptr/luana` (proposed); the release key
   stays outside the repository (AGENTS.md §4).
 - **Why:** R-42: users must be able to install Luana without building it.
 
@@ -1594,7 +1594,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
     `meta-luana-desktop`, distribution `luana`, machine `luana-amd64`, recipes and
     files `luana-*`, paths such as `/var/lib/luana` and `/EFI/luana`, variables
     `LUANA_*`, BitBake functions and classes `luana_*` (AGENTS.md §7), host name
-    `luana`, repository `aptecstudio/luana`; messages printed by scripts start with
+    `luana`, repository `adrianptr/luana`; messages printed by scripts start with
     `luana:`, and the development certificates use `O=Luana`;
   - **logo (unchanged with the new name, the user's choice):** a crescent moon with two
     four-pointed stars in its hollow, a large one and a small one above it, **white** on

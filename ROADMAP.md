@@ -63,8 +63,8 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Final name **Luana** (2026-12-08, replacing Luán), logo unchanged, a crescent
       moon with two stars; every name in the repository updated, image built and
       tested in QEMU (D-062)
-- [ ] The user renames the GitHub repository `aptecstudio/luan` to
-      `aptecstudio/luana` (until then the `HOMEPAGE` check of `tools/lint.sh` fails)
+- [ ] The user renames the GitHub repository `adrianptr/luan` to
+      `adrianptr/luana` (until then the `HOMEPAGE` check of `tools/lint.sh` fails)
       and the local folder to `luana`; after moving the folder, delete `build/tmp`
       once (BitBake refuses a moved `TMPDIR`; `sstate-cache` is kept) and copy the
       keys from `~/.config/luan` to `~/.config/luana` on the other build hosts
@@ -92,6 +92,8 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Approval of D-055 and D-065 (the user, 2026-12-08)
 - [x] Approval of D-063, D-064 and D-066 (the user, 2026-12-08); the memory budgets of
       D-063 are fixed after the measurements of Phases 2 and 4
+- [x] Approval of D-042 (details), D-043, D-044 and D-046 (details), already in use and
+      tested in QEMU (the user, 2026-12-08)
 - [x] Approval of D-045: `systemui` built from JavaScript classes, no custom HTML
       elements, `destroy()` (the user, 2026-12-08)
 - [x] Luana folder apps without packaging, the same as packaged apps (D-068, the
@@ -231,7 +233,7 @@ with boot menu, A/B partitions and full hardware support.
 
 ## Phase 2 — Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork · `proposed`
 
-- [x] Fork `aptecstudio/WebKit` with work branch `project-os/2.54` from
+- [x] Fork `adrianptr/WebKit` with work branch `project-os/2.54` from
       `webkitglib/2.54` (D-019)
 - [ ] Mesa (EGL, OpenGL ES 2/3) in the image; without a usable GPU, WebKit's CPU
       drawing into shared-memory buffers, Smithay's pixman renderer, llvmpipe only as a

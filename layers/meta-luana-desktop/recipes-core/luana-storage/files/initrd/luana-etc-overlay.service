@@ -4,7 +4,7 @@
 # overlaid /etc (fstab included) when it switches to the system.
 [Unit]
 Description=Persistent /etc overlay on the data partition, from the initramfs
-Documentation=https://github.com/aptecstudio/luana
+Documentation=https://github.com/adrianptr/luana
 DefaultDependencies=no
 Requires=sysroot-var.mount
 After=sysroot-var.mount
