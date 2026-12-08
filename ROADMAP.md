@@ -37,16 +37,17 @@ To be settled with the user before starting the phases indicated. Once decided, 
 move to `MEMORY.md` as a `confirmed` entry and leave this list.
 
 - [ ] **DA-03 — Reference mobile devices** *(blocks Phase 7)*
-  First: a Google Pixel (exact model to be given). Then: the older Oppo and
-  Samsung models (exact models to be given). For each one: unlockable
+  First: a Google Pixel (exact model to be given). Then: older Oppo and Samsung
+  models (exact models to be given). For each one: unlockable
   bootloader? custom recovery available?
 - [ ] **DA-11 — Build host** *(blocks the Phase 1 checks)*
   Yocto must run on a build machine (VM or physical): at least 16 GB of RAM,
   250 GB of disk, many cores. Ubuntu Server 24.04/26.04 LTS recommended. Guide and
   scripts ready (`docs/development.md`, `tools/setup-host.sh`); the machine is missing.
-  *Temporary solution (D-034):* the build host, Debian 13 (4 cores, 7.4 GB of RAM,
-  42 GB free), with `tools/build.sh --low-resources` (D-036); enough for Phase 1, not
-  for WPE WebKit (Phase 2).
+  *Current build host (D-034):* 4 cores, about 8 GB of RAM, Debian 13, meant to stay
+  for a long time, with
+  `tools/build.sh --low-resources` (D-036); enough for Phase 1, not for WPE WebKit
+  (Phase 2), which needs more RAM and disk on this host or on another one.
 - [ ] **DA-12 — Ecosystem between devices** *(blocks Phase 9; affects Phases 3, 4, 6)*
   To decide: (a) local network and Bluetooth only, or also a relay service for distant
   devices, and in that case hosted by whom (the user themselves, the project);
@@ -63,11 +64,11 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Final name **Luana** (2026-12-08, replacing Luán), logo unchanged, a crescent
       moon with two stars; every name in the repository updated, image built and
       tested in QEMU (D-062)
-- [ ] The user renames the GitHub repository `adrianptr/luan` to
-      `adrianptr/luana` (until then the `HOMEPAGE` check of `tools/lint.sh` fails)
-      and the local folder to `luana`; after moving the folder, delete `build/tmp`
-      once (BitBake refuses a moved `TMPDIR`; `sstate-cache` is kept) and copy the
-      keys from `~/.config/luan` to `~/.config/luana` on the other build hosts
+- [x] GitHub repository renamed to `adrianptr/luana` by the user (2026-12-08); the
+      `HOMEPAGE` check of `tools/lint.sh` passes
+- [ ] The user renames the local folder to `luana`; after moving it, delete
+      `build/tmp` once (BitBake refuses a moved `TMPDIR`; `sstate-cache` is kept) and
+      copy the keys from `~/.config/luan` to `~/.config/luana` on the other build hosts
 - [x] Governance documents: `AGENTS.md`, `MEMORY.md`, `ROADMAP.md`
 - [x] Architecture decided and approved: system built from source with Yocto, Rust,
       own compositor, mediated root, immutable A/B updates (D-005…D-022)
@@ -114,7 +115,7 @@ with boot menu, A/B partitions and full hardware support.
 - [x] 2. Minimal image: Linux 6.18 LTS kernel, glibc, systemd; boot in QEMU/UEFI up to a
       text terminal (D-015, D-016)
   - [x] 2a. Image recipe, machine and partition layout written
-  - [x] 2b. First build and boot in QEMU on the build host (laptop, D-034)
+  - [x] 2b. First build and boot in QEMU on the build host (D-034)
 - [x] 3. Kernel configuration for modern hardware (audio, Bluetooth, Wi‑Fi, Intel/AMD
       GPU) and firmware from linux-firmware, each with its reason (R-04, D-025); the
       services that make it usable
@@ -193,11 +194,11 @@ with boot menu, A/B partitions and full hardware support.
       steps in `README.md`
   - [x] Script and documentation written; checked with ShellCheck and a run with
         stubbed `sudo`/`pipx`
-  - [x] Real run on the build host (Debian 13, 4 cores, 7 GB of RAM),
+  - [x] Real run on the build host (Debian 13),
         then full build there (2026-11-14): every check of the script passed,
         `tools/lint.sh` clean, build and full QEMU test of this branch passed
 - [x] First full build and boot in QEMU on the build host
-  - [x] First full build on the build host (2026-11-11)
+  - [x] First full build (2026-11-11)
   - [x] Boot in QEMU with `tools/run-qemu.sh` (2026-11-12): login, encrypted data
         partition, slot A confirmed by RAUC, data persistent after reboot
 - [x] Test in QEMU of an A/B update with a RAUC bundle and of the automatic rollback to
@@ -210,16 +211,16 @@ with boot menu, A/B partitions and full hardware support.
 - [x] The PC restarts by itself (`systemd.crash_action=reboot`) when a corrupted
       system block stops the boot, so the rollback needs no manual reset (the user's
       choice, D-047; tested in QEMU 2026-11-12)
-- [ ] `do_kernel_configcheck` warning (seen on 2026-12-08): `USB_SERIAL_FTDI_SIO` is `y`
-      in Yocto's `common-pc` fragment but `m` in the final configuration; find out
-      which of our fragments or dependencies changes it
-- [ ] Understand the `dbus-daemon` "Failed to drop supplementary groups" message seen
-      at every boot (D-038)
+- [x] `do_kernel_configcheck` warning on `USB_SERIAL_FTDI_SIO`: `wwan.cfg` lowered the
+      USB serial core to a module; now built in as in `common-pc` (2026-12-08, D-041)
+- [x] `dbus-daemon` "Failed to drop supplementary groups" message understood: harmless,
+      dbus already runs as `messagebus` and only warns; left as it is (2026-12-08,
+      D-038)
 - [ ] Decide on swap with the memory budget: zram proposed in D-063 for the memory of
       frozen apps; today only the tools are installed, as a systemd dependency (D-038)
 - [ ] Vulnerability monitoring process for the components (D-012)
-- [ ] Remove from the slot the unused `/boot/EFI/BOOT` files of the `grub-efi` package
-      (D-048)
+- [x] Remove from the slot the unused GRUB packages: `grub-efi`, `grub-bootconf`,
+      `grub-common`, about 25 MB (2026-12-08, D-048); full QEMU test passed
 - [ ] Update GRUB and `grub.cfg` on the EFI partition with RAUC, and GRUB's BIOS code
       (`boot.img`, `core.img`); today only the slots and their boot files are updated
       (D-048, D-059)
