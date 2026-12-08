@@ -1,8 +1,9 @@
 # AGENTS.md — Guide for AI agents and people
 
-> **Status:** v1.8 — created on 2026-11-11, last changed on 2026-12-08 (name Luana, web
-> apps in TypeScript with Electron's architecture, permissions at first launch). Every
-> change made with the user's explicit authorization; the history of this file is in git.
+> **Status:** v1.9 — created on 2026-11-11, last changed on 2026-12-08 (name Luana, web
+> apps in JavaScript with the global `system` object, Electron wrapper, permissions at
+> first launch). Every change made with the user's explicit authorization; the history of
+> this file is in git.
 > **This file is locked.** See §2 before proposing any change.
 
 ## 1. Purpose
@@ -15,10 +16,9 @@ from the same context.
 Luana is an operating system **built from source starting from the Linux kernel**,
 with a **single user space for desktop and mobile (on an Android base)**, reduced to the
 essentials, where **every app is a web app** (shell and system dialogs included):
-written in **TypeScript**, HTML and CSS, run by **WebKit** (WPE, from the project's fork)
-on **EGL** (Wayland), **with Electron's architecture and package format**: a main script
-that uses our system modules (`luana/…`) in place of Node.js, pages that hold no
-privilege, and a compatibility layer for existing Electron apps.
+written in **JavaScript**, HTML and CSS, run by **WebKit** (WPE, from the project's fork)
+on **EGL** (Wayland), with our own system APIs in a global `system` object in place of
+Node.js and Electron, and a wrapper component that runs existing Electron apps.
 
 ## 2. Rules on the governance documents
 
@@ -116,7 +116,7 @@ understand for someone who has never seen it.
    | Language / file | Convention | Check |
    |---|---|---|
    | Rust | Rust API Guidelines, `rustfmt` formatting | `cargo fmt --check`, `cargo clippy` |
-   | TypeScript (apps, shell, `systemui`, `sdk/` definitions) | `camelCase` for variables and functions, `PascalCase` for classes, types and interfaces, `UPPER_SNAKE_CASE` for constants; `strict` mode; ES modules with named exports only (no `export default`); 2-space indentation | `tsc --noEmit`, ESLint (`typescript-eslint`), Prettier |
+   | JavaScript (apps, shell, `systemui`) | `camelCase` for variables and functions, `PascalCase` for classes, `UPPER_SNAKE_CASE` for constants; scripts loaded with `include()`/`includeAsync()`, exports through `exports`; 2-space indentation | ESLint, Prettier |
    | HTML, CSS | 2-space indentation, one attribute per line when they do not fit on one line, lowercase `kebab-case` for custom elements, classes and custom properties | Prettier |
    | Python | PEP 8 (names, layout), PEP 257 (docstrings), type hints | `ruff check`, `ruff format --check` |
    | POSIX shell | POSIX `sh`; `lower_snake_case` for functions and local variables, `UPPER_SNAKE_CASE` for environment variables and constants; 4-space indentation; quoted expansions | ShellCheck |

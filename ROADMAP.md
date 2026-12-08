@@ -16,8 +16,8 @@ Phases are carried out **one at a time**, in order (D-021).
 | 0 | Foundations and decisions | `in progress` |
 | 1 | Base system: Yocto, kernel, boot | `in progress` |
 | 2 | Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork | `proposed` |
-| 3 | Broker, permissions, sandbox and signed asar packages | `proposed` |
-| 4 | App runtime: Electron-style app host, `luana` modules, TypeScript packager, memory manager, Electron layer | `proposed` |
+| 3 | Broker, permissions, sandbox and `.pak` packages | `proposed` |
+| 4 | App runtime: web app host, `system` object, `app://`, memory manager, Electron wrapper | `proposed` |
 | 5 | Shell, visual style and system dialogs | `proposed` |
 | 6 | System applications | `proposed` |
 | 7 | Android-based arm64 mobile (Pixel, then Oppo and Samsung) | `proposed` |
@@ -25,10 +25,9 @@ Phases are carried out **one at a time**, in order (D-021).
 | 9 | Ecosystem: interoperability between devices | `proposed` |
 
 **Next step:** the real hardware test session (step 6).
-One step at a time, with the user's confirmation. Awaiting approval: the `proposed`
-details of the web application model (D-029…D-031, D-049, D-050, D-052, D-053,
-D-055), of its memory model (D-063), of the Electron and Node.js layer (D-064), of
-the permissions (D-065) and of the TypeScript packager (D-066).
+One step at a time, with the user's confirmation. The application model is decided and
+approved (2026-12-08); Phase 2 waits for a build host able to compile WPE WebKit
+(DA-11).
 
 ---
 
@@ -41,9 +40,6 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
   First: a Google Pixel (exact model to be given). Then: the older Oppo and
   Samsung models (exact models to be given). For each one: unlockable
   bootloader? custom recovery available?
-- [ ] **DA-05 — App package format** *(blocks Phase 3)*
-  asar archive (R-39, the user's choice), read in place, with the header signed by the
-  project's tools: details proposed in D-052, to be approved.
 - [ ] **DA-11 — Build host** *(blocks the Phase 1 checks)*
   Yocto must run on a build machine (VM or physical): at least 16 GB of RAM,
   250 GB of disk, many cores. Ubuntu Server 24.04/26.04 LTS recommended. Guide and
@@ -79,19 +75,28 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Code style rule in `AGENTS.md` §7, checks in `tools/lint.sh`, existing code
       reviewed (D-046)
 - [x] Web application model chosen by the user (2026-12-08): every app is a web app in
-      TypeScript on WPE WebKit, no Lua, no Electron; system APIs and scripts imported
-      the same way, as modules with named exports (`luana/fs`); folder and asar
-      apps; Electron's architecture (main script, pages from `file://`, preloads and
-      IPC) and package format (asar), no protocols of our own; shell, dialogs and
-      setup as web apps (R-29…R-31, R-37…R-41, R-46, R-47, D-029…D-031, D-049…D-055,
-      D-066)
-- [x] Memory model of web apps (R-43, D-063), Electron and Node.js layer with native
+      JavaScript on WPE WebKit, no Lua, no Electron; the global `system` object,
+      `include()`/`includeAsync()`, `app://`, folder and `.pak` apps; shell, dialogs
+      and setup as web apps (R-29…R-31, R-37…R-41, D-029…D-031, D-049…D-055,
+      D-066). Electron's architecture, `file://`, asar and TypeScript were considered
+      the same day and set aside by the user
+- [x] Memory model of web apps (R-43, D-063), Electron wrapper with Node.js native
       modules (R-44, D-064), permissions at first launch (R-45, D-065), system shell
       (D-067); `README.md` updated
-- [x] `AGENTS.md` v1.8 (the user's authorizations, 2026-12-08): name, §1, §5.1, §7;
-      Luau checks removed from `tools/lint.sh`, TypeScript checks added (D-046)
-- [ ] Approval of the `proposed` details of D-029…D-031, D-049, D-050, D-052, D-053,
-      D-055, D-063…D-066
+- [x] `AGENTS.md` v1.9 (the user's authorizations, 2026-12-08): name, §1, §5.1, §7
+      (JavaScript, global `system` object, Electron wrapper); `tools/lint.sh` checks
+      JavaScript, HTML and CSS (D-046)
+- [x] Approval of D-029, D-030, D-031, D-049 and D-053, with callbacks next to
+      promises (the user, 2026-12-08)
+- [x] Approval of D-050 and D-052, which closes DA-05 (the user, 2026-12-08)
+- [x] Approval of D-055 and D-065 (the user, 2026-12-08)
+- [x] Approval of D-063, D-064 and D-066 (the user, 2026-12-08); the memory budgets of
+      D-063 are fixed after the measurements of Phases 2 and 4
+- [x] Approval of D-045: `systemui` built from JavaScript classes, no custom HTML
+      elements, `destroy()` (the user, 2026-12-08)
+- [x] Luana folder apps without packaging, the same as packaged apps (D-068, the
+      user's choice, 2026-12-08); Electron apps get their own development stack in the
+      wrapper
 - [ ] Build host ready (DA-11)
 
 ## Phase 1 — Base system: Yocto, kernel, boot · `in progress`
@@ -228,8 +233,9 @@ with boot menu, A/B partitions and full hardware support.
 
 - [x] Fork `aptecstudio/WebKit` with work branch `project-os/2.54` from
       `webkitglib/2.54` (D-019)
-- [ ] Mesa (EGL, OpenGL ES 2/3) in the image, with a software renderer for machines
-      without a usable GPU
+- [ ] Mesa (EGL, OpenGL ES 2/3) in the image; without a usable GPU, WebKit's CPU
+      drawing into shared-memory buffers, Smithay's pixman renderer, llvmpipe only as a
+      fallback for WebGL (D-050)
 - [ ] Minimal Rust/Smithay compositor (D-007, D-013)
 - [ ] WPE WebKit recipe that builds from the fork (`-DPORT=WPE`, D-051)
 - [ ] Inventory of the known vulnerabilities of the starting version and check that
@@ -247,10 +253,10 @@ with boot menu, A/B partitions and full hardware support.
 - [ ] `tools/measure-memory.sh` (PSS per process and per cgroup) and first measurement:
       the test host against an Electron "hello" app on the same machine (D-063)
 
-## Phase 3 — Broker, permissions, sandbox and signed asar packages · `proposed`
+## Phase 3 — Broker, permissions, sandbox and `.pak` packages · `proposed`
 
 - [ ] Specification of the permission model (`docs/permissions.md`, D-065): entries by
-      area and scope, mapping of the `luana`, Node.js and Electron APIs to them,
+      area and scope, mapping of the `system`, Node.js and Electron APIs to them,
       first-launch grant, deselection, revocation, two-refusal rule, system apps
       signed by the project
 - [ ] Broker: granted permissions per app, checked at every call; a revocation takes
@@ -259,53 +265,46 @@ with boot menu, A/B partitions and full hardware support.
 - [ ] Per-process sandbox (namespaces + seccomp), deny by default
 - [ ] Basic APIs: filesystem, devices, windows, system services (R-12)
 - [ ] Mediated root requests with confirmation and audit log (R-13)
-- [ ] Asar packages (DA-05, D-052): reader in place with the block hashes of the
-      header, signature appended after the archive, name, offset and size checks,
-      `.node` files written at installation and checked, developer mode for unsigned
-      folders; tests with malformed archives (path traversal, duplicates, overlapping
-      or out-of-file offsets, changed bytes, missing or wrong signature)
+- [ ] `.pak` format (D-052): reader in place, entry name and size checks,
+      signature over the whole file, unsigned folder apps (D-068), `.node`
+      files of wrapped Electron apps written at installation; tests with malformed
+      archives (path traversal, duplicates, zip bombs, mismatched headers)
 - [ ] Security tests with a Rust client: a process does not exceed the granted
       permissions
 - [ ] Plan the ecosystem APIs (`devices.*`, D-033) in the permission model
 
-## Phase 4 — App runtime: Electron-style app host, `luana` modules, TypeScript packager, memory manager, Electron layer · `proposed`
+## Phase 4 — App runtime: web app host, `system` object, `app://`, memory manager, Electron wrapper · `proposed`
 
-Goal: the application model (R-09, R-29, R-30, R-37, R-43…R-46) on top of broker and
+Goal: the application model (R-09, R-29…R-31, R-37, R-43…R-45) on top of broker and
 compositor.
 
 - [ ] Cargo workspace with the app host and the WPE bindings
-- [ ] TypeScript, HTML and CSS tools (`tsc`, ESLint with `typescript-eslint`, Prettier)
-      installed by `tools/setup-host.sh`; `tools/lint.sh` already runs them when a
-      `tsconfig.json` exists (D-046)
-- [ ] v0 specification of the `package.json` format (`docs/manifest.md`): `main`,
-      `luana` modules and permissions, network hosts, `background`, `webview`, `systemui`
-- [ ] Specification of the `luana` modules (`docs/api/`, D-029), with the class and
-      event model (R-35, D-045) and promises (D-053)
-- [ ] System API developer guide (R-36): `docs/api/` indexed by module, one page per
-      module (classes, methods, events, permission in `package.json`, errors,
+- [ ] JavaScript, HTML and CSS tools (ESLint, Prettier) installed by
+      `tools/setup-host.sh` (D-046)
+- [ ] v0 specification of the `package.json` format (`docs/manifest.md`): `system`
+      namespaces and permissions, network hosts, `background`, `webview`, `systemui`
+- [ ] Specification of the `system` object APIs (`docs/api/`, D-029), with the class and
+      event model (R-35, D-045), error-first callbacks and promises (D-053)
+- [ ] System API developer guide (R-36): `docs/api/` indexed by namespace, one page per
+      namespace (classes, methods, events, permission in `package.json`, errors,
       examples), written together with each API
-- [ ] App host as the app's main process (D-049, R-47): main script in a
-      JavaScriptCore context, `luana` modules built in (undeclared ones refused, every
-      call checked against the granted permissions, D-029), one process per app, WPE
-      views, related views per app window, cache model and memory pressure settings
-      (D-063)
-- [ ] Preload scripts in an isolated world, `contextBridge`, IPC between pages and main
-      script; tests: remote pages, iframes and web views get no preload (D-029, D-049)
-- [ ] Pages from `file://`: sandbox showing only the app's files, the system libraries
-      and `systemui`; WebKit's file access settings restrictive; patch of the fork so
-      WebKit's file loader reads inside `.asar` files with the block hashes (D-031,
+- [ ] App host: one process per app, WPE views, related views per app window, cache
+      model and memory pressure settings (D-049, D-063)
+- [ ] `app://` scheme handler bound to the app folder or `.pak`, path checks (D-031,
       D-052)
-- [ ] Module names: relative paths, `luana`, `luana/…`, Node's modules and `electron`
-      in the main script and preloads; `luana/ui` in pages through an import map
-      (D-030, D-045)
+- [ ] Folder apps (D-068): run and install from a folder, read-only files, id
+      checks; tests: a folder app and its `.pak` behave the same
 - [ ] Default content security policy of app pages; network hosts from `package.json`
       (D-049)
-- [ ] `luana-pack` (D-066): type check, TypeScript to JavaScript with source maps,
-      import graph check (no cycles, with the chain; only allowed module names; `luana`
-      modules declared), asar archive built and signed; tests of the edge cases (cycles
-      through dynamic `import()`, errors halfway through loading)
-- [ ] Developer mode: folder apps run from `.ts` files, types stripped by the host
-      (`swc` or `oxc`, choice recorded in D-066), cache, cycle check at load
+- [ ] `system` bridge: injected only into frames of the app's own origin, only the
+      declared namespaces, every call checked against the granted permissions,
+      `PermissionDenied` and asking again after a user action (D-029, D-049, D-065);
+      tests: remote pages, iframes and web views never see it
+- [ ] `include()` and `includeAsync()`: own scope, exports, cache, cycle error with the
+      chain (D-030); tests of the edge cases (synchronous and asynchronous cycles,
+      errors halfway through loading)
+- [ ] `luana-pack` (D-066): manifest checks, include graph with cycles reported,
+      ES-module libraries turned into `exports` scripts, signed `.pak`
 - [ ] Every UI request of WebKit answered with system dialogs and `systemui`
       components, never WebKit defaults (D-055)
 - [ ] Guard test: every `WebKitWebView` signal that can ask for UI is handled; test pages
@@ -315,37 +314,35 @@ compositor.
       zram (D-063)
 - [ ] Memory budgets per app fixed from the measurements and recorded in D-063; a test
       that fails when the sample app goes over its budget
-- [ ] Connection of the `luana` modules to the broker, according to the granted
-      permissions; `PermissionDenied` and asking again after a user action (D-065)
-- [ ] TypeScript definitions (`.d.ts`) of `luana`, `luana/ui`, Node.js and `electron`
-      in `sdk/` (D-066)
-- [ ] Sample "hello" app in TypeScript with a main script, a preload and two windows,
-      as a folder and as a signed asar archive
-- [ ] Electron and Node.js layer (D-064): `electron` as an alias of `luana` completed
-      where Electron has more, Node core modules on the `luana` modules, CommonJS
-      `require()`, `fs` reading inside `.asar` files, mapping of each API to its
-      permission (D-065)
-- [ ] Addresses of Electron apps (D-064): schemes registered with `protocol.handle`
-      answered by the app's main script; `http://localhost` only in developer mode
+- [ ] Connection of the system APIs to the broker, according to the granted permissions
+- [ ] Definitions of `system` and `systemui` for editors in `sdk/` (D-066)
+- [ ] Sample "hello" app with two windows, as a folder and as a `.pak`
+- [ ] Electron wrapper (D-064): main script in a JavaScriptCore context of the host,
+      `electron` module, Node core modules and CommonJS `require()` on `system.*`,
+      preload scripts with `contextBridge`, mapping of each API to its permission
+      (D-065)
+- [ ] Addresses of Electron apps (D-064): `file://` inside the app translated to
+      `app://`, other `file://` refused; schemes registered with `protocol.handle`;
+      development stack of the wrapper, `http://localhost` included
 - [ ] Node-API on JavaScriptCore: `.node` modules built for Linux load with the "Native
       code" permission; tests with popular native modules (D-064)
 - [ ] Mediated replacements in Rust of the most used native modules (`sqlite3`,
       `better-sqlite3`, `keytar`, `node-pty`…), list chosen from the apps tested
 - [ ] `luana-port` porting tool: report of supported, emulated, replaced and missing APIs
-      and modules, generated `package.json`, signed asar; tested on a set of open-source
-      Electron apps, with their memory measured against Electron (D-063)
+      and modules, asar converted to a signed `.pak`, generated `package.json`; tested
+      on a set of open-source Electron apps, with their memory measured against
+      Electron (D-063)
 
 ## Phase 5 — Shell, visual style and system dialogs · `proposed`
 
 - [ ] Define the visual style, a Windows 11 / macOS Big Sur / MIUI hybrid (D-032), and
       record it in `MEMORY.md` §3
-- [ ] `systemui` built-in web components (buttons, headers, footers, text fields,
-      lists…) in TypeScript with the system style, imported from `luana/ui`; custom
-      components;
-      tests of the component lifecycle (no leaks) (R-34, D-045)
+- [ ] `systemui` built-in components as JavaScript classes (buttons, headers,
+      footers, text fields, lists…) with the system style, reached as `system.ui`;
+      custom components; tests of `destroy()` (no leaks) (R-34, D-045)
 - [ ] `systemui` developer guide (R-36, D-045): a `docs/systemui/` folder of Markdown
       pages, indexed and organized by component (one page per component: purpose,
-      properties, HTML attributes, methods, events, examples), plus getting started,
+      constructor options, properties, methods, events, examples), plus getting started,
       custom components and lifecycle pages; written together with each component, not
       at the end
 - [ ] Shell as a web app (D-054, D-067): panel, launcher, window management,
@@ -356,7 +353,7 @@ compositor.
       the screen locked (D-067)
 - [ ] Window animations in the compositor, curves and durations set by the shell
       through the private protocol (D-007, D-067)
-- [ ] `luana/shell` module, only for the system apps signed by the project (D-067)
+- [ ] `system.shell` namespace, only for the system apps signed by the project (D-067)
 - [ ] First-launch permission dialog: entries by area and scope, each one deselectable;
       dialog to ask again after a user action (D-065)
 - [ ] Library of predefined system dialogs (R-10), built with `systemui`, opened as
@@ -374,7 +371,7 @@ All system apps are web apps built with `systemui` (R-34, R-37).
       permission of every app, revocable and grantable at any time (D-065)
 - [ ] File manager
 - [ ] Terminal
-- [ ] App manager (installation and removal of signed asar apps)
+- [ ] App manager (`.pak` installation and removal)
 - [ ] Web browser on WPE WebKit (R-41, D-051)
 - [ ] "Devices" panel in Settings: pairing, list, revocation (D-033)
 
@@ -433,7 +430,7 @@ ecosystem (R-33, D-033). Requires DA-12.
 - [ ] Sending files and links between nearby devices
 - [ ] Shared clipboard
 - [ ] The phone's notifications, calls and text messages on the desktop
-- [ ] App continuity API (*handoff*) as a `luana` module, with a permission in the
+- [ ] App continuity API (*handoff*) in the `system` object, with a permission in the
       manifest
 - [ ] Sync of settings, contacts, calendar, passwords and Wi‑Fi networks
 - [ ] Instant hotspot and unlocking the desktop with the phone
