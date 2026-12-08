@@ -64,8 +64,8 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Repository `luan` with main branch `main`, GPL-3.0 license (D-020)
 - [x] Final name **Luán** and logo, a crescent moon with two stars; every name in the
       repository updated (D-062)
-- [ ] Rename the GitHub repository from `aptecstudio/project-os` to `aptecstudio/luan`
-      (the links in the repository already point to the new name, D-062)
+- [x] Rename the GitHub repository from `aptecstudio/project-os` to `aptecstudio/luan`,
+      and the local folder to `luan` (D-062)
 - [x] Governance documents: `AGENTS.md`, `MEMORY.md`, `ROADMAP.md`
 - [x] Architecture decided and approved: system built from source with Yocto, Rust,
       own compositor, mediated root, immutable A/B updates (D-005…D-022)
