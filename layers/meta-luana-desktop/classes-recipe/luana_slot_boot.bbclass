@@ -12,6 +12,7 @@
 #   initramfs.cpio.zst
 #   boot.env             GRUB environment block with cmdline_a and cmdline_b, the same
 #                        command lines as the two profiles, for the BIOS path
+#   format               LUANA_SLOT_BOOT_FORMAT, the version of this layout
 # The command lines carry the dm-verity root hash and tree parameters of the image,
 # written by meta-oe's image_types_verity (<image>.verity-params).
 #
@@ -34,6 +35,12 @@ LUANA_KERNEL_CMDLINE ??= ""
 LUANA_EARLY_INITRD ??= ""
 LUANA_EARLY_INITRD_DEPENDS ??= ""
 LUANA_INITRAMFS ??= "luana-initramfs"
+# Version of the layout above, as GRUB's menu reads it (file names, boot.env and its
+# variables). GRUB is shared by both slots and updated with them, and an update can be
+# rolled back: the menu must read the files of the new slot and of the old one alike.
+# A change that the previous menu cannot read needs a new number and a migration plan
+# (D-069); luana_bootloader and the bundle's hook refuse a menu written for another one.
+LUANA_SLOT_BOOT_FORMAT = "1"
 
 # The task must exist only for images with verity, as in image_types_verity, which
 # adds its own task the same way
@@ -159,6 +166,8 @@ python do_luana_slot_boot() {
     block += '#' * (2048 - len(block))
     with open(os.path.join(out, 'boot.env'), 'w') as f:
         f.write(block)
+    with open(os.path.join(out, 'format'), 'w') as f:
+        f.write(d.getVar('LUANA_SLOT_BOOT_FORMAT') + '\n')
     bb.note('Slot root hash: %s' % params['VERITY_ROOT_HASH'])
 }
 do_luana_slot_boot[doc] = "Build the boot files of the slot for the EFI partition"

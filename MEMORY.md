@@ -1064,8 +1064,8 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   `EFI_PROVIDER` from it; `WKS_FILE_DEPENDS` still builds GRUB for wic, and RAUC
   keeps `grub-editenv`. Checked in QEMU (full test, new disk, A/B update, rollback):
   no `/boot/EFI` and no `/usr/lib/grub` in the slot.
-- **Still open:** GRUB and `grub.cfg` on the EFI partition are not updated by RAUC
-  yet; signing of UKI and GRUB with Secure Boot in Phase 8.
+- **GRUB updated by the bundle** when it changes (D-069).
+- **Still open:** signing of UKI and GRUB with Secure Boot in Phase 8.
 - **Checks done (QEMU, new disk, 2026-11-12):** UKI sections checked (base `.cmdline`
   slot A, profiles `slot-a` and `slot-b`, the second with its own `.cmdline`). Slot A
   boots through the UKI (no `BOOT_IMAGE=` from GRUB), `/dev/mapper/root` verified on
@@ -1430,7 +1430,8 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 ### D-059 — BIOS boot with GRUB in the same disk image (step 4e) · `confirmed` (the user's approval, 2026-11-14)
 - **What:** the disk that boots from UEFI also boots from a legacy BIOS (R-26), with the
   same `grub.cfg`, `grubenv`, slots and boot files on the EFI partition.
-  `luana_bios_boot.bbclass` runs `files/bios/luana-bios-boot` at the end of
+  `luana_bootloader.bbclass` (until 2026-12-08 `luana_bios_boot`) runs
+  `files/bios/luana-bios-boot` at the end of
   `IMAGE_CMD:wic`, before the `.wic.bmap` map is made:
   - `core.img` built with `grub-mkimage -O i386-pc` (modules of `grub-native`) with only
     the modules the menu needs on BIOS: `biosdisk part_gpt fat normal configfile echo
@@ -1457,8 +1458,9 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   itself (BitBake's shell parser does not accept arithmetic expansion: the build stopped
   at parsing). Reed-Solomon codes left out (`--no-rs-codes` behaviour): they only help
   recover a `core.img` damaged on disk.
-- **Still open:** updates do not rewrite `boot.img` and `core.img` yet (with
-  GRUB and `grub.cfg` on the EFI partition, ROADMAP). Real BIOS and CSM firmwares in the
+- **Updates** rewrite `core.img` and `boot.img` when they change, in the other half of
+  `bios_grub` (D-069).
+- **Still open:** real BIOS and CSM firmwares in the
   hardware session (step 6.2): some old BIOSes boot a GPT disk only if the protective
   MBR entry is marked active.
 - **Checks done (QEMU, 2026-11-14, window visible):** new disk from SeaBIOS: no EFI
@@ -1863,6 +1865,65 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   to folder apps (automatic reload, inspector); a check at every launch that the
   folder belongs to the user; a warning at installation; signing folders with a file
   of hashes (all considered on 2026-12-08 and declined by the user).
+
+### D-069 — GRUB updated by the update bundle · `confirmed` (the user's choice of the protection, 2026-12-08)
+- **What:** the update bundle carries GRUB, its menu, its theme and its BIOS code, and
+  writes to the PC only what differs from what is installed. Until now an update wrote
+  only the slot and its boot files, so the GRUB of the first installation stayed
+  forever. The state of the slots (`grubenv`) is never touched.
+- **One set of files for disk and bundle:** `luana_bootloader.bbclass` (which replaces
+  `luana_bios_boot`) builds `<image>.bootloader/`: `EFI/BOOT/bootx64.efi`,
+  `EFI/BOOT/grub.cfg`, `EFI/BOOT/themes/luana/`, `bios/core.img`, `bios/boot.img` and
+  the `luana-bios-boot` script; wic and `luana-bios-boot image` write the new disk from
+  the same sources, the bundle carries the directory.
+- **Protection against a power cut (the user's choice): new name, then swap.**
+  - EFI partition: in the bundle's hook, after the slot's boot files, each file that
+    differs is written as `<name>.new` and renamed over the old one, with a `sync`
+    before and after; order: GRUB, theme, menu (the old GRUB is never left with the
+    new menu); theme files the new theme no longer has are removed last. FAT has no
+    atomic rename, but the window is one directory entry, and the EFI partition is
+    checked at every boot (D-038).
+  - BIOS: the 1 MiB `bios_grub` partition has **two areas**, its two halves (1024
+    sectors each; `core.img` is 353). `luana-bios-boot device` writes the new
+    `core.img` into the area sector 0 does not point to, then rewrites sector 0
+    (`boot.img` with the new pointer) **in one 512-byte write**; a power cut before it
+    leaves the old GRUB in use. Nothing is written when the area in use and sector 0
+    are already the new ones. Disks that do not have 512-byte sectors are skipped
+    (GRUB's BIOS code cannot boot them).
+  - If the hook fails, RAUC stops and the new slot stays not bootable.
+- **Tools on the PC:** the scripts use only BusyBox applets. OE's BusyBox is built
+  without `CONFIG_DESKTOP` (plain `od`, so the pointer in sector 0 is read with `dd`,
+  `od -d` and `awk`) and without `CONFIG_FEATURE_DD_IBS_OBS` (no `conv=` in `dd`): a
+  config fragment of `meta-luana-desktop` (`dd-conv.cfg`, limited to our machine)
+  turns the latter on, since `conv=notrunc` is needed to patch files and the disk in
+  place. Found by the first QEMU test: the hook stopped at the unsupported `od`
+  options and RAUC left the new slot not bootable, as designed.
+- **A GRUB that boots both slots:** after a rollback, the GRUB installed by an update
+  boots the old slot. `luana_slot_boot` writes the version of the layout of the slot
+  boot files (`LUANA_SLOT_BOOT_FORMAT`, today 1) into each slot's `format` file;
+  `grub.cfg` names the version it reads (`# Slot boot files format: 1`). The build
+  fails if they differ, and the hook refuses, before writing anything, a menu that
+  does not read both the new slot and the booted one (boot files without `format`
+  are version 1). A layout the previous menu cannot read needs a new number and a
+  migration plan.
+- **Checks done (QEMU, 2026-12-08):**
+  - GRUB update test: new disk with `core.img` in area A (sector 2048); an older
+    GRUB simulated (menu and `theme.txt` changed, an obsolete theme file, one byte
+    changed in area A); the update rewrote only the menu and `theme.txt`, removed the
+    obsolete file, left `bootx64.efi` alone, wrote `core.img` at sector 3072 and
+    pointed sector 0 to it; slot B booted from UEFI with the new GRUB; a second
+    update of the same GRUB wrote nothing ("GRUB for BIOS unchanged"); the disk then
+    booted from SeaBIOS through area B, system `running`. The files wic writes to a
+    new disk are the same as the bundle's.
+  - Full test: new disk, A/B update to B, B interrupted 3 times, rollback to A.
+- **Why:** GRUB fixes (security included) and menu changes must reach installed PCs;
+  GRUB has no A/B copy like the system, so a half-written GRUB would leave the PC
+  without boot.
+- **Discarded alternatives:** a second GRUB for UEFI with its own firmware boot entry
+  (`efibootmgr`), the old one kept as a fallback (one more package, and firmwares
+  handle boot entries unevenly); overwriting the files in place (a power cut at the
+  wrong moment leaves no boot); rewriting GRUB at every update (more writes and more
+  risk for nothing).
 
 ---
 

@@ -24,7 +24,8 @@ Phases are carried out **one at a time**, in order (D-021).
 | 8 | Installation, setup, updates and release images | `proposed` |
 | 9 | Ecosystem: interoperability between devices | `proposed` |
 
-**Next step:** the real hardware test session (step 6).
+**Next step:** the remaining steps of Phase 1 that QEMU can check; the real hardware
+test session (step 6) comes last (the user's choice, 2026-12-08).
 One step at a time, with the user's confirmation. The application model is decided and
 approved (2026-12-08); Phase 2 waits for a build host able to compile WPE WebKit
 (DA-11).
@@ -221,9 +222,9 @@ with boot menu, A/B partitions and full hardware support.
 - [ ] Vulnerability monitoring process for the components (D-012)
 - [x] Remove from the slot the unused GRUB packages: `grub-efi`, `grub-bootconf`,
       `grub-common`, about 25 MB (2026-12-08, D-048); full QEMU test passed
-- [ ] Update GRUB and `grub.cfg` on the EFI partition with RAUC, and GRUB's BIOS code
-      (`boot.img`, `core.img`); today only the slots and their boot files are updated
-      (D-048, D-059)
+- [x] Update GRUB, `grub.cfg`, the theme and GRUB's BIOS code (`boot.img`, `core.img`)
+      with the update bundle, only when they change, new name then swap, two areas in
+      `bios_grub` (2026-12-08, D-069)
 - [ ] Size budget: the NVIDIA firmware for nouveau (GSP) is 109 MB of the image, keep
       only the versions the kernel loads (D-041 review); the initramfs is 18.9 MB
       compressed because of systemd's hard dependencies (D-043)

@@ -3,7 +3,8 @@
 # before passing it to wic.
 # long-description: GPT bootable from UEFI and from BIOS (R-26).
 #   1 bios_grub   1 MiB   GRUB's core.img for BIOS boot, written after wic together with
-#                         boot.img in the protective MBR (luana_bios_boot, D-059)
+#                         boot.img in the protective MBR (luana_bootloader, D-059);
+#                         two areas, one per half, swapped by updates (D-069)
 #   2 esp         512 MiB EFI partition: GRUB, menu, theme, slot state, and the boot
 #                         files of each slot in EFI/luana/<A|B> (UKI, kernel,
 #                         initramfs; D-048)

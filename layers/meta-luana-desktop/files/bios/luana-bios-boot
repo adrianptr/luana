@@ -1,22 +1,33 @@
 #!/bin/sh
-# Luana — write GRUB's BIOS boot code into a disk image (step 4e, R-26, D-059).
+# Luana — write GRUB's BIOS boot code to a disk (step 4e, R-26, D-059, D-069).
 #
-# Usage: luana-bios-boot DISK GRUB_I386_PC_DIR PREFIX MODULE...
-#   DISK              GPT disk image whose partition 1 is bios_grub
-#   GRUB_I386_PC_DIR  GRUB's i386-pc directory (modules, boot.img)
-#   PREFIX            where GRUB finds grub.cfg, e.g. (,gpt2)/EFI/BOOT
-#   MODULE...         modules built into core.img
+# Usage:
+#   luana-bios-boot image DISK BIOS_DIR   in the build, on the new disk image (after wic)
+#   luana-bios-boot device BIOS_DIR       on the PC, from the update bundle's hook
+# BIOS_DIR holds core.img (built by luana_bootloader.bbclass) and GRUB's boot.img.
 #
-# Called by luana_bios_boot.bbclass after wic, with grub-mkimage and sgdisk of the
-# build. It does what grub-bios-setup does for a disk with a bios_grub partition (GRUB
-# 2.14, util/setup.c): grub-bios-setup needs to find the real disk of the directory it
-# works in, and fails on an image file in a build directory.
+# It does what grub-bios-setup does for a disk with a bios_grub partition (GRUB 2.14,
+# util/setup.c): grub-bios-setup needs to find the real disk of the directory it works
+# in, and fails on an image file in a build directory.
 #   - sector 0 (protective MBR of the GPT): boot.img, which loads core.img;
-#   - partition 1, bios_grub: core.img.
+#   - partition 1, bios_grub (1 MiB): core.img.
+# The bios_grub partition has two areas, its two halves, like the A/B slots (D-069):
+# an update writes the new core.img into the area that boot.img does not point to, and
+# only then rewrites sector 0 to point to it, in one 512-byte write. A power cut before
+# that write leaves the old GRUB in use; disks write a sector whole.
 # The UEFI path is untouched: the firmware never reads sector 0 or bios_grub.
+# POSIX sh with BusyBox's applets (dd, od, cmp, awk): the same script runs in the build
+# and on the PC.
 set -eu
 
 BIOS_GRUB_TYPE=21686148-6449-6E6F-744E-656564454649
+# Offsets in sector 0 written for core.img (GRUB's boot.S): its sector, the boot drive,
+# the drive check
+CORE_SECTOR_OFFSET=$((0x5c))
+BOOT_DRIVE_OFFSET=$((0x64))
+DRIVE_CHECK_OFFSET=$((0x66))
+# Disk signature, partition table and 0x55aa, kept from the disk
+PARTITION_TABLE_OFFSET=$((0x1b8))
 
 die() {
     echo "luana-bios-boot: $*" >&2
@@ -32,50 +43,133 @@ write_le() {
         i=$((i + 1))
     done
     # shellcheck disable=SC2059 # the octal escapes are the data
-    printf "$bytes" | dd of="$1" bs=1 seek="$2" conv=notrunc status=none
+    printf "$bytes" | dd of="$1" bs=1 seek="$2" conv=notrunc 2>/dev/null
 }
 
-[ "$#" -ge 4 ] || die "usage: luana-bios-boot DISK GRUB_I386_PC_DIR PREFIX MODULE..."
-disk=$1
-grub_dir=$2
-prefix=$3
-shift 3
+# Prints the 4-byte little-endian integer at byte $2 of file $1 (sector numbers of the
+# boot code fit in 4 bytes: the bios_grub partition is at the start of the disk). Only
+# "od -d" (two 16-bit words, low one first on x86): the system's BusyBox has the plain
+# od, without -A, -t, -j or -N.
+read_le4() {
+    dd if="$1" bs=1 skip="$2" count=4 2>/dev/null | od -d |
+        awk 'NR == 1 { print $2 + $3 * 65536 }'
+}
+
+# Builds in $work/core.area the content of an area at sector $1: core.img padded to
+# whole sectors, with the blocklist of its first sector (diskboot) pointing to the
+# sectors after it: start sector and count (the load segment 0x820 is already there),
+# and a zero entry before it, which ends the list
+make_area() {
+    cp "$bios_dir/core.img" "$work/core.area"
+    list=$((512 - 12))
+    write_le "$work/core.area" "$list" $(($1 + 1)) 8
+    write_le "$work/core.area" $((list + 8)) $((core_sectors - 1)) 2
+    dd if=/dev/zero of="$work/core.area" bs=1 seek=$((list - 12)) count=12 conv=notrunc \
+        2>/dev/null
+    padding=$((core_sectors * 512 - core_size))
+    if [ "$padding" -gt 0 ]; then
+        dd if=/dev/zero bs=1 count="$padding" 2>/dev/null >>"$work/core.area"
+    fi
+}
+
+# Builds in $work/sector0 the sector 0 of $1 with boot.img pointing to the core.img at
+# sector $2. Kept from the disk: the BPB area (0x03-0x59) and, from 0x1b8, the disk
+# signature, the protective partition entry and 0x55aa. The boot drive is set to 0xff
+# (the one the BIOS passes) and the jump of the drive check is replaced by two NOPs, for
+# BIOSes that pass a wrong drive number.
+make_sector0() {
+    dd if="$1" of="$work/sector0" bs=512 count=1 2>/dev/null
+    dd if="$bios_dir/boot.img" of="$work/sector0" bs=1 count=3 conv=notrunc 2>/dev/null
+    dd if="$bios_dir/boot.img" of="$work/sector0" bs=1 skip=90 seek=90 \
+        count=$((PARTITION_TABLE_OFFSET - 90)) conv=notrunc 2>/dev/null
+    write_le "$work/sector0" "$CORE_SECTOR_OFFSET" "$2" 8
+    printf '\377' | dd of="$work/sector0" bs=1 seek="$BOOT_DRIVE_OFFSET" conv=notrunc \
+        2>/dev/null
+    printf '\220\220' | dd of="$work/sector0" bs=1 seek="$DRIVE_CHECK_OFFSET" \
+        conv=notrunc 2>/dev/null
+}
+
+# Writes core.img into the area at sector $2 of disk $1, then sector 0 pointing to it
+install() {
+    make_area "$2"
+    dd if="$work/core.area" of="$1" bs=512 seek="$2" conv=notrunc 2>/dev/null
+    sync
+    make_sector0 "$1" "$2"
+    dd if="$work/sector0" of="$1" bs=512 count=1 conv=notrunc 2>/dev/null
+    sync
+    echo "luana-bios-boot: core.img ($core_sectors sectors) at sector $2 of $1"
+}
+
+mode=${1:-}
+case "$mode" in
+    image)
+        [ "$#" -eq 3 ] || die "usage: luana-bios-boot image DISK BIOS_DIR"
+        disk=$2
+        bios_dir=$3
+        # Partition 1 of the image must be bios_grub
+        info=$(sgdisk -i 1 "$disk")
+        echo "$info" | grep -qi "^Partition GUID code: $BIOS_GRUB_TYPE" ||
+            die "partition 1 of $disk is not bios_grub"
+        first=$(echo "$info" | awk '/^First sector:/ { print $3 }')
+        last=$(echo "$info" | awk '/^Last sector:/ { print $3 }')
+        size=$((last - first + 1))
+        ;;
+    device)
+        [ "$#" -eq 2 ] || die "usage: luana-bios-boot device BIOS_DIR"
+        bios_dir=$2
+        partition=$(readlink -f /dev/disk/by-partlabel/bios_grub) ||
+            die "no bios_grub partition"
+        name=${partition##*/}
+        disk_name=$(basename "$(readlink -f "/sys/class/block/$name/..")")
+        disk=/dev/$disk_name
+        # GRUB's BIOS code works only with 512-byte sectors; such a disk cannot boot
+        # from BIOS anyway
+        if [ "$(cat "/sys/block/$disk_name/queue/logical_block_size")" != 512 ]; then
+            echo "luana-bios-boot: $disk does not have 512-byte sectors, skipped"
+            exit 0
+        fi
+        first=$(cat "/sys/class/block/$name/start")
+        size=$(cat "/sys/class/block/$name/size")
+        ;;
+    *)
+        die "usage: luana-bios-boot image DISK BIOS_DIR | device BIOS_DIR"
+        ;;
+esac
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-grub-mkimage -O i386-pc -d "$grub_dir" -p "$prefix" -o "$work/core.img" "$@"
-
-# Partition 1 must be the bios_grub partition, large enough for core.img
-info=$(sgdisk -i 1 "$disk")
-echo "$info" | grep -qi "^Partition GUID code: $BIOS_GRUB_TYPE" ||
-    die "partition 1 of $disk is not bios_grub"
-first=$(echo "$info" | awk '/^First sector:/ { print $3 }')
-last=$(echo "$info" | awk '/^Last sector:/ { print $3 }')
-core_size=$(wc -c <"$work/core.img")
+core_size=$(wc -c <"$bios_dir/core.img")
 core_sectors=$(((core_size + 511) / 512))
-if [ "$core_sectors" -gt $((last - first + 1)) ]; then
-    die "core.img ($core_sectors sectors) does not fit in bios_grub"
+half=$((size / 2))
+[ "$core_sectors" -le "$half" ] ||
+    die "core.img ($core_sectors sectors) does not fit in half of bios_grub ($half sectors)"
+area_a=$first
+area_b=$((first + half))
+
+if [ "$mode" = image ]; then
+    install "$disk" "$area_a"
+    exit 0
 fi
 
-# core.img into bios_grub. Its first sector (diskboot) loads the others: the blocklist
-# at the end of that sector says where (start sector, count; the load segment 0x820 is
-# already there); the zero entry before it ends the list.
-dd if="$work/core.img" of="$disk" bs=512 seek="$first" conv=notrunc status=none
-list=$((first * 512 + 512 - 12))
-write_le "$disk" "$list" $((first + 1)) 8
-write_le "$disk" $((list + 8)) $((core_sectors - 1)) 2
-dd if=/dev/zero of="$disk" bs=1 seek=$((list - 12)) count=12 conv=notrunc status=none
+# On the PC: nothing to do if the area in use and sector 0 are already the new ones
+current=$(read_le4 "$disk" "$CORE_SECTOR_OFFSET")
+if [ "$current" = "$area_a" ] || [ "$current" = "$area_b" ]; then
+    make_area "$current"
+    dd if="$disk" of="$work/core.disk" bs=512 skip="$current" count="$core_sectors" \
+        2>/dev/null
+    make_sector0 "$disk" "$current"
+    dd if="$disk" of="$work/sector0.disk" bs=512 count=1 2>/dev/null
+    if cmp -s "$work/core.area" "$work/core.disk" &&
+        cmp -s "$work/sector0" "$work/sector0.disk"; then
+        echo "luana-bios-boot: GRUB for BIOS unchanged"
+        exit 0
+    fi
+fi
 
-# boot.img into sector 0, keeping what wic wrote there: the BPB area (0x03-0x59) and,
-# from 0x1b8, the disk signature, the protective partition entry and 0x55aa
-dd if="$grub_dir/boot.img" of="$disk" bs=1 count=3 conv=notrunc status=none
-dd if="$grub_dir/boot.img" of="$disk" bs=1 skip=90 seek=90 count=$((0x1b8 - 90)) \
-    conv=notrunc status=none
-# Sector of core.img; boot drive 0xff (the one the BIOS passes); the jump of the drive
-# check replaced by two NOPs, for BIOSes that pass a wrong drive number
-write_le "$disk" $((0x5c)) "$first" 8
-printf '\377' | dd of="$disk" bs=1 seek=$((0x64)) conv=notrunc status=none
-printf '\220\220' | dd of="$disk" bs=1 seek=$((0x66)) conv=notrunc status=none
-
-echo "BIOS boot: core.img ($core_sectors sectors) at sector $first of $disk"
+# The new core.img goes into the area not in use (area A if sector 0 points to neither)
+if [ "$current" = "$area_a" ]; then
+    install "$disk" "$area_b"
+else
+    install "$disk" "$area_a"
+fi

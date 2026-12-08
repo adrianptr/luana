@@ -1,11 +1,15 @@
 #!/bin/sh
-# Luana — hook of the update bundle (steps 4c.3 and 4c.4, D-047, D-048).
+# Luana — hook of the update bundle (steps 4c.3 and 4c.4, D-047, D-048, D-069).
 #
 # RAUC runs it with "slot-post-install" right after writing the new system into the
-# inactive slot and before marking that slot bootable. It copies the boot files of the
-# new system (UKI, kernel, initramfs, command lines with the dm-verity root hash),
-# carried by this bundle, to the EFI partition as EFI/luana/<bootname>, where GRUB
-# finds them. If it fails, RAUC stops the installation and the slot stays not bootable.
+# inactive slot and before marking that slot bootable:
+#   1. it copies the boot files of the new system (UKI, kernel, initramfs, command lines
+#      with the dm-verity root hash), carried by this bundle, to the EFI partition as
+#      EFI/luana/<bootname>, where GRUB finds them;
+#   2. it updates GRUB, its menu and theme, and GRUB's BIOS code, only where they
+#      differ from the bundle's (D-069).
+# If it fails, RAUC stops the installation and the slot stays not bootable; GRUB is
+# then either the old one or the new one, which boots both slots.
 set -eu
 
 [ "${1:-}" = "slot-post-install" ] || exit 0
@@ -21,13 +25,46 @@ case "$bootname" in
         ;;
 esac
 
-# The boot directory sits next to this hook, in the mounted bundle
+# The boot and GRUB directories sit next to this hook, in the mounted bundle
 bundle_dir=$(dirname "$0")
+set -- "$bundle_dir"/*.bootloader
+if [ "$#" -ne 1 ] || [ ! -f "$1/EFI/BOOT/grub.cfg" ] || [ ! -f "$1/bios/core.img" ]; then
+    echo "luana: the bundle must hold exactly one *.bootloader directory" >&2
+    exit 1
+fi
+bootloader=$1
 set -- "$bundle_dir"/*.slot-boot
 if [ "$#" -ne 1 ] || [ ! -f "$1/luana.efi" ] || [ ! -f "$1/boot.env" ]; then
     echo "luana: the bundle must hold exactly one *.slot-boot directory" >&2
     exit 1
 fi
+slot_boot=$1
+
+# Format of the slot boot files in a directory: boot files written before the format
+# file existed have format 1
+slot_format() {
+    if [ -f "$1/format" ]; then
+        cat "$1/format"
+    else
+        echo 1
+    fi
+}
+
+# The new menu must read the boot files of the new slot and of the booted one, which
+# stays the way back after a rollback; checked before anything is written
+grub_format=$(sed -n 's/^# Slot boot files format: //p' "$bootloader/EFI/BOOT/grub.cfg")
+booted=$(sed -n 's/.*rauc\.slot=\([AB]\).*/\1/p' /proc/cmdline)
+if [ -z "$booted" ]; then
+    echo "luana: the booted slot is not on the kernel command line" >&2
+    exit 1
+fi
+for directory in "$slot_boot" "/efi/EFI/luana/$booted"; do
+    if [ "$(slot_format "$directory")" != "$grub_format" ]; then
+        echo "luana: the new boot menu reads format '$grub_format', $directory has" \
+            "format '$(slot_format "$directory")'" >&2
+        exit 1
+    fi
+done
 
 # The old files of this slot go first: RAUC has already marked it not bootable, and
 # the EFI partition (512 MiB) then never holds more than two sets of boot files besides
@@ -36,8 +73,43 @@ fi
 slots=/efi/EFI/luana
 mkdir -p "$slots"
 rm -rf "${slots:?}/${bootname:?}" "${slots:?}/${bootname:?}.new"
-cp -r "$1" "$slots/$bootname.new"
+cp -r "$slot_boot" "$slots/$bootname.new"
 sync
 mv "$slots/$bootname.new" "$slots/$bootname"
 sync
 echo "luana: boot files of slot $bootname written to $slots/$bootname"
+
+# GRUB on the EFI partition, only the files that differ. Each one is written under
+# another name and renamed over the old one, so a power cut leaves either file whole;
+# FAT has no atomic rename, but the EFI partition is checked at every boot (D-038).
+# Order: GRUB first, then the theme, then the menu that uses them; the old GRUB with
+# the new menu is never left.
+update_file() {
+    if cmp -s "$1" "$2"; then
+        return 0
+    fi
+    mkdir -p "$(dirname "$2")"
+    cp "$1" "$2.new"
+    sync
+    mv "$2.new" "$2"
+    sync
+    echo "luana: updated $2"
+}
+
+efi_boot=/efi/EFI/BOOT
+update_file "$bootloader/EFI/BOOT/bootx64.efi" "$efi_boot/bootx64.efi"
+theme=EFI/BOOT/themes/luana
+for file in "$bootloader/$theme"/*; do
+    update_file "$file" "/efi/$theme/${file##*/}"
+done
+update_file "$bootloader/EFI/BOOT/grub.cfg" "$efi_boot/grub.cfg"
+# Theme files the new theme no longer has, once the new menu is in place
+for file in "/efi/$theme"/*; do
+    if [ -f "$file" ] && [ ! -e "$bootloader/$theme/${file##*/}" ]; then
+        rm -f "$file"
+        echo "luana: removed $file"
+    fi
+done
+
+# GRUB for BIOS: core.img into the free half of bios_grub, then the MBR (D-069)
+sh "$bootloader/luana-bios-boot" device "$bootloader/bios"
