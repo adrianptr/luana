@@ -290,8 +290,8 @@ compositor.
       model and memory pressure settings (D-049, D-063)
 - [ ] `app://` scheme handler bound to the app folder or `.pak`, path checks (D-031,
       D-052)
-- [ ] Folder apps (D-068): run and install from a folder, read-only mount, owner and
-      id checks; tests: a folder app and its `.pak` behave the same
+- [ ] Folder apps (D-068): run and install from a folder, read-only files, id
+      checks; tests: a folder app and its `.pak` behave the same
 - [ ] Default content security policy of app pages; network hosts from `package.json`
       (D-049)
 - [ ] `system` bridge: injected only into frames of the app's own origin, only the

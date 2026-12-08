@@ -1793,40 +1793,37 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Why:** low memory for the always-running part (R-43), a lock that does not depend on
   the shell staying alive (R-14), smooth animations, one codebase for both devices.
 
-### D-068 — Folder apps, the same as packaged apps · `requirement` (R-39), `confirmed` (the user's choice, 2026-12-08); safeguards `proposed`
+### D-068 — Folder apps, the same as packaged apps · `requirement` (R-39), `confirmed` (the user's choices, 2026-12-08)
 - **Scope:** Luana apps, the ones written for the `system` object. Electron apps live
   in the wrapper (D-064) and get a development stack of their own, more specific to
   them, defined with the wrapper in Phase 4 (the user's choice).
 - **What the user fixed:**
   - an app does not have to be packaged: a folder with `package.json` at its root runs
-    **always**, with no developer mode to switch on;
-  - a folder app can be **installed** (icon in the launcher, entry in Settings) and
-    stays installed like a `.pak`;
-  - it **lives exactly like a packaged app**: the same `app://` resolver (D-031), the
-    same manifest checks, content security policy, sandbox and broker (D-005, D-049),
-    the same first-launch permission dialog and Settings page (D-065), the same memory
-    lifecycle (D-063); no tools or behaviour reserved to folder apps.
+    **always**, with no developer mode to switch on, and can be **installed** (icon in
+    the launcher, entry in Settings) like a `.pak`;
+  - a folder app and a `.pak` are **the same app in two formats**: the same `app://`
+    resolver (D-031), manifest checks, content security policy, sandbox and broker
+    (D-005, D-049), first-launch permission dialog and Settings page (D-065), memory
+    lifecycle (D-063); no rule, tool, check or message reserved to folders.
 - **How:** the folder is read in place, like a `.pak` (D-052): files saved in it are
   used at the next load of a page or script, which is what makes it useful during
   development; `luana-pack` turns the same folder into a `.pak` when the app is
   published (D-066).
-- **Safeguards (proposed), none of which changes how the app lives:**
-  - the folder is mounted **read-only** inside the app's sandbox, so the app cannot
-    change its own code (D-031);
-  - without the project's signature a folder app is a third-party app: it never gets
-    the pre-granted permissions of system apps nor `system.shell` (D-065, D-067);
-  - a folder app cannot take the id of an installed signed app, so it cannot reach its
-    data or permissions: installing it under an id already in use is refused;
-  - the folder must belong to the user and must not be writable by other users,
-    checked at every launch, since whoever can write it can change the code of an app
-    that already has permissions;
-  - the installation dialog says that the app is not signed and shows its folder.
-- **Why:** the user's choice; developing an app needs no packaging step, and an app
-  tested from its folder behaves as it will once packaged.
+- **Rules that hold for every app, in both formats:**
+  - the app sees its own files **read-only** (D-031): it cannot change its own code;
+  - an app cannot be installed under the **id of an installed app signed by another
+    key**, so it cannot reach that app's data or permissions;
+  - the permissions of system apps (pre-granted, `system.shell`) depend only on the
+    **project's signature** (D-065, D-067); only `.pak` files are signed (the user's
+    choice), so a folder is always a third-party app, and system apps are tried
+    packaged.
+- **Why:** the user's choices; developing an app needs no packaging step, and an app
+  tried from its folder behaves as it will once packaged.
 - **Discarded alternatives:** a developer mode switched on in Settings with the
-  administrator's password (proposed on 2026-12-08); folder apps that run only for the
-  session; extra tools (automatic reload, inspector) only for folder apps (the user
-  wants no difference).
+  administrator's password; folder apps that run only for the session; tools reserved
+  to folder apps (automatic reload, inspector); a check at every launch that the
+  folder belongs to the user; a warning at installation; signing folders with a file
+  of hashes (all considered on 2026-12-08 and declined by the user).
 
 ---
 
