@@ -1689,7 +1689,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   | Pages loaded with `file://` (`win.loadFile()`), also inside `app.asar` | `file://` addresses inside the app (`__dirname`, `app.asar`) translated by the wrapper to `app://`; any other `file://` refused (external files go through `fs`, i.e. `system.fs` and its permissions) |
   | `.asar` archives | Converted into a signed `.pak` by `luana-port` (D-052): the device reads only one archive format |
   | Schemes registered by the app (`protocol.registerSchemesAsPrivileged`, `protocol.handle`, e.g. `app://-/` of `electron-serve`) | Registered as URI schemes of the app's WebKit context and answered by the app's main script; an app registering `app` itself is served from its own root |
-  | Development server (`http://localhost`) | Open decision DA-14 (`ROADMAP.md`) |
+  | Development server (`http://localhost`) | Part of the wrapper's own development stack, defined in Phase 4 (D-068 does not apply) |
   | `nodeIntegration: true` | **Not supported**: it would give web content native access (AGENTS.md §5.4) |
 - **Native code and security:** a `.node` module is machine code: it does not go
   through `system.*`, so the only barrier is the app's sandbox (namespaces and seccomp,
@@ -1794,6 +1794,9 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   the shell staying alive (R-14), smooth animations, one codebase for both devices.
 
 ### D-068 — Folder apps, the same as packaged apps · `requirement` (R-39), `confirmed` (the user's choice, 2026-12-08); safeguards `proposed`
+- **Scope:** Luana apps, the ones written for the `system` object. Electron apps live
+  in the wrapper (D-064) and get a development stack of their own, more specific to
+  them, defined with the wrapper in Phase 4 (the user's choice).
 - **What the user fixed:**
   - an app does not have to be packaged: a folder with `package.json` at its root runs
     **always**, with no developer mode to switch on;

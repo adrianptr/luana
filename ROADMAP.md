@@ -54,11 +54,6 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
   (c) compatibility with devices that do not run Luana (e.g. the KDE Connect
   protocol for Android and Linux) or an ecosystem reserved to Luana only;
   (d) order of the features listed in D-033.
-- [ ] **DA-14 — Electron apps loading from `http://localhost`** *(blocks Phase 4)*
-  Electron apps under development load their pages from a local development server.
-  Without a developer mode (D-068), to decide: (a) allowed for every app that declares
-  `http://localhost:<port>` in `package.json`, with the page treated as remote
-  content; (b) not supported (the pages are loaded from the app folder only).
 
 ---
 
@@ -97,8 +92,9 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Approval of D-055 and D-065 (the user, 2026-12-08)
 - [x] Approval of D-063, D-064 and D-066 (the user, 2026-12-08); the memory budgets of
       D-063 are fixed after the measurements of Phases 2 and 4
-- [x] Folder apps without packaging, the same as packaged apps (D-068, the user's
-      choice, 2026-12-08)
+- [x] Luana folder apps without packaging, the same as packaged apps (D-068, the
+      user's choice, 2026-12-08); Electron apps get their own development stack in the
+      wrapper
 - [ ] Build host ready (DA-11)
 
 ## Phase 1 — Base system: Yocto, kernel, boot · `in progress`
@@ -325,7 +321,7 @@ compositor.
       (D-065)
 - [ ] Addresses of Electron apps (D-064): `file://` inside the app translated to
       `app://`, other `file://` refused; schemes registered with `protocol.handle`;
-      `http://localhost` as settled by DA-14
+      development stack of the wrapper, `http://localhost` included
 - [ ] Node-API on JavaScriptCore: `.node` modules built for Linux load with the "Native
       code" permission; tests with popular native modules (D-064)
 - [ ] Mediated replacements in Rust of the most used native modules (`sqlite3`,
