@@ -63,11 +63,11 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Final name **Luana** (2026-12-08, replacing Luán), logo unchanged, a crescent
       moon with two stars; every name in the repository updated, image built and
       tested in QEMU (D-062)
-- [ ] The user renames the GitHub repository `adrianptr/luan` to
-      `adrianptr/luana` (until then the `HOMEPAGE` check of `tools/lint.sh` fails)
-      and the local folder to `luana`; after moving the folder, delete `build/tmp`
-      once (BitBake refuses a moved `TMPDIR`; `sstate-cache` is kept) and copy the
-      keys from `~/.config/luan` to `~/.config/luana` on the other build hosts
+- [x] GitHub repository renamed to `adrianptr/luana` by the user (2026-12-08); the
+      `HOMEPAGE` check of `tools/lint.sh` passes
+- [ ] The user renames the local folder to `luana`; after moving it, delete
+      `build/tmp` once (BitBake refuses a moved `TMPDIR`; `sstate-cache` is kept) and
+      copy the keys from `~/.config/luan` to `~/.config/luana` on the other build hosts
 - [x] Governance documents: `AGENTS.md`, `MEMORY.md`, `ROADMAP.md`
 - [x] Architecture decided and approved: system built from source with Yocto, Rust,
       own compositor, mediated root, immutable A/B updates (D-005…D-022)
