@@ -1199,7 +1199,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Why:** a single model for everything; the installation medium (D-010) needs the
   same host and engine as the installed system, nothing more.
 
-### D-055 — Web views show only our system UI · `requirement` (the user, 2026-11-13), details `proposed`
+### D-055 — WebKit shows only our system UI · `requirement` (the user, 2026-11-13), `confirmed` (the user's approval, 2026-12-08)
 - **What (the user's requirement):** WPE WebKit must never show dialogs, menus or windows
   of its own: every request of a web page for UI goes through the system dialogs (R-10)
   and the components of `systemui`.
@@ -1208,7 +1208,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   embedder through signals of `WebKitWebView`; WebKit's Wayland, DRM and headless
   outputs are only *platform implementations* of WPEPlatform, and an embedder can
   provide its own by subclassing `WPEDisplay`, `WPEView` and `WPEToplevel`.
-- **How (proposed):**
+- **How:**
   1. **Own WPE platform:** the app host implements `WPEDisplay`, `WPEView` and
      `WPEToplevel` (Rust, through bindings) and sets it as the primary display, so the
      web process renders off-screen and WPE never opens a Wayland window or talks to the
@@ -1722,7 +1722,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   Electron's architecture for every app (considered on 2026-12-08, the user chose a
   separate wrapper).
 
-### D-065 — Permissions granted at first launch, deselectable and revocable · `requirement` (R-45, the user, 2026-12-08), details `proposed`
+### D-065 — Permissions granted at first launch, deselectable and revocable · `requirement` (R-45), `confirmed` (the user's approval, 2026-12-08)
 - **What:**
   - at an app's **first launch**, before its first page loads, a system dialog lists
     the permissions it asks for in `package.json`, including those behind the Node.js

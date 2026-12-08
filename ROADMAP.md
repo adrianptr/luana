@@ -26,8 +26,7 @@ Phases are carried out **one at a time**, in order (D-021).
 
 **Next step:** the real hardware test session (step 6).
 One step at a time, with the user's confirmation. Awaiting approval: the `proposed`
-details of D-055 (no WebKit UI), D-063 (memory), D-064 (Electron wrapper), D-065
-(permissions) and D-066 (packager).
+details of D-063 (memory), D-064 (Electron wrapper) and D-066 (packager).
 
 ---
 
@@ -89,7 +88,8 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Approval of D-029, D-030, D-031, D-049 and D-053, with callbacks next to
       promises (the user, 2026-12-08)
 - [x] Approval of D-050 and D-052, which closes DA-05 (the user, 2026-12-08)
-- [ ] Approval of the `proposed` details of D-055, D-063…D-066
+- [x] Approval of D-055 and D-065 (the user, 2026-12-08)
+- [ ] Approval of the `proposed` details of D-063, D-064, D-066
 - [ ] Build host ready (DA-11)
 
 ## Phase 1 — Base system: Yocto, kernel, boot · `in progress`
