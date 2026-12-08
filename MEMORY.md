@@ -392,7 +392,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Checks done:** script syntax; run on the build host; window opening checked with
   and without snap variables.
 
-### D-029 — System APIs in the global `system` object · `confirmed` (name and principle, the user's choice confirmed on 2026-12-08), details `proposed`
+### D-029 — System APIs in the global `system` object · `confirmed` (the user's approval, 2026-12-08)
 - **What (R-29):** in the JavaScript context of every app page there is a global
   **`system`** object (only in pages of the app's own `app://` origin, D-049), with
   one sub-object per area, like `chrome.*` in extensions. Initial proposal of the
@@ -423,8 +423,8 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   - since the pages themselves hold the APIs, the default content security policy
     (D-049) keeps foreign code out of them: no inline scripts, no `eval`, scripts only
     from the app's own root through `include()`.
-- **Style:** the class and event model (R-35, D-045), with waiting calls that return
-  promises (D-053); errors thrown with a code (`PermissionDenied`, `NotFound`…).
+- **Style:** the class and event model (R-35, D-045), with waiting calls that take a
+  callback or return a promise (D-053); errors thrown with a code (`PermissionDenied`, `NotFound`…).
 - **Why `system`:** the user's choice; independent of the name of the system.
 - **Discarded alternatives (considered on 2026-12-08, the user chose the global
   object):** modules imported by the pages (`system:fs`, a protocol of our own for the
@@ -433,11 +433,12 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   wrapper, D-064).
 - **To be defined in Phase 4:** full list of functions, in `docs/api/`.
 
-### D-030 — `include()` and `includeAsync()` · `confirmed` (principle, the user's choice confirmed on 2026-12-08), details `proposed`
+### D-030 — `include()` and `includeAsync()` · `confirmed` (the user's approval, 2026-12-08)
 - **What (R-30), in JavaScript (D-053):**
   - `include(url)` loads and runs a script and **returns its exports** (the `exports`
-    object the script fills); `includeAsync(url)` does the same and returns a promise
-    of the exports; `include` reads synchronously, which is acceptable only because
+    object the script fills); `includeAsync(url, callback)` does the same and calls
+    `callback(error, exports)`, or returns a promise of the exports when no callback
+    is given (D-053); `include` reads synchronously, which is acceptable only because
     the address is always local and read-only (`app://`);
   - the included script runs in its own scope (it does not pollute the includer's
     variables) and sees `exports`, `include`, `includeAsync` and `system`;
@@ -466,7 +467,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   own `import` is not used for app scripts (R-30); `luana-pack` turns a library into a
   plain script that fills `exports` when it packages the app (D-066).
 
-### D-031 — App folder and `app://` protocol · `confirmed` (principle, the user's choice confirmed on 2026-12-08), details `proposed`
+### D-031 — App folder and `app://` protocol · `confirmed` (the user's approval, 2026-12-08)
 - **What (R-31):** each app has an isolated root, a folder or a `.pak` file (D-052); its
   resources are reached with **`app://` followed by the path inside it**, for example
   `app://img/logo.png` or `app://lib/utils.js`.
@@ -860,7 +861,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
     in `disconnectedCallback`, so apps do not leak memory;
   - events with one uniform interface on components and APIs (`on(name, handler)` /
     `off(name, handler)`, on top of the standard `addEventListener`); waiting calls
-    return promises (D-053);
+    take a callback or return a promise (D-053);
   - the visual style of Phase 5 (D-032) applied by default, so apps look like the
     system without styling code; themes and light/dark from the system;
   - **one copy for all apps:** the library is served read-only from the system image
@@ -1040,7 +1041,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   (`linux …/A/bzImage $A_CMDLINE`, `initrd` microcode + initramfs): boots, verified,
   `running`.
 
-### D-049 — Web application model: JavaScript, HTML and CSS on WPE WebKit · `requirement` (R-37, the user, 2026-12-08), details `proposed`
+### D-049 — Web application model: JavaScript, HTML and CSS on WPE WebKit · `requirement` (R-37), `confirmed` (the user's approval, 2026-12-08)
 - **What:** every app, shell and system interfaces included, is a web app: JavaScript,
   HTML and CSS from its own root (`app://`, D-031), run by **WPE WebKit** from the
   project's fork (D-019, D-051), with the global `system` object (D-029) in place of
@@ -1147,21 +1148,38 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Discarded alternative:** Electron's asar format (considered on 2026-12-08; the user
   chose `.pak`; the wrapper's porting tool converts asar archives, D-064).
 
-### D-053 — JavaScript programming model: classes, events, promises, `include` · `requirement` (R-30, R-35, R-40), details `proposed` (2026-12-08)
+### D-053 — JavaScript programming model: classes, events, callbacks and promises, `include` · `requirement` (R-30, R-35, R-40), `confirmed` (the user's approval, 2026-12-08)
 - **Language:** JavaScript (the user's choice, 2026-12-08, after considering
   TypeScript); editors can get the `system` and `systemui` definitions from `sdk/`
   for autocompletion, but apps need no build step.
 - **Classes:** the language's own `class` syntax; the objects of `system.*` and the
   `systemui` components are classes with `on`/`off`/`emit` events (R-35).
-- **Asynchronous calls:** the `system` functions that wait (files, network, dialogs)
-  return promises, so code reads straight with `await`
-  (`const text = await system.fs.readText(path)`) without blocking the interface.
+- **Asynchronous calls, two styles (the user's choice, 2026-12-08):** every `system`
+  function that waits (files, network, dialogs), and `includeAsync`, accepts an
+  optional **callback** as its last argument, in Node.js's error-first form; without
+  it, the function returns a **promise**:
+  ```js
+  system.fs.readText(path, (error, text) => { … }); // callback: no promise returned
+  const text = await system.fs.readText(path);       // promise, for those who prefer it
+  ```
+  The callback is called exactly once, always asynchronously (never before the
+  function returns), with `error` set to `null` on success; an exception thrown inside
+  it is reported to the app's error handler, not passed back as `error`. Neither style
+  blocks the interface.
+- **Our own code uses callbacks:** the shell, the system apps, `systemui` and our
+  examples and guides use the callback style (the user's preference); promises stay
+  available to third-party developers and to the libraries they bring.
 - **Scripts (R-30, D-030):** `include()` and `includeAsync()`, with `exports`, cache
   and `IncludeCycleError`.
 - **Interfaces (R-40):** HTML and CSS, with the `systemui` components as tags; any web
   library (or none) may be used on top.
-- **Why:** the user's requirements; promises and `await` are the standard way to wait
-  in JavaScript, and standard HTML keeps existing web code and skills usable.
+- **Why:** the user's requirements; callbacks are the style the user prefers for the
+  project's code, promises are what most of today's web libraries and developers
+  expect, and supporting both costs little in the bridge; standard HTML keeps existing
+  web code and skills usable.
+- **Discarded alternatives:** promises only (the previous text; the user does not like
+  them for the project's code); callbacks only (third-party code and libraries written
+  with `await` would need wrappers).
 
 ### D-054 — Shell, system dialogs and setup as web apps · `confirmed` (the user's choice, 2026-11-13; web apps since 2026-12-08)
 - **What:** the shell (Phase 5), the system dialogs (R-10, D-006: the portal backend
@@ -1851,8 +1869,12 @@ this way: `/efi` not mounted in slot B, the bundle missing its `ext4` image,
 `true`/`false` against RAUC's `1`/`0` in `grubenv` (D-026). Checks that need real
 hardware go to the hardware test session (D-040).
 
+**Asynchronous code (the user's preference, 2026-12-08, D-053):** the project's
+JavaScript waits with error-first callbacks, `(error, result) => { … }`, not with
+promises and `await`.
+
 **Work branches (the user's preference, 2026-11-11):** work happens on **one branch at
-a time**, the one open for review (today `build/hw-services`). New steps and updates to
+a time**, the one open for review (today `docs/app-model`). New steps and updates to
 `MEMORY.md` and `ROADMAP.md` go there as subsequent commits; no parallel branches
 are opened. A new branch is opened only after the merge into `main`. Before starting,
 `git fetch` and start again from the updated remote branch: work happens from several

@@ -26,9 +26,9 @@ Phases are carried out **one at a time**, in order (D-021).
 
 **Next step:** the real hardware test session (step 6).
 One step at a time, with the user's confirmation. Awaiting approval: the `proposed`
-details of the web application model (D-029…D-031, D-049, D-050, D-052, D-053,
-D-055), of its memory model (D-063), of the Electron wrapper (D-064), of the
-permissions (D-065) and of the packager (D-066).
+details of the web application model (D-050, D-052, D-055), of its memory model
+(D-063), of the Electron wrapper (D-064), of the permissions (D-065) and of the packager
+(D-066).
 
 ---
 
@@ -90,8 +90,9 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] `AGENTS.md` v1.9 (the user's authorizations, 2026-12-08): name, §1, §5.1, §7
       (JavaScript, global `system` object, Electron wrapper); `tools/lint.sh` checks
       JavaScript, HTML and CSS (D-046)
-- [ ] Approval of the `proposed` details of D-029…D-031, D-049, D-050, D-052, D-053,
-      D-055, D-063…D-066
+- [x] Approval of D-029, D-030, D-031, D-049 and D-053, with callbacks next to
+      promises (the user, 2026-12-08)
+- [ ] Approval of the `proposed` details of D-050, D-052, D-055, D-063…D-066
 - [ ] Build host ready (DA-11)
 
 ## Phase 1 — Base system: Yocto, kernel, boot · `in progress`
@@ -278,7 +279,7 @@ compositor.
 - [ ] v0 specification of the `package.json` format (`docs/manifest.md`): `system`
       namespaces and permissions, network hosts, `background`, `webview`, `systemui`
 - [ ] Specification of the `system` object APIs (`docs/api/`, D-029), with the class and
-      event model (R-35, D-045) and promises (D-053)
+      event model (R-35, D-045), error-first callbacks and promises (D-053)
 - [ ] System API developer guide (R-36): `docs/api/` indexed by namespace, one page per
       namespace (classes, methods, events, permission in `package.json`, errors,
       examples), written together with each API
