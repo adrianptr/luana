@@ -55,8 +55,8 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
   To decide: (a) local network and Bluetooth only, or also a relay service for distant
   devices, and in that case hosted by whom (the user themselves, the project);
   (b) network discovery with mDNS (re-enabling `zeroconf`) or with an own announcement;
-  (c) compatibility with devices that do not run Luán (e.g. the KDE Connect
-  protocol for Android and Linux) or an ecosystem reserved to Luán only;
+  (c) compatibility with devices that do not run Luana (e.g. the KDE Connect
+  protocol for Android and Linux) or an ecosystem reserved to Luana only;
   (d) order of the features listed in D-033.
 - [ ] **DA-13 — ES modules in apps** *(blocks Phase 4)*
   R-30 asks for `include()`/`includeAsync()` instead of the language's own module
@@ -69,11 +69,11 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 
 ## Phase 0 — Foundations and decisions · `in progress`
 
-- [x] Repository `luan` with main branch `main`, GPL-3.0 license (D-020)
-- [x] Final name **Luán** and logo, a crescent moon with two stars; every name in the
+- [x] Repository `luana` with main branch `main`, GPL-3.0 license (D-020)
+- [x] Final name **Luana** and logo, a crescent moon with two stars; every name in the
       repository updated (D-062)
-- [x] Rename the GitHub repository from `aptecstudio/project-os` to `aptecstudio/luan`,
-      and the local folder to `luan` (D-062)
+- [x] Rename the GitHub repository from `aptecstudio/project-os` to `aptecstudio/luana`,
+      and the local folder to `luana` (D-062)
 - [x] Governance documents: `AGENTS.md`, `MEMORY.md`, `ROADMAP.md`
 - [x] Architecture decided and approved: system built from source with Yocto, Rust,
       own compositor, mediated root, immutable A/B updates (D-005…D-022)
@@ -99,7 +99,7 @@ with boot menu, A/B partitions and full hardware support.
 
 **Steps:**
 - [x] 1. Configure Yocto 6.0 "Wrynose" (LTS) with kas and create the
-      `meta-luan` and `meta-luan-desktop` layers (D-012, D-024); bitbake
+      `meta-luana` and `meta-luana-desktop` layers (D-012, D-024); bitbake
       reads the configuration without errors. Confirmed by the first full build
       (2026-11-11).
 - [x] 2. Minimal image: Linux 6.18 LTS kernel, glibc, systemd; boot in QEMU/UEFI up to a
@@ -134,7 +134,7 @@ with boot menu, A/B partitions and full hardware support.
     - [x] 4c.4 UKI per slot on the EFI partition (two profiles, @0 slot A and @1 slot
           B), plus separate kernel + initramfs for BIOS boot; lz4hc slots (D-048)
   - [x] 4d. Data unlocking: password and recovery key (without TPM, R-27), set with
-        `luan-data-key`; memory of the key derivation limited for old PCs; 3
+        `luana-data-key`; memory of the key derivation limited for old PCs; 3
         boot attempts per slot, so a PC switched off at the password prompt does not
         fall back (D-058). TPM as an extra method in Phase 8
   - [x] 4e. BIOS boot with GRUB in the same image (R-26): `boot.img` and `core.img`
@@ -142,7 +142,7 @@ with boot menu, A/B partitions and full hardware support.
         (D-059); real BIOS and CSM firmwares in step 6.2
 - [x] 5. GRUB boot menu (D-009):
   - [x] 5a. Logo and theme in `branding/`, with preview (D-023; final logo D-062)
-  - [x] 5b. Theme in the image: `luan-grub-theme` recipe with the Inter `.pf2`
+  - [x] 5b. Theme in the image: `luana-grub-theme` recipe with the Inter `.pf2`
         fonts, graphical menu from UEFI and BIOS; Windows and other systems found by
         GRUB at every boot, without `os-prober` (the user's choice); no decompressor
         messages on BIOS (D-060)
@@ -297,7 +297,7 @@ Goal: the application model (R-09, R-37, R-43, R-44) on top of broker and compos
 - [ ] Electron compatibility layer (D-064): main script in a JavaScriptCore context of
       the host, `electron` module, Node core subset on `system.*`, preload scripts with
       `contextBridge`
-- [ ] `luan-port` porting tool: report of unsupported APIs and native modules,
+- [ ] `luana-port` porting tool: report of unsupported APIs and native modules,
       generated `package.json`, `.pak`; tested on a set of open-source Electron apps,
       with their memory measured against Electron (D-063)
 
@@ -340,7 +340,7 @@ All system apps are web apps built with `systemui` (R-34, R-37).
       technical risk on the mobile side (D-014). Fallback for web views: Igalia's WPE
       port for Android (D-051)
 - [ ] Same user space compiled for arm64, without changes
-- [ ] `meta-luan-mobile` layer: Halium/libhybris
+- [ ] `meta-luana-mobile` layer: Halium/libhybris
 - [ ] Pixel: vendor kernel and firmware, GPU, touch, audio, Wi‑Fi, Bluetooth
 - [ ] Pixel: modem (calls, text messages, data), sensors, camera
 - [ ] Pixel release files (D-011, D-056): fastboot package with flashing script and
@@ -366,7 +366,7 @@ All system apps are web apps built with `systemui` (R-34, R-37).
       it is never unprotected; then `crypttab` stops trying the empty key (about 2 s
       at every boot, D-058); the keyboard layout chosen in the setup reaches the
       initramfs for the password prompt
-- [ ] Secure Boot with Luán keys enrolled by the user (D-009)
+- [ ] Secure Boot with Luana keys enrolled by the user (D-009)
 - [ ] TPM 2.0 as an extra unlock method of the data partition, with a policy that
       survives A/B updates; password and recovery key always kept (D-058)
 - [ ] Signing of packages and images; keys outside the repository
@@ -378,7 +378,7 @@ All system apps are web apps built with `systemui` (R-34, R-37).
 
 ## Phase 9 — Ecosystem: interoperability between devices · `proposed`
 
-Goal: the same user's Luán devices, desktop and mobile, work together as a single
+Goal: the same user's Luana devices, desktop and mobile, work together as a single
 ecosystem (R-33, D-033). Requires DA-12.
 
 - [ ] Protocol specification (`docs/continuity.md`): pairing, keys, end-to-end

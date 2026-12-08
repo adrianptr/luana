@@ -1,11 +1,11 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="branding/logo/luan-logo-256.png">
-    <img src="branding/logo/luan-logo-dark-256.png" alt="Luán" width="96">
+    <source media="(prefers-color-scheme: dark)" srcset="branding/logo/luana-logo-256.png">
+    <img src="branding/logo/luana-logo-dark-256.png" alt="Luana" width="96">
   </picture>
 </p>
 
-<h1 align="center">Luán</h1>
+<h1 align="center">Luana</h1>
 
 <p align="center">
   An operating system built from scratch on the Linux kernel, where every app is a
@@ -21,11 +21,11 @@
 
 ## What it is
 
-Luán is an operating system for **Intel and AMD PCs** and for **smartphones and
+Luana is an operating system for **Intel and AMD PCs** and for **smartphones and
 tablets**. Everything you see on screen (panels, windows, settings, dialogs, even the
 installer) is a **web app**, written in HTML, CSS and JavaScript and run by the
 **WebKit** engine, drawn on the GPU through **EGL**. There is no Electron and no
-Node.js: Luán manages the engine itself and gives apps its own system APIs (files,
+Node.js: Luana manages the engine itself and gives apps its own system APIs (files,
 windows, devices, notifications…), only those each app is allowed to use. Underneath
 there is an essential Linux system, built piece by piece from source, without starting
 from an existing distribution.
@@ -34,7 +34,7 @@ from an existing distribution.
 
 - **One interface, everywhere.** PC and phone run the same system and the same apps;
   only the way they adapt to the screen and to touch changes.
-- **Your devices working together.** PCs and phones with Luán recognize each
+- **Your devices working together.** PCs and phones with Luana recognize each
   other and cooperate, as an ecosystem:
   - files and links sent from one device to another;
   - shared clipboard;
@@ -43,14 +43,14 @@ from an existing distribution.
 
   All encrypted from one device to the other, with no mandatory cloud.
 - **Web apps without the weight.** On other systems every desktop web app brings its
-  own copy of a browser and stays in memory even when you are not using it. On Luán:
+  own copy of a browser and stays in memory even when you are not using it. On Luana:
   - all apps share **one engine**, loaded in memory once;
-  - no Node.js and no browser of its own: the system APIs are built into Luán;
+  - no Node.js and no browser of its own: the system APIs are built into Luana;
   - apps you are not looking at are **frozen**, and their memory is compressed or given
     back when it is needed elsewhere; reopening them brings you back where you were;
   - each app has a memory budget, so one heavy app does not slow down the others.
 - **Your Electron apps, without Electron.** A compatibility layer runs existing Electron
-  apps on Luán's engine and APIs, and a tool tells developers what, if anything, they
+  apps on Luana's engine and APIs, and a tool tells developers what, if anything, they
   need to adapt. Apps that rely on Node's native modules are not supported.
 - **Apps that ask only for what they need.** Each app declares in advance what it wants
   to use (files, camera, network…) and gets only what you approve. Apps run isolated
@@ -68,7 +68,7 @@ from an existing distribution.
 <p align="center">
   <img src="branding/previews/grub-menu.png" alt="Boot menu preview" width="720">
   <br>
-  <sub>Boot menu preview, with the Luán logo.</sub>
+  <sub>Boot menu preview, with the Luana logo.</sub>
 </p>
 
 ## What it will run on
@@ -129,8 +129,8 @@ not work: the build needs Linux owners, permissions and links.
 One script installs everything, as a normal user (it asks for the `sudo` password):
 
 ```sh
-git clone https://github.com/aptecstudio/luan.git ~/luan
-cd ~/luan
+git clone https://github.com/aptecstudio/luana.git ~/luana
+cd ~/luana
 tools/setup-host.sh          # add --yes to answer "yes" to every question
 ```
 
@@ -144,7 +144,7 @@ It can be run again at any time. What it installs and sets up:
 | Branding | `librsvg2-bin python3-pil python3-numpy fonts-inter` | regenerate the logo and boot menu images |
 | kas, style checks | `kas`, `ruff`, `shellcheck-py`, `oelint-adv` (through pipx, in `~/.local/bin`) | start the build; `tools/lint.sh` |
 | Settings | `en_US.UTF-8` locale, `kvm` group, user namespaces on Ubuntu (asks first) | required by bitbake and the emulator |
-| Development keys | `~/.config/luan/keys`, outside the repository | sign the test updates |
+| Development keys | `~/.config/luana/keys`, outside the repository | sign the test updates |
 
 At the end the script checks every tool and lists what is missing, if anything. Then
 **open a new terminal** (log out and back in if it added you to the `kvm` group).
@@ -196,7 +196,7 @@ Modes, update tests, current limitations and troubleshooting:
 | Kernel | Linux 6.18 LTS; on phones, the vendor's kernel and drivers |
 | Boot | GRUB, with themed menu and dual boot |
 | Updates | Two copies of the system (A/B), signed bundles |
-| Apps | Web apps (HTML, CSS, JavaScript) with Luán's `system` APIs; Electron compatibility layer |
+| Apps | Web apps (HTML, CSS, JavaScript) with Luana's `system` APIs; Electron compatibility layer |
 | App engine | WPE WebKit, from a [fork maintained by the project](https://github.com/aptecstudio/WebKit), one copy shared by all apps |
 | Drawing | EGL and OpenGL ES; WebKit's frames go to the screen without extra copies |
 | Memory | one cgroup per app with a budget; hidden apps frozen, compressed in RAM (zram) or closed and restored |
@@ -208,6 +208,6 @@ contributors, people or AI agents, in [`AGENTS.md`](AGENTS.md).
 
 ## License
 
-The Luán code is released under the [GNU GPL v3](LICENSE) license. The WebKit
+The Luana code is released under the [GNU GPL v3](LICENSE) license. The WebKit
 fork keeps WebKit's original licenses. The Inter font, used in the boot menu, is
 distributed under the SIL Open Font License 1.1.

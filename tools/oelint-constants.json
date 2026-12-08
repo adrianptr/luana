@@ -2,10 +2,10 @@
     "variables": {
         "known": [
             "BUNDLE_ARGS",
-            "LUAN_EARLY_INITRD",
-            "LUAN_EARLY_INITRD_DEPENDS",
-            "LUAN_INITRD_INSTALL",
-            "LUAN_KEYS",
+            "LUANA_EARLY_INITRD",
+            "LUANA_EARLY_INITRD_DEPENDS",
+            "LUANA_INITRD_INSTALL",
+            "LUANA_KEYS",
             "RAUC_BUNDLE_COMPATIBLE",
             "RAUC_BUNDLE_DESCRIPTION",
             "RAUC_BUNDLE_EXTRA_FILES",

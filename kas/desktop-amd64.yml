@@ -1,4 +1,4 @@
-# Luán — build for desktop amd64 (Intel/AMD)
+# Luana — build for desktop amd64 (Intel/AMD)
 #
 # Usage: kas build kas/desktop-amd64.yml
 # Development, with passwordless root login and testing in QEMU:
@@ -9,9 +9,9 @@ header:
   includes:
     - kas/base.yml
 
-machine: luan-amd64
+machine: luana-amd64
 
 repos:
-  luan:
+  luana:
     layers:
-      layers/meta-luan-desktop:
+      layers/meta-luana-desktop:
