@@ -8,8 +8,8 @@
 <h1 align="center">Luán</h1>
 
 <p align="center">
-  An operating system built from scratch on the Linux kernel, with a native interface
-  and apps written in Lua. The same system for PCs and smartphones.
+  An operating system built from scratch on the Linux kernel, where every app is a
+  web app: light, isolated, without Electron. The same system for PCs and smartphones.
 </p>
 
 <p align="center">
@@ -23,9 +23,10 @@
 
 Luán is an operating system for **Intel and AMD PCs** and for **smartphones and
 tablets**. Everything you see on screen (panels, windows, settings, dialogs, even the
-installer) is a native app written in **Lua**, on Luán's own graphics framework
-drawn on the GPU through **EGL**; apps describe their screens in Lua or in XML. Web pages
-are shown by the **WebKit** engine, only in web views and in the browser. Underneath
+installer) is a **web app**, written in HTML, CSS and JavaScript and run by the
+**WebKit** engine, drawn on the GPU through **EGL**. There is no Electron and no
+Node.js: Luán manages the engine itself and gives apps its own system APIs (files,
+windows, devices, notifications…), only those each app is allowed to use. Underneath
 there is an essential Linux system, built piece by piece from source, without starting
 from an existing distribution.
 
@@ -41,6 +42,16 @@ from an existing distribution.
   - picking up on the PC what you were doing on the phone, and vice versa.
 
   All encrypted from one device to the other, with no mandatory cloud.
+- **Web apps without the weight.** On other systems every desktop web app brings its
+  own copy of a browser and stays in memory even when you are not using it. On Luán:
+  - all apps share **one engine**, loaded in memory once;
+  - no Node.js and no browser of its own: the system APIs are built into Luán;
+  - apps you are not looking at are **frozen**, and their memory is compressed or given
+    back when it is needed elsewhere; reopening them brings you back where you were;
+  - each app has a memory budget, so one heavy app does not slow down the others.
+- **Your Electron apps, without Electron.** A compatibility layer runs existing Electron
+  apps on Luán's engine and APIs, and a tool tells developers what, if anything, they
+  need to adapt. Apps that rely on Node's native modules are not supported.
 - **Apps that ask only for what they need.** Each app declares in advance what it wants
   to use (files, camera, network…) and gets only what you approve. Apps run isolated
   from one another; when one asks for administrator privileges, the system asks you
@@ -80,9 +91,9 @@ graphics, then apps.
 |---|---|---|
 | 0 | Foundations and decisions | almost complete |
 | 1 | Base system: kernel, boot, partitions | in progress |
-| 2 | Graphics: framework, compositor, WebKit | to do |
+| 2 | Graphics: compositor, WebKit engine | to do |
 | 3 | App permissions and isolation | to do |
-| 4 | App runtime | to do |
+| 4 | Web app runtime, memory management, Electron compatibility | to do |
 | 5 | Interface and visual style | to do |
 | 6 | System apps: settings, files, terminal | to do |
 | 7 | Smartphones and tablets | to do |
@@ -185,9 +196,10 @@ Modes, update tests, current limitations and troubleshooting:
 | Kernel | Linux 6.18 LTS; on phones, the vendor's kernel and drivers |
 | Boot | GRUB, with themed menu and dual boot |
 | Updates | Two copies of the system (A/B), signed bundles |
-| App language | Lua (Luau) |
-| Graphics | own framework on EGL and OpenGL ES, drawn with Skia |
-| Web engine | WPE WebKit, from a [fork maintained by the project](https://github.com/aptecstudio/WebKit) |
+| Apps | Web apps (HTML, CSS, JavaScript) with Luán's `system` APIs; Electron compatibility layer |
+| App engine | WPE WebKit, from a [fork maintained by the project](https://github.com/aptecstudio/WebKit), one copy shared by all apps |
+| Drawing | EGL and OpenGL ES; WebKit's frames go to the screen without extra copies |
+| Memory | one cgroup per app with a budget; hidden apps frozen, compressed in RAM (zram) or closed and restored |
 | Native components | Rust |
 | Graphics and input | Wayland |
 

@@ -11,7 +11,8 @@ describes only the current state; the history of each choice is in the git commi
 
 ## 1. Basic requirements
 
-Set by the user (2026-11-11 to 2026-11-13).
+Set by the user (2026-11-11 to 2026-11-13; application model changed on 2026-12-08:
+R-34, R-37, R-38, R-40, R-41, R-43, R-44).
 
 | ID | Requirement |
 |---|---|
@@ -20,7 +21,7 @@ Set by the user (2026-11-11 to 2026-11-13).
 | R-04 | Keep support for the main modern hardware (audio, Bluetooth, Wi‑Fi, GPU, etc.) in the kernel and firmware. |
 | R-05 | Architectures: **mobile ARM** (smartphones, tablets) and **Intel/AMD desktop**. |
 | R-09 | Each application is a process that can have subprocesses; its windows belong to its own process (shell and panels included). |
-| R-10 | All system dialogs are replaced by predefined dialogs of the system, built with the native framework. |
+| R-10 | All system dialogs are replaced by predefined dialogs of the system, built with `systemui`. |
 | R-11 | Each application declares in its `package.json` name, metadata and the native APIs it requires, also as an extra security layer. |
 | R-12 | Each application has basic system APIs: filesystem, devices, windows, system services. |
 | R-13 | An application can request root access from its `package.json` and/or through dedicated APIs. |
@@ -44,15 +45,17 @@ Set by the user (2026-11-11 to 2026-11-13).
 | R-31 | **Isolated root for each app:** scripts, images and other resources are loaded only from there, with a dedicated protocol (`app://`), and only the app itself can access its own resources. External files only through the filesystem system APIs. |
 | R-32 | **Design:** a hybrid of Windows 11, macOS Big Sur and Xiaomi MIUI. |
 | R-33 | **Interoperability between devices:** the devices running Luán, desktop and mobile, cooperate as a single ecosystem, on the model of Apple's. |
-| R-34 | **UI framework `systemui`:** our own framework to build graphical interfaces (buttons, headers, footers, text fields and everything an interface needs), reached as `system.ui.*` like the other APIs (R-29). An app that wants it declares `systemui` in its `package.json`. Developers can create their own custom components. Apps (system apps included) do not write HTML: interfaces are written in Lua or XML (R-40), with a class and event model; the framework owns the component tree and its removal. |
+| R-34 | **UI library `systemui`:** our own library of interface components (buttons, headers, footers, text fields and everything an interface needs) with the system style, usable as HTML tags and reached as `system.ui.*` like the other APIs (R-29). An app that wants it declares `systemui` in its `package.json`. Developers can create their own custom components. Class and event model; the library owns the lifecycle of its components and their removal. |
 | R-35 | **Class and event model for the APIs:** the system APIs (`system.*`) also follow the class and event model, like `system.ui`. |
-| R-36 | **Developer guides:** a documentation folder of indexed Markdown pages for `systemui`, organized by component, written as a real guide for programmers on how to build interfaces with the framework; the same kind of guide for all the system APIs (`system.*`), organized by namespace. |
-| R-37 | **Native interface, Lua as the main language:** applications do not run on a web engine. The main script of every app is written in **object-oriented Lua**; Lua is the main language of the project for apps, shell and system interfaces. |
-| R-38 | **Own graphics framework on EGL**, the same on desktop and mobile, that draws the components of `systemui`. |
+| R-36 | **Developer guides:** a documentation folder of indexed Markdown pages for `systemui`, organized by component, written as a real guide for programmers on how to build interfaces with the library; the same kind of guide for all the system APIs (`system.*`), organized by namespace. |
+| R-37 | **Web applications:** every app, shell, system dialogs and setup included, is a **web app** written in HTML, CSS and JavaScript and run by **WPE WebKit** from the project's fork, with our own APIs (`system.*`) in place of Node.js and Electron; we manage the engine ourselves. Lua is no longer used (the user's choice, 2026-12-08). |
+| R-38 | **Graphics on EGL**, the same on desktop and mobile: WebKit draws every app with the GPU through EGL and OpenGL ES. |
 | R-39 | **App formats:** an app is a **folder** whose resources are reached with `app://` (R-31), or a **`.pak` package** (a zip archive with the `.pak` extension). |
-| R-40 | **Component descriptions** either in a Lua script or in **XML**, Android-layout style. |
+| R-40 | **Interfaces described in HTML and CSS**, with the `systemui` components as tags; no layout language of our own. |
 | R-42 | **Release images:** besides being buildable, the project publishes ready-to-use files: an installation image for desktops and a flashable image for each supported mobile device (D-056). |
-| R-41 | **WebKit** is the base for web views and for a future web browser; on mobile another library may be used if needed, but the goal is a single system on both kinds of device (WPE WebKit chosen, D-051). |
+| R-41 | **WebKit** is the base for every app, for web views and for the web browser; on mobile another library may be used if needed, but the goal is a single system on both kinds of device (WPE WebKit chosen, D-051). |
+| R-43 | **Memory: close the gap with Electron.** Web apps must use much less memory than the same app on Electron: one engine shared by all apps, no Node.js, apps in the background frozen and their memory given back; measured, with a budget per app (D-063). |
+| R-44 | **Electron apps without Electron:** existing Electron apps can run through a compatibility layer that re-implements a subset of the Electron and Node.js APIs on top of `system.*`, with a porting tool; apps that need Node's native modules are not supported (D-064). |
 
 ---
 
@@ -76,16 +79,16 @@ Set by the user (2026-11-11 to 2026-11-13).
 ### D-006 — System dialogs through portals · `confirmed` (2026-11-11)
 - **What:** our own `xdg-desktop-portal` backend and polkit agent show the requests
   (file selection, permissions, password, authentication) as system dialogs of the
-  shell, built with the native framework (D-054).
+  shell, built with `systemui` (D-054).
 - **Why:** R-10. It is the point where toolkits and the system services already ask for
   an interaction; replacing it there also covers software not written for Luán.
 
 ### D-007 — Own Wayland compositor · `confirmed` (2026-11-11)
 - **What:** a minimal compositor written for Luán, in Rust on Smithay (D-013).
-  Each app window is a separate Wayland surface; the shell (a native app of the
-  framework, D-054) draws panels and decorations through *layer-shell* and decides
+  Each app window is a separate Wayland surface; the shell (a web app like the
+  others, D-054) draws panels and decorations through *layer-shell* and decides
   window layout and animations through a private compositor ↔ shell protocol.
-- **Why:** R-14 and the animations of the framework (D-050): windows isolated per
+- **Why:** R-14 and the system animations (D-050): windows isolated per
   process, animations under the control of the shell.
 - **Discarded alternatives:** a single process drawing every app (weak isolation), an
   existing compositor (little control over animations).
@@ -104,9 +107,8 @@ Set by the user (2026-11-11 to 2026-11-13).
 
 ### D-010 — Desktop installation medium · `confirmed` (2026-11-11)
 - **What:** a hybrid `.iso` installation image (D-056), for USB sticks and DVDs, that starts only the bare minimum (kernel,
-  compositor, Lua runtime and framework, broker) and opens the installation wizard
-  directly (a native app, D-054); no user session or apps. No web engine on the
-  medium.
+  compositor, app host with WPE WebKit, broker) and opens the installation wizard
+  directly (a web app like the others, D-054); no user session or other apps.
 - **Why:** R-17 and R-19. The wizard needs the graphics stack running, so the
   installation environment has to boot; it stays a closed environment dedicated to
   installation, not a usable live system.
@@ -126,7 +128,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   model); fastboot only (less comfortable where a recovery is already installed).
 
 ### D-012 — System built from source with Yocto/OpenEmbedded · `confirmed` (2026-11-11)
-- **What:** every component (toolchain, libc, libraries, WebKit, Skia, kernel) is compiled
+- **What:** every component (toolchain, libc, libraries, WebKit, kernel) is compiled
   from source with Yocto/OpenEmbedded, on the current LTS branch. Our code lives in own
   layers: `meta-luan` (common user space, the same on all platforms),
   `meta-luan-desktop` and `meta-luan-mobile` (hardware layer, D-014), plus
@@ -140,14 +142,14 @@ Set by the user (2026-11-11 to 2026-11-13).
   process is needed from Phase 1. For WebKit see D-019.
 
 ### D-013 — Native components in Rust · `confirmed` (2026-11-11)
-- **What:** compositor (on Smithay), Luau runtime host and graphics framework (D-049,
-  D-050), broker, system daemons and own build tools in Rust. External C/C++ libraries
-  (Luau, Skia, WPE WebKit, Mesa) are used through bindings.
+- **What:** compositor (on Smithay), app host (D-049, D-050), broker, memory manager
+  (D-063), system daemons and own build tools in Rust. External C/C++ libraries
+  (WPE WebKit with its JavaScriptCore, Mesa) are used through bindings.
 - **Why:** R-22; memory safety in the most exposed components (R-14).
 - **Discarded alternatives:** C with wlroots.
 
 ### D-014 — Single user space, per-platform hardware layer · `confirmed` (2026-11-11)
-- **What:** everything above the kernel (libc, compositor, runtime, framework, shell,
+- **What:** everything above the kernel (libc, compositor, app host, WebKit, shell,
   apps) is identical on desktop and mobile. Only the **hardware layer** changes:
   - **desktop (amd64):** mainline Linux kernel, Mesa for the GPU, linux-firmware
     firmware;
@@ -158,7 +160,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   the rest is compiled twice (amd64, arm64) without changes.
 - **Constraints:**
   - libhybris requires glibc (D-015);
-  - the framework (D-050) and WPE WebKit (D-051) must work with EGL through libhybris:
+  - WPE WebKit (D-050, D-051) must work with EGL through libhybris:
     to be checked early, it is the main technical risk on the mobile side;
   - most phones do not boot a mainline kernel: a per-device kernel or the vendor's
     Android kernel through Halium/libhybris is needed, so phones are supported only from
@@ -178,7 +180,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   dependencies, but udev/sessions/seats to be rebuilt.
 
 ### D-017 — Differentiated desktop / mobile setup · `confirmed` (2026-11-11)
-- **What:** a single setup app (native framework, D-054) with steps enabled according to
+- **What:** a single setup app (a web app, D-054) with steps enabled according to
   the platform (R-24).
   - **Desktop (from the USB image, D-010):** language → keyboard layout → time zone →
     network (optional) → disk: partitioning/formatting, next to Windows too → disk
@@ -213,7 +215,7 @@ Set by the user (2026-11-11 to 2026-11-13).
     stable version;
   - our own fixes: for known vulnerabilities without an official fix, for hardening
     (unneeded features disabled, more restrictive build options) and for the
-    integration with the framework (D-050) and the broker;
+    integration with the app host (D-050, D-055) and the broker;
   - each fix of ours, when of general interest, is proposed upstream.
 - **Why:** a diverging fork loses the official fixes, which are the vast majority of
   those available (WebKit is a project of millions of lines with a dedicated security
@@ -389,14 +391,15 @@ Set by the user (2026-11-11 to 2026-11-13).
   and without snap variables.
 
 ### D-029 — System APIs in the global `system` object · `confirmed` (name and principle), details `proposed`
-- **What (R-29):** in the Lua context of every app there is a global **`system`**
-  object, with one sub-object per area, like `chrome.*` in extensions. Initial proposal
-  of the namespaces:
+- **What (R-29):** in the JavaScript context of every app page there is a global
+  **`system`** object (only in pages of the app's own `app://` origin, D-049), with
+  one sub-object per area, like `chrome.*` in extensions. Initial proposal of the
+  namespaces:
   | Namespace | Contents |
   |---|---|
   | `system.runtime` | information about the app, background workers and their messages |
   | `system.windows` | create, close, move the app's windows |
-  | `system.ui` | the `systemui` component framework (R-34, D-045, D-050) |
+  | `system.ui` | the `systemui` component library (R-34, D-045) |
   | `system.process` | the app's subprocesses (R-09) |
   | `system.fs` | files outside the app folder, within the granted limits (R-31) |
   | `system.storage` | private, persistent app data |
@@ -408,43 +411,45 @@ Set by the user (2026-11-11 to 2026-11-13).
 - **Security rule:** a namespace exists in the `system` object only if the app declared
   it in `package.json` and the user granted it; otherwise it is `nil`, like the
   `chrome.*` APIs not declared in the manifest (AGENTS.md §5.1). Web content in web
-  views never sees `system` (D-051).
-- **Style:** the class and event model (R-35, D-045), with waiting calls that suspend
-  the calling coroutine (D-053); errors raised with a code (`PermissionDenied`,
+  views and remote pages never sees `system` (D-049, D-051).
+- **Style:** the class and event model (R-35, D-045), with waiting calls that return
+  promises (D-053); errors raised with a code (`PermissionDenied`,
   `NotFound`…).
 - **Why `system`:** the user's choice; independent of the final name of the system.
 - **To be defined in Phase 4:** full list of functions, in `docs/api/`.
 
 ### D-030 — `include()` and `includeAsync()` · `confirmed` (principle), details `proposed`
-- **What (R-30), in Lua (D-053):**
+- **What (R-30), in JavaScript (D-053):**
   - `include(url)` loads and runs a script and **returns its exports** (the table the
-    chunk returns, or its `exports` table); `includeAsync(url)` does the same while
-    suspending only the calling coroutine;
+    chunk returns, or its `exports` table); `includeAsync(url)` does the same and
+    returns a promise of the exports; `include` reads synchronously, which is
+    acceptable only because the address is always local and read-only (`app://`);
   - the included script runs in its own scope (it does not pollute the includer's
     variables) and sees `exports`, `include`, `includeAsync`, `class` and `system`;
   - **cache:** each script is run only once per VM; later inclusions of the same
     address return the same exports;
   - **cycles:** if a script includes another one that is still loading along the same
     chain, the inclusion fails with an `IncludeCycleError` that shows the chain (e.g.
-    `app://a.lua → app://b.lua → app://a.lua`). This also applies to `includeAsync`:
+    `app://a.js → app://b.js → app://a.js`). This also applies to `includeAsync`:
     the chain of whoever requested the load is checked, so two asynchronous loads do
     not stay stuck waiting for each other (the user's choice: an error, not partial
     exports as in Node.js).
 - **Allowed addresses (proposed):** only `app://`, i.e. the app folder or `.pak` (R-31,
   D-052); relative addresses are resolved against the including script. No scripts
   from the network: remote code must not be able to reach the native APIs
-  (AGENTS.md §5.4). Lua's own `require` and `load` of bytecode are not available
-  (D-049).
+  (AGENTS.md §5.4); `eval` and `new Function` are blocked by the default content
+  security policy of app pages (D-049). Whether standard ES modules (`import`) from
+  `app://` are allowed too: open decision DA-13.
 
 ### D-031 — App folder and `app://` protocol · `confirmed` (principle), details `proposed`
 - **What (R-31):** each app has an isolated root, a folder or a `.pak` file (D-052); its
   resources are reached with **`app://` followed by the path inside it**, for example
-  `app://img/logo.png` or `app://lib/utils.lua`.
+  `app://img/logo.png` or `app://lib/utils.js`.
 - **Only the app accesses its own resources (the user's choice):** the same address in
   two apps points to two different roots; an app has no way to refer to another one's
-  resources. Implementation (proposed): the `app://` resolver lives in the native host
-  of each app and is bound to its root; a web view of the app gets its own handler bound
-  to the same root (D-051).
+  resources. Implementation (proposed): the `app://` resolver lives in the host
+  of each app and is bound to its root; WebKit reaches it through a URI scheme handler
+  of the app's own WebKit context (D-049, D-051).
 - **Security rules (proposed):**
   - normalized paths: no `..` or symbolic links that leave the root;
   - app root read-only (it is the installed package); the data the app writes lives
@@ -507,7 +512,7 @@ Set by the user (2026-11-11 to 2026-11-13).
   image of 8.6 GB nominal (4 GB slots A and B) and 695 MB actually used.
 - **Measured in QEMU (2026-11-12):** system 612 MB used in the slot; idle memory in use
   about 70 MB out of 2 GB. Incremental build after a fix: 2-3 minutes.
-- **Limitations:** not enough for WPE WebKit and Skia (Phase 2), which want more than
+- **Limitations:** not enough for WPE WebKit (Phase 2), which wants more than
   2 GB of RAM per compilation process and much more disk. DA-11 stays open.
 - **Discarded alternative:** a separate preparation script for small hosts:
   `tools/setup-host.sh` already covers Debian 13.
@@ -813,38 +818,43 @@ Set by the user (2026-11-11 to 2026-11-13).
   the overlay later (programs read `/etc` from the first moment); one mount unit for
   the overlay (its directories must exist first, a mount unit cannot create them).
 
-### D-045 — `systemui` component framework and class/event model of the APIs · `requirement` (R-34, R-35, R-36), details `proposed`
-- **What the user fixed:** `system.ui.*` is our UI framework (R-34), drawn natively
-  (D-050) and used from Lua or XML (R-40, D-053); an app declares `systemui` in
-  `package.json` to use it; built-in components (buttons, headers, footers, text
-  fields…) plus custom components; no HTML; classes and events. The other `system.*`
-  APIs use the same class and event model (R-35).
+### D-045 — `systemui` component library and class/event model of the APIs · `requirement` (R-34, R-35, R-36), details `proposed`
+- **What the user fixed:** `systemui` is our UI component library (R-34), written in
+  HTML, CSS and JavaScript (R-37, R-40) and reached as `system.ui.*`; an app declares
+  `systemui` in `package.json` to use it; built-in components (buttons, headers,
+  footers, text fields…) plus custom components; classes and events. The other
+  `system.*` APIs use the same class and event model (R-35).
 - **First reading of the design (to be defined in Phase 4, `docs/api/ui.md`):**
-  - a base class (`system.ui.Component`) that every component extends, built-in and
-    custom alike: it owns its node of the framework, its children and its listeners;
-    removing a component removes its subtree and releases listeners and resources, so
-    apps do not leak memory or leave orphan nodes;
+  - components are standard **web components** (custom elements with shadow DOM,
+    e.g. `<sys-button>`), so they work in plain HTML, with any JavaScript library and
+    from code (`new system.ui.Button()`); a base class (`system.ui.Component`, which
+    extends `HTMLElement`) is extended by built-in and custom components alike;
+  - lifecycle: a component removed from the page releases its listeners and resources
+    in `disconnectedCallback`, so apps do not leak memory;
   - events with one uniform interface on components and APIs (`on(name, handler)` /
-    `off(name, handler)`); waiting calls suspend the calling coroutine (D-053);
+    `off(name, handler)`, on top of the standard `addEventListener`); waiting calls
+    return promises (D-053);
   - the visual style of Phase 5 (D-032) applied by default, so apps look like the
     system without styling code; themes and light/dark from the system;
+  - **one copy for all apps:** the library is served read-only from the system image
+    at `system://ui/`, not bundled in each app, so its files are shared in memory and
+    on disk (D-063);
   - security rule of D-029: `system.ui` exists only if `systemui` is declared in
-    `package.json`; the framework gives no extra native access;
-  - exact name and form of the `package.json` field defined with the manifest
-    specification (`docs/manifest.md`).
+    `package.json`; the library gives no extra native access.
 - **Consequences:** the system dialogs (R-10), the shell (Phase 5) and the system apps
-  (Phase 6) are built with `systemui` (D-054); so the framework comes before the shell.
+  (Phase 6) are built with `systemui` (D-054); so the library comes before the shell.
 - **Developer guide (R-36):** `docs/systemui/`, in English (AGENTS.md §6): an index
   (`README.md`) linking every page; getting started (declaring `systemui` in
-  `package.json`, first window, in Lua and in XML); one page per component with
-  purpose, properties, XML attributes, methods, events and examples; pages on custom
-  components and on the component lifecycle (tree, removal). Each component ships with
-  its page, so code and guide stay in step. The other `system.*` APIs get the same kind
-  of guide in `docs/api/` (the user's choice, R-36): one page per namespace
-  (`system.fs`, `system.windows`…) with its classes, methods, events, the permission to
-  declare in `package.json`, errors and examples.
+  `package.json`, first window); one page per component with purpose, properties, HTML
+  attributes, methods, events and examples; pages on custom components and on the
+  component lifecycle. Each component ships with its page, so code and guide stay in
+  step. The other `system.*` APIs get the same kind of guide in `docs/api/` (the
+  user's choice, R-36): one page per namespace (`system.fs`, `system.windows`…) with
+  its classes, methods, events, the permission to declare in `package.json`, errors
+  and examples.
 - **Why:** the user's choice; a single way to build interfaces for us and for
-  third-party developers, consistent look, no low-level drawing in app code.
+  third-party developers, consistent look; standard web components keep every web
+  library and existing web code usable.
 
 ### D-046 — Code style checked by standard tools · `requirement` (AGENTS.md §7, 2026-11-12), details `proposed`
 - **What (user's request):** standard naming and style conventions of every language,
@@ -854,9 +864,11 @@ Set by the user (2026-11-11 to 2026-11-13).
   pipx, no root needed): ShellCheck (`shellcheck-py`, `.shellcheckrc`), ruff for PEP 8
   and PEP 257 (`ruff.toml`), oelint-adv for the OpenEmbedded style guide
   (`tools/oelint-constants.json` declares the RAUC and Luán variables it does not
-  know). Rust (`cargo fmt`, `clippy`), Luau (StyLua, selene,
-  `luau-analyze`), XML layouts (schema validation) and JavaScript (ESLint, Prettier)
-  are run as soon as the repository has code in that language (AGENTS.md §7).
+  know). Rust (`cargo fmt`, `clippy`) and JavaScript, HTML and CSS
+  (ESLint, Prettier) are run as soon as the repository has code in that language
+  (AGENTS.md §7). The Luau and XML layout checks still listed in AGENTS.md §7 and in
+  `tools/lint.sh` became obsolete with D-049 (2026-12-08); they are removed once the
+  change of AGENTS.md is approved (AGENTS.md §2).
   `tools/lint.sh` checks the files tracked by git: new files are added (`git add`)
   before running it, otherwise they are skipped (a ShellCheck finding in a new script
   of step 4d was found only in step 4e this way).
@@ -1000,92 +1012,85 @@ Set by the user (2026-11-11 to 2026-11-13).
   (`linux …/A/bzImage $A_CMDLINE`, `initrd` microcode + initramfs): boots, verified,
   `running`.
 
-### D-049 — Native application model, Luau as the main language · `requirement` (R-37, 2026-11-13), Luau `confirmed` (the user's choice, 2026-11-13), details `proposed`
-- **What:** the main script of every app, of the shell and of the system interfaces is
-  Lua, run by **Luau** (the Lua dialect made by Roblox for untrusted code, MIT
-  license), embedded in a native host in Rust through the `mlua` crate (D-013). One Luau
-  VM per app process, created empty: only the granted `system` namespaces (D-029) and
-  the language's safe standard library are in it.
-- **Why Luau (the user's choice, among Luau, Lua 5.4 and LuaJIT):**
-  - **made for sandboxing:** no `io`, `os.execute`, `debug` or file loading in the
-    language; `luaL_sandbox` makes built-in libraries and globals read-only, so one
-    script cannot change what another one sees;
-  - **backward compatibility as a policy** (R-25): Luau does not break existing code
-    between versions, while PUC Lua changes semantics between minor versions
-    (5.1 → 5.2 → 5.3 → 5.4);
-  - optional **types** (`--!strict`) checked by `luau-analyze`: large apps and the
-    framework API are checked before they run;
-  - fast interpreter without a JIT: no writable and executable memory needed (W^X
-    stays on). Luau's optional native code generation stays **off** (to be measured
-    later, only for system code if ever).
-- **Security rules (proposed):** only Lua **source** is loaded, never bytecode supplied
-  by the app (bytecode is not verified by the VM); the host compiles and may cache the
-  bytecode itself, outside the app's reach. A memory limit and an interrupt callback
-  per VM stop runaway scripts. Web content never reaches the VM (AGENTS.md §5.4,
-  D-051).
-- **Process model (proposed):** one process per app (R-09: subprocesses stay), one
-  main thread that runs the Lua VM and the UI of its windows (D-050); background work in
-  separate VMs (`system.runtime` workers) that exchange only copied messages, no shared
-  Lua state. Windows are native and belong to the app's process (R-09).
-- **Discarded alternatives:** Lua 5.4 (standard, but breaking changes between minor
-  versions, R-25); LuaJIT (fastest, but stuck at Lua 5.1 and its JIT needs writable and
-  executable memory); JavaScript on JavaScriptCore (R-37: the main language is Lua).
+### D-049 — Web application model: HTML, CSS and JavaScript on WPE WebKit · `requirement` (R-37, the user, 2026-12-08), details `proposed`
+- **What:** every app, shell and system interfaces included, is a web app: HTML, CSS
+  and JavaScript from its own root (`app://`, D-031), run by **WPE WebKit** from the
+  project's fork (D-019, D-051), with the `system.*` APIs (D-029) in place of Node.js.
+  We build and patch the engine ourselves, and adapt its APIs where needed; no
+  Electron, no Chromium.
+- **Process model (proposed, R-09):** one **app host** process per app, a small Rust
+  program that is WebKit's "UI process": it creates the app's windows, answers every
+  UI request of the engine (D-055) and implements the `system` APIs by talking to the
+  broker (D-005). WebKit adds, per app, a **web process** (HTML, CSS, JavaScript; all
+  the app's windows are related views that share it) and a **network process**. Every
+  process of the app lives in the app's own cgroup (D-063). Background work runs in
+  web workers.
+- **The `system` bridge (proposed):** the host injects `system` with a user script and
+  a script message handler (`WebKitUserContentManager`) only into frames whose origin
+  is the app's own `app://` origin; each call is a message checked by the host against
+  the granted permissions, never a direct native call from the page. Remote pages,
+  iframes from the network and web views never see `system` (AGENTS.md §5.4).
+- **Default content security policy of app pages (proposed):** scripts only from
+  `app://` and `system://` (`script-src 'self'`), no `eval` or `new Function`, network
+  requests only to the hosts declared in `package.json`, like the extensions of the
+  Chrome Manifest V3. Remote content goes into web views (D-051).
+- **JavaScriptCore JIT:** on, since web apps need it; JavaScriptCore keeps its JIT
+  memory write-protected while code runs. A lower-memory profile with fewer JIT tiers
+  is part of D-063.
+- **Why:** the user's choice (2026-12-08): developers find far more web apps than Lua
+  apps, and the web is the most widespread way to write interfaces; the memory cost of
+  web apps is addressed by D-063 and existing Electron apps by D-064.
+- **Discarded alternatives:** Lua apps on our own framework (the previous model: few
+  developers and apps would have had to adapt to it); Lua and web apps side by side
+  (two runtimes and two UI libraries to maintain; the user chose web only); Electron
+  or Chromium per app (the memory and update problem we want to avoid, R-43); Node.js
+  next to WebKit (a second JavaScript engine, V8, more memory and more surface).
 
-### D-050 — Graphics framework on EGL + OpenGL ES, drawn with Skia · `requirement` (R-38, EGL, 2026-11-13), details `proposed`
-- **What:** the framework that draws the components of `systemui` (R-34) in every
-  app, in the shell and in the system dialogs. Layers, from the bottom:
-  1. **Wayland + EGL + OpenGL ES 2.0/3.x**: Mesa on desktop, the Android drivers
-     through libhybris on mobile (D-014); the app draws into its own Wayland surface;
-  2. **Skia** (Ganesh GL backend, Rust bindings `skia-safe`) for shapes, images,
-     gradients, blur, text; **CPU raster fallback** in Skia when there is no usable
-     GPU (virtual machines, old PCs, R-25), the same drawing code;
-  3. **text:** Skia's paragraph module with HarfBuzz and ICU (shaping, bidirectional
-     text, line breaking), fonts through fontconfig;
-  4. **layout:** flexbox and grid with the `taffy` crate;
-  5. **our components**, input (mouse, touch, keyboard, gestures), focus, animations
-     (property animations with curves and springs, run on the frame clock of the
-     compositor) and accessibility (`accesskit` crate) — written by us, in Rust, with
-     the Lua API on top.
-- **Why Skia:** the same 2D engine of Android, Chrome and Flutter, so it runs on the
-  same GPUs and drivers we target on both devices; mature text; long fuzzing history
-  (R-14); a CPU path for hardware without GPU acceleration.
-- **Discarded alternatives:** own renderer directly on GLES (antialiasing, text and
-  blur are years of work); `femtovg` (light, but less complete text and effects);
-  `vello` and Skia Graphite (need Vulkan or compute shaders: they would exclude older
-  GPUs and many phone drivers, R-25).
-- **Costs and risks:** Skia is a large C++ build (gn and ninja, inside a Yocto recipe:
-  `skia-safe` must build from source, never download prebuilt binaries); on mobile the
-  EGL path through libhybris is the main technical risk (Phase 7 feasibility check,
-  for the framework and WPE together).
-- **Compositor (D-007):** the shell is a native app of the framework (D-054) that draws panels and decorations through *layer-shell*, and the
-  private compositor ↔ shell protocol stays.
+### D-050 — No drawing framework of our own: WebKit draws, the compositor composes · `requirement` (R-38, 2026-12-08), details `proposed`
+- **What:** WebKit draws every app with the GPU through **EGL + OpenGL ES 2.0/3.x**
+  (Mesa on desktop, the Android drivers through libhybris on mobile, D-014); since
+  WebKit 2.46 its 2D drawing uses the Skia copy bundled in WebKit's own tree, with a
+  CPU path when there is no usable GPU (virtual machines, old PCs, R-25).
+- **Presentation (proposed):** the host's own WPE platform (D-055) receives each frame
+  as a GPU buffer (`WPEBufferDMABuf`) and attaches it **unchanged** to the window's
+  Wayland surface through `linux-dmabuf`: no extra copy and no second full-window
+  texture in the host (D-063); shared-memory buffers when there is no GPU.
+- **Why:** with web-only apps there is nothing left for a framework of our own to
+  draw; letting WebKit draw and the compositor compose is the shortest path, with the
+  least memory and the least code to maintain.
+- **Discarded alternatives:** our own framework on Skia (`skia-safe`) drawing WebKit
+  as a texture inside its scene (the previous model: a second Skia, a separate large
+  build and one more copy of every frame); WebKit's built-in Wayland platform (it opens
+  windows of its own, D-055).
+- **Compositor (D-007):** the shell is a web app (D-054) that draws panels and
+  decorations through *layer-shell*, and the private compositor ↔ shell protocol
+  stays.
 
-### D-051 — WPE WebKit for web views and the browser, on both targets · `confirmed` (the user's choice, 2026-11-13)
-- **What (R-41):** web content is shown with **WPE WebKit**, the WebKit port made for
-  embedding without GTK, instead of WebKitGTK. Through its platform API (WPEPlatform,
-  the stable default since 2.54) it hands its frames to the embedder as GPU buffers
-  (`WPEBufferDMABuf` on desktop, `WPEBufferAndroid` on Android), which the framework
-  draws as a texture inside its own scene (D-050): a `WebView` component like any
-  other, with no GTK in the image. How WPE is kept from showing UI of its own: D-055.
+### D-051 — WPE WebKit for every app, web view and the browser, on both targets · `confirmed` (the user's choice, 2026-11-13; for every app since 2026-12-08)
+- **What (R-37, R-41):** WPE WebKit, the WebKit port made for embedding without GTK,
+  runs every app (D-049), the web views of the apps and the browser. Through its
+  platform API (WPEPlatform, the stable default since 2.54) it hands its frames to the
+  host as GPU buffers (`WPEBufferDMABuf` on desktop, `WPEBufferAndroid` on Android),
+  which the host shows in its Wayland surfaces (D-050). How WPE is kept from showing UI
+  of its own: D-055.
 - **Same fork:** WPE and WebKitGTK are built from the same WebKit tree, from the same
   `webkitglib/<version>` stable branches and with the same security advisories, so the
   fork `aptecstudio/WebKit` and its `project-os/2.54` branch (D-019) stay valid; only
   the build changes (`-DPORT=WPE`).
+- **Web views:** an app can show remote content (a site, a login page) in a web view,
+  a separate view with its own WebKit context (storage, cookies) and **no** `system`
+  object; the app talks to it only through a message channel it declares (`webview`
+  permission in `package.json`).
 - **Mobile:** the same WPE on the libhybris EGL path; fallback if that fails: Igalia's
   WPE port for Android (to be evaluated in the Phase 7 feasibility check). Chromium/CEF
   and Android's WebView were set aside: another engine to maintain, or one that needs
   Android's Java runtime.
-- **Security rules:** web content never sees `system` or the Lua VM (AGENTS.md §5.4);
-  an app talks to its own web view only through a message channel it declares
-  (`webview` permission in `package.json`); each web view has its own WebKit context
-  (storage, cookies) bound to its app.
-- **Why:** one engine, one build and one set of fixes for the browser and the web views
+- **Why:** one engine, one build and one set of fixes for apps, web views and browser
   on desktop and mobile; GTK 4 only to host a widget would be a large extra surface
   (AGENTS.md §5.5).
-- **Discarded alternatives:** WebKitGTK on both targets (GTK 4 in the image only for
-  the web view, and a GTK widget does not fit into our EGL scene); WebKitGTK on desktop
-  and another library on mobile (two engines); Servo (embeddable and in Rust, but not
-  yet mature enough for a full browser; to be watched).
+- **Discarded alternatives:** WebKitGTK (GTK 4 in the image); WebKitGTK on desktop and
+  another library on mobile (two engines); Servo (embeddable and in Rust, but not yet
+  mature enough for full apps; to be watched).
 
 ### D-052 — App folders and `.pak` packages · `requirement` (R-39, 2026-11-13), details `proposed`
 - **What:** an app is either a folder or a `.pak` file; in both cases its resources
@@ -1108,73 +1113,68 @@ Set by the user (2026-11-11 to 2026-11-13).
 - **Why:** R-39; reading in place keeps the app read-only (D-031) and avoids a second
   copy on disk.
 
-### D-053 — Lua programming model: classes, events, coroutines, XML layouts · `requirement` (R-30, R-35, R-40), details `proposed` (2026-11-13)
-- **Classes:** a built-in `class()` function, since Lua has no classes:
-  `local Card = class("Card", system.ui.Component)` with an `init` constructor,
-  `super` calls, observable properties (for data binding) and `on`/`off`/`emit`
-  events (R-35); Luau types describe them for `luau-analyze`.
-- **Asynchronous calls:** every event handler runs in a coroutine, and the `system`
-  functions that wait (files, network, dialogs) suspend only that coroutine: the code
-  reads straight (`local text = system.fs.readText(path)`) without blocking the
-  interface or chaining callbacks.
+### D-053 — JavaScript programming model: classes, events, promises, `include` · `requirement` (R-30, R-35, R-40), details `proposed` (2026-12-08)
+- **Classes:** the language's own `class` syntax; `system.*` objects and `systemui`
+  components are classes with `on`/`off`/`emit` events (R-35); TypeScript type
+  definitions (`.d.ts`) in `sdk/` describe them for editors and checkers, apps may be
+  written in TypeScript and compiled before packaging.
+- **Asynchronous calls:** the `system` functions that wait (files, network, dialogs)
+  return promises, so code reads straight with `await`
+  (`const text = await system.fs.readText(path)`) without blocking the interface.
 - **`include(url)` and `includeAsync(url)` (R-30, D-030):** unchanged rules (own scope,
-  cache, `IncludeCycleError` with the chain, only `app://`); in Lua the included chunk
-  returns its exports as a table (an `exports` table is also provided, for R-30).
-  `includeAsync` suspends the calling coroutine. Lua's `require` is not available.
-- **XML layouts (R-40):** a file per screen or component, e.g. `app://layout/main.xml`:
-  elements are components (`<Column>`, `<Button>`), attributes are their properties,
-  `id` names an element, `@string/…` and `@drawable/…` point to the app's resources
-  (translations, images), `on:click="onSave"` binds an event to a method of the
-  controller class. Parsed by the Rust host (`quick-xml`) and checked against the
-  framework's schema; no scripts inside XML. In Lua the same tree is built with
-  constructors, and `self:find("id")` reaches an element in both cases.
-- **Why:** the user's requirements; coroutines are Lua's natural way to wait, and XML
-  keeps the layout separate from the logic, as on Android.
+  cache, `IncludeCycleError` with the chain, only `app://`); the included script
+  returns its exports through an `exports` object.
+- **Interfaces (R-40):** HTML and CSS, with the `systemui` components as tags; any web
+  library (or none) may be used on top.
+- **Why:** the user's requirements; promises and `await` are the standard way to wait
+  in JavaScript, and standard HTML keeps existing web code and skills usable.
 
-### D-054 — Shell, system dialogs and setup in the native framework · `confirmed` (the user's choice, 2026-11-13)
+### D-054 — Shell, system dialogs and setup as web apps · `confirmed` (the user's choice, 2026-11-13; web apps since 2026-12-08)
 - **What:** the shell (Phase 5), the system dialogs (R-10, D-006: the portal backend
-  and polkit agent show native dialogs), the desktop installation
-  wizard (D-010) and the first-boot setup (D-017) are Lua apps of the framework, like
-  every other app. Web content lives only in web views and in the browser (D-051).
-- **Why:** a single framework for everything; the installation medium (D-010) needs
-  only the framework and no web engine, so it is smaller and starts faster.
+  and polkit agent show them), the desktop installation wizard (D-010) and the
+  first-boot setup (D-017) are web apps built with `systemui`, like every other app.
+- **Memory:** the shell and the dialog service are always running, so they get the
+  strictest budget of D-063 and are never frozen; a dialog opens as a view of the
+  already running dialog service, not as a new process.
+- **Why:** a single model for everything; the installation medium (D-010) needs the
+  same host and engine as the installed system, nothing more.
 
 ### D-055 — Web views show only our system UI · `requirement` (the user, 2026-11-13), details `proposed`
 - **What (the user's requirement):** WPE WebKit must never show dialogs, menus or windows
   of its own: every request of a web page for UI goes through the system dialogs (R-10)
-  and the components of the framework.
+  and the components of `systemui`.
 - **Why it is possible:** unlike WebKitGTK, which builds GTK dialogs and menus by itself
   when a signal is not handled, WPE has no toolkit and passes these requests to the
   embedder through signals of `WebKitWebView`; WebKit's Wayland, DRM and headless
   outputs are only *platform implementations* of WPEPlatform, and an embedder can
   provide its own by subclassing `WPEDisplay`, `WPEView` and `WPEToplevel`.
 - **How (proposed):**
-  1. **Own WPE platform:** the framework implements `WPEDisplay`, `WPEView` and
+  1. **Own WPE platform:** the app host implements `WPEDisplay`, `WPEView` and
      `WPEToplevel` (Rust, through bindings) and sets it as the primary display, so the
      web process renders off-screen and WPE never opens a Wayland window or talks to the
-     compositor: its frames reach us as `WPEBuffer`s, and input comes only from our
-     component. The built-in Wayland and DRM platforms are left out of the build in the
-     fork (headless kept only for tests), so no code path can create a window of its
-     own.
-  2. **Every UI request handled** by the `WebView` component, which answers it and
+     compositor: its frames reach the host as `WPEBuffer`s (shown as in D-050), and
+     input comes only from the host's windows. The built-in Wayland and DRM platforms
+     are left out of the build in the fork (headless kept only for tests), so no code
+     path can create a window of its own.
+  2. **Every UI request handled** by the app host, which answers it and
      stops the default handler (the signal returns `TRUE`):
      | WebKit signal | Shown with |
      |---|---|
      | `script-dialog` (`alert`, `confirm`, `prompt`, leave-page confirmation) | system dialog (`system.dialogs`) |
-     | `show-option-menu` (`<select>` lists) | popup menu of the framework |
-     | `context-menu` | context menu of the framework |
+     | `show-option-menu` (`<select>` lists) | `systemui` popup menu, in a popup surface of the app drawn by its own web process |
+     | `context-menu` | `systemui` context menu, drawn the same way |
      | `run-file-chooser` | system file dialog through the broker (D-005, D-006); the page receives only the chosen files |
      | `permission-request` (location, notifications, camera, microphone, clipboard, pointer lock…) | system permission dialog; denied when unanswered, as WebKit's own default |
      | `authenticate` (HTTP login, client certificates) | system credentials dialog |
-     | `load-failed-with-tls-errors` | error page of the framework; no bypass by default (AGENTS.md §5.6) |
+     | `load-failed-with-tls-errors` | system error page; no bypass by default (AGENTS.md §5.6) |
      | `show-notification` | system notifications |
-     | `create`, `ready-to-show`, `close` (`window.open`), `enter-fullscreen`, `leave-fullscreen` | windows of the framework, decided by the app |
+     | `create`, `ready-to-show`, `close` (`window.open`), `enter-fullscreen`, `leave-fullscreen` | windows of the app host, decided by the app |
      | `decide-policy` (downloads, new windows, navigation) | the app, then the system download and permission rules |
   3. **Portal requests:** whatever WebKit asks through `xdg-desktop-portal` (e.g. the
      file chooser from its sandbox) reaches our portal backend, which shows the same
      native dialogs (D-006).
   4. **Guard for new WebKit versions:** a test lists the signals of `WebKitWebView`
-     and fails if one that can ask for UI is not handled by the component; it runs at
+     and fails if one that can ask for UI is not handled by the host; it runs at
      every rebase of the fork (D-019), so a new kind of request cannot slip through
      with WebKit's default. A set of test pages triggers each request and checks that
      our handler answers and that the app has no surface other than its own windows.
@@ -1549,6 +1549,98 @@ Set by the user (2026-11-11 to 2026-11-13).
 - **Discarded alternatives:** `luan-os` as the technical name (longer, and the project
   needs no suffix to be told apart); `luán` in identifiers (not valid in most of them).
 
+### D-063 — Memory model of web apps: closing the gap with Electron · `requirement` (R-43, the user, 2026-12-08), details `proposed`
+- **The problem:** an Electron app carries its own copy of Chromium and Node.js, which
+  are not shared with other apps (each app ships its own version), and runs at least a
+  browser process with Node, a GPU process, a network service and one renderer per
+  window, with two JavaScript heaps (Node in the main process, V8 in the page). Ten
+  Electron apps are ten browsers.
+- **Where the memory goes, and what we do about each part (proposed):**
+  | Cost in Electron | In Luán |
+  |---|---|
+  | One Chromium + Node.js per app, not shared | **One engine for all:** `libWPEWebKit` and JavaScriptCore are in the read-only system image (D-047); every app maps the same pages, counted once in the page cache |
+  | Main process with Node.js and its heap | **No Node.js:** the app host is a small Rust program; the `system` APIs are native code in it (D-049). The Electron layer runs its main script without Node (D-064) |
+  | GPU process + compositor copy of each frame | WebKit buffers attached unchanged to the Wayland surfaces, **no extra copy** (D-050); WebKit's GPU process left off where WPE allows it |
+  | A renderer per window | The app's windows are **related views sharing one web process** (D-049) |
+  | UI library and fonts bundled in each app | **`systemui` served once from `system://ui/`** (D-045); fonts from the system through fontconfig; shared read-only files |
+  | Default caches sized for a browser | **Cache model `document-viewer`** for apps (small memory cache, no back/forward page cache); `web-browser` only in the browser |
+  | Apps keep running when hidden | **Lifecycle with freezing and discarding** (below) |
+- **Engine settings per app (proposed):** WebKit's memory pressure settings
+  (`WebKitMemoryPressureSettings`: memory limit, conservative and strict thresholds,
+  kill threshold) set by the host for the app's web process and network process, so
+  WebKit itself drops caches and runs the garbage collector before the limit; a
+  **low-memory profile** for devices with little RAM (fewer JavaScriptCore JIT tiers,
+  smaller caches), to be measured before it is chosen; features the apps do not need
+  left out of the fork's build (D-019 hardening), which also saves memory.
+- **Lifecycle of an app (proposed, as on Android and iOS):**
+  1. **visible:** full speed;
+  2. **hidden** (minimized, other workspace, phone screen off): the page sees
+     `visibilitychange`, WebKit throttles timers and stops animation frames;
+  3. **frozen** after a short delay (proposed 30 s, measured in Phase 4): every process
+     of the app is stopped with the cgroup freezer (`cgroup.freeze`); zero CPU, and its
+     memory can be compressed;
+  4. **discarded** under memory pressure: the app received a `suspend` event before
+     freezing (to save its state with `system.storage`) and the host saved its session
+     (`webkit_web_view_get_session_state`); its processes are ended, the window keeps
+     its last image, and reopening it restarts the app with a `restore` event.
+  Apps that must keep working in the background (music, downloads, calls) declare it
+  in `package.json` (`background` permission, granted by the user) and are never
+  frozen, only limited; the shell and the dialog service are never frozen (D-054).
+- **Memory manager (proposed):** a small Rust service, part of the broker (D-005),
+  that knows which apps are visible (from the compositor) and reads memory pressure
+  from the kernel (PSI); it freezes hidden apps and, under pressure, discards the
+  least recently used frozen ones. Each app runs in its own systemd slice with
+  `MemoryHigh` (the budget, slows the app down) and `MemoryMax` (hard limit);
+  `systemd-oomd` stays as the last line. **zram** (compressed swap in RAM) holds the
+  memory of frozen apps, which compresses well (closes the swap question of Phase 1 if
+  approved).
+- **Measuring (proposed):** `tools/measure-memory.sh` reports the PSS (proportional
+  set size: shared pages split among their users) of every process of each app and of
+  its cgroup; the same sample app is measured on Luán and on Electron on the same
+  machine. Budgets per app (normal, shell, low-memory profile) are fixed in this entry
+  after the first measurements (Phase 2 test client, then Phase 4), not before.
+- **Limits, said plainly:** the system can share the engine and reclaim what an app no
+  longer uses, but not shrink what the app itself keeps alive (its JavaScript heap and
+  DOM): a heavy app stays heavy; budgets and freezing stop it from weighing on the
+  others.
+- **Discarded alternatives:** one shared host process for all apps, to share a single
+  network process too (it saves memory but one crash or exploit reaches every app,
+  against R-09 and AGENTS.md §5.2); a prestarted "zygote" web process cloned for each
+  app (fast and shared, but every app would have the same memory layout, which weakens
+  ASLR; to be reconsidered only with re-randomization); killing hidden apps without
+  freezing first (loses work and makes switching slow).
+
+### D-064 — Electron compatibility layer · `requirement` (R-44, the user, 2026-12-08), details `proposed`
+- **What:** existing Electron apps run on Luán **without Electron**, Chromium or
+  Node.js, through a layer that re-implements the parts of their APIs most apps use,
+  on top of `system.*` and of the app host.
+- **How an Electron app is made, and where each part goes (proposed):**
+  | Electron | On Luán |
+  |---|---|
+  | Main script (Node.js): windows, menus, IPC, files | Runs in a separate **JavaScriptCore context inside the app host** (JavaScriptCore's GLib API, part of WPE): no Node, no extra process |
+  | `require("electron")` | Our compatibility module: `app`, `BrowserWindow`, `ipcMain`/`ipcRenderer`, `contextBridge`, `dialog`, `shell`, `clipboard`, `Notification`, `Menu`, `Tray`, `nativeTheme`, `screen`, a subset of `webContents` |
+  | Node core modules | A subset built on `system.*`: `fs` (only the folders granted through `system.fs`), `path`, `events`, `url`, `util`, `buffer`, `timers`, a limited `os` and `process`; `child_process` only with the `system.process` permission |
+  | npm packages | Pure JavaScript packages work when bundled in the `.pak`; **native modules (`.node`) are not supported** |
+  | Preload scripts with `contextBridge` | Supported, in an isolated script world (`WebKitScriptWorld`) of the page |
+  | Renderer pages | Web pages on WPE (D-049) |
+  | `nodeIntegration: true` | **Not supported**: it would give web content native access (AGENTS.md §5.4) |
+- **Porting tool (proposed):** `luan-port` reads an Electron project, lists the APIs
+  and modules it uses with what is unsupported, writes the `package.json` with the
+  permissions those APIs need (the user still grants them at installation, D-005) and
+  builds the `.pak`. Apps that pass run unchanged; the others get a report of what to
+  adapt.
+- **Engine differences:** Electron apps are tested only on Chromium; the APIs that
+  exist only in Chromium are listed in the tool's report, with polyfills where they
+  are simple.
+- **Security:** the layer gives no extra privilege: every call ends in the same
+  `system.*` APIs, broker and permissions as a native web app.
+- **Why:** R-44; most desktop web apps today are Electron apps, and the layer brings
+  them over without bringing Electron's memory cost (R-43).
+- **Discarded alternatives:** running real Electron (Chromium per app, the very problem
+  of R-43); shipping Node.js for the main scripts (a second engine, V8, plus more
+  memory and surface); porting only by hand (every app adapted one by one; the user
+  chose the layer).
+
 ---
 
 ## 3. Visual style
@@ -1591,14 +1683,16 @@ luan/
 ├── build/        # build output (not versioned)
 ├── sources/      # external repositories fetched by kas (not versioned)
 ├── branding/     # logo and its concept, GRUB theme, generation script, previews
-├── runtime/      # app host: Luau VM, `include`, `app://` resolver, `.pak` reader
-├── framework/    # graphics framework: EGL/GLES, Skia, layout, components, web view
-├── broker/       # permission daemon and native APIs
+├── host/         # app host: WPE views and platform, `system` bridge, `include`,
+│                 # `app://` resolver, `.pak` reader
+├── systemui/     # component library (web components), served from `system://ui/`
+├── compat/       # Electron compatibility layer and `luan-port` (D-064)
+├── broker/       # permission daemon, native APIs, memory manager (D-063)
 ├── portal/       # xdg-desktop-portal backend and polkit agent (native dialogs)
 ├── shell/        # system shell: panels, launcher, notifications, dialogs
 ├── apps/         # system applications (settings, files, terminal,
 │                 # desktop installer, first-boot setup…)
-├── sdk/          # Luau type definitions of the `system` object and of `systemui`
+├── sdk/          # TypeScript definitions (`.d.ts`) of `system` and `systemui`
 └── docs/         # specifications (package.json format, APIs, permission model)
 ```
 

@@ -15,9 +15,9 @@ Phases are carried out **one at a time**, in order (D-021).
 |---|---|---|
 | 0 | Foundations and decisions | `in progress` |
 | 1 | Base system: Yocto, kernel, boot | `in progress` |
-| 2 | Graphics stack: EGL/GLES, Skia, compositor, WPE WebKit from the fork | `proposed` |
+| 2 | Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork | `proposed` |
 | 3 | Broker, permissions, sandbox and `.pak` packages | `proposed` |
-| 4 | App runtime: Luau host, `systemui` framework, `app://` | `proposed` |
+| 4 | App runtime: web app host, `system` bridge, memory manager, Electron layer | `proposed` |
 | 5 | Shell, visual style and system dialogs | `proposed` |
 | 6 | System applications | `proposed` |
 | 7 | Android-based arm64 mobile (Pixel, then Oppo and Samsung) | `proposed` |
@@ -26,7 +26,9 @@ Phases are carried out **one at a time**, in order (D-021).
 
 **Next step:** the real hardware test session (step 6).
 One step at a time, with the user's confirmation. Awaiting approval: the `proposed`
-details of the new application model (D-049, D-050, D-052, D-053, D-055).
+details of the web application model (D-049, D-050, D-052, D-053, D-055), of its
+memory model (D-063) and of the Electron compatibility layer (D-064), and the
+change of `AGENTS.md` §1 and §7 that follows from them.
 
 ---
 
@@ -48,7 +50,7 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
   scripts ready (`docs/development.md`, `tools/setup-host.sh`); the machine is missing.
   *Temporary solution (D-034):* the build host, Debian 13 (4 cores, 7.4 GB of RAM,
   42 GB free), with `tools/build.sh --low-resources` (D-036); enough for Phase 1, not
-  for WPE WebKit and Skia (Phase 2).
+  for WPE WebKit (Phase 2).
 - [ ] **DA-12 — Ecosystem between devices** *(blocks Phase 9; affects Phases 3, 4, 6)*
   To decide: (a) local network and Bluetooth only, or also a relay service for distant
   devices, and in that case hosted by whom (the user themselves, the project);
@@ -56,6 +58,12 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
   (c) compatibility with devices that do not run Luán (e.g. the KDE Connect
   protocol for Android and Linux) or an ecosystem reserved to Luán only;
   (d) order of the features listed in D-033.
+- [ ] **DA-13 — ES modules in apps** *(blocks Phase 4)*
+  R-30 asks for `include()`/`includeAsync()` instead of the language's own module
+  system, but most web libraries are published as ES modules (`import`). To decide:
+  (a) `include` only, libraries bundled into plain scripts before packaging;
+  (b) `include` plus standard `import` of `app://` and `system://` modules, with the
+  same rules (no network, cache by the engine).
 
 ---
 
@@ -72,10 +80,16 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Repository in English: code, documentation and commits (D-037)
 - [x] Code style rule in `AGENTS.md` §7, checks in `tools/lint.sh`, existing code
       reviewed (D-046)
-- [x] Native application model: Luau, own framework on EGL with Skia, WPE WebKit for
-      web views, folder and `.pak` apps, XML layouts; shell, dialogs and setup native
-      (R-37…R-41, D-049…D-055)
-- [ ] Approval of the `proposed` details of D-049, D-050, D-052, D-053, D-055
+- [x] Web application model chosen by the user (2026-12-08): every app is a web app on
+      WPE WebKit with the `system.*` APIs, no Lua, no Electron; folder and `.pak`
+      apps; shell, dialogs and setup as web apps (R-37…R-41, D-049…D-055)
+- [x] Memory model of web apps (R-43, D-063) and Electron compatibility layer (R-44,
+      D-064) written as proposals; `README.md` updated
+- [ ] Approval of the `proposed` details of D-049, D-050, D-052, D-053, D-055, D-063,
+      D-064
+- [ ] Change of `AGENTS.md` §1 (description) and §7 (Luau and XML rows replaced by
+      HTML, CSS and TypeScript definitions), awaiting the user's authorization;
+      then the Luau checks leave `tools/lint.sh` (D-046)
 - [ ] Build host ready (DA-11)
 
 ## Phase 1 — Base system: Yocto, kernel, boot · `in progress`
@@ -189,8 +203,8 @@ with boot menu, A/B partitions and full hardware support.
       choice, D-047; tested in QEMU 2026-11-12)
 - [ ] Understand the `dbus-daemon` "Failed to drop supplementary groups" message seen
       at every boot (D-038)
-- [ ] Decide on swap (zram or swap file) with the memory budget; today only the
-      tools are installed, as a systemd dependency (D-038)
+- [ ] Decide on swap with the memory budget: zram proposed in D-063 for the memory of
+      frozen apps; today only the tools are installed, as a systemd dependency (D-038)
 - [ ] Vulnerability monitoring process for the components (D-012)
 - [ ] Remove from the slot the unused `/boot/EFI/BOOT` files of the `grub-efi` package
       (D-048)
@@ -205,27 +219,28 @@ with boot menu, A/B partitions and full hardware support.
 - [x] Regenerate `branding/previews/grub-menu.png` with the English menu texts
       (2026-11-12, Inter 4.1 from the official release, D-046)
 
-## Phase 2 — Graphics stack: EGL/GLES, Skia, compositor, WPE WebKit from the fork · `proposed`
+## Phase 2 — Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork · `proposed`
 
 - [x] Fork `aptecstudio/WebKit` with work branch `project-os/2.54` from
       `webkitglib/2.54` (D-019)
 - [ ] Mesa (EGL, OpenGL ES 2/3) in the image, with a software renderer for machines
       without a usable GPU
 - [ ] Minimal Rust/Smithay compositor (D-007, D-013)
-- [ ] Skia recipe built from source (gn, ninja) and `skia-safe` bindings built against
-      it, never prebuilt binaries (D-050)
-- [ ] A Rust test client that draws with Skia on EGL into a Wayland surface, GPU and CPU
-      paths, in QEMU and on real hardware
 - [ ] WPE WebKit recipe that builds from the fork (`-DPORT=WPE`, D-051)
 - [ ] Inventory of the known vulnerabilities of the starting version and check that
       they are all fixed in the fork
 - [ ] Documented procedure: integration of each official security release, re-applying
       our patches, new tag of the fork
-- [ ] Hardening: unneeded WebKit features disabled, restrictive build options
+- [ ] Hardening: unneeded WebKit features disabled, restrictive build options; the same
+      list also saves memory (D-063)
 - [ ] Own WPEPlatform implementation (`WPEDisplay`, `WPEView`, `WPEToplevel`) set as the
       primary display; built-in Wayland and DRM platforms left out of the fork's build
       (D-055)
-- [ ] A WPE web view drawn as a texture inside the Skia scene of the test client
+- [ ] A Rust test host that shows a local page in a window: WebKit buffers attached
+      unchanged to the Wayland surface through `linux-dmabuf`, shared-memory buffers
+      without a GPU (D-050); in QEMU and on real hardware
+- [ ] `tools/measure-memory.sh` (PSS per process and per cgroup) and first measurement:
+      the test host against an Electron "hello" app on the same machine (D-063)
 
 ## Phase 3 — Broker, permissions, sandbox and `.pak` packages · `proposed`
 
@@ -241,70 +256,75 @@ with boot menu, A/B partitions and full hardware support.
       permissions
 - [ ] Plan the ecosystem APIs (`devices.*`, D-033) in the permission model
 
-## Phase 4 — App runtime: Luau host, `systemui` framework, `app://` · `proposed`
+## Phase 4 — App runtime: web app host, `system` bridge, memory manager, Electron layer · `proposed`
 
-Goal: the application model (R-09, R-37…R-40) on top of broker and compositor.
+Goal: the application model (R-09, R-37, R-43, R-44) on top of broker and compositor.
 
-- [ ] Cargo workspace with the Luau host (`mlua`), the framework (Skia, `taffy`,
-      `accesskit`) and the WPE bindings
-- [ ] Luau style tools (StyLua, selene, `luau-analyze`) installed by
-      `tools/setup-host.sh`; `tools/lint.sh` already runs them on `*.lua`/`*.luau` files
-- [ ] v0 specification of the `package.json` format (`docs/manifest.md`)
+- [ ] Cargo workspace with the app host and the WPE bindings
+- [ ] Style tools for JavaScript, HTML and CSS (ESLint, Prettier) installed by
+      `tools/setup-host.sh`
+- [ ] v0 specification of the `package.json` format (`docs/manifest.md`): permissions,
+      network hosts, `background`, `webview`, `systemui`
 - [ ] Specification of the `system` object APIs (`docs/api/`, D-029), with the class and
-      event model (R-35, D-045) and waiting calls on coroutines (D-053)
+      event model (R-35, D-045) and promises (D-053)
 - [ ] System API developer guide (R-36): `docs/api/` indexed by namespace, one page per
       namespace (classes, methods, events, permission in `package.json`, errors,
       examples), written together with each API
-- [ ] Specification of `systemui` (`docs/api/ui.md`, R-34, D-045): base component class,
-      built-in components, custom components, events, component tree and removal, XML
-      layout schema (R-40, D-053); `systemui` declaration in `package.json`
-- [ ] Luau host: one sandboxed VM per app, only source code loaded, memory limit and
-      interrupt, `class()`, coroutine scheduler (D-049, D-053)
-- [ ] `app://` resolver bound to the app folder or `.pak`, path checks (D-031, D-052)
+- [ ] App host: one process per app, WPE views, related views per app window, cache
+      model and memory pressure settings (D-049, D-063)
+- [ ] `app://` scheme handler bound to the app folder or `.pak`, path checks; read-only
+      `system://` for the shared system resources (D-031, D-045, D-052)
+- [ ] Default content security policy of app pages; network hosts from `package.json`
+      (D-049)
+- [ ] `system` bridge: injected only into frames of the app's own origin, every call
+      checked against the granted permissions (D-029, D-049); tests: remote pages,
+      iframes and web views never see it
 - [ ] `include()` and `includeAsync()`: own scope, exports, cache, cycle error with the
-      chain (D-030); tests of the edge cases (synchronous and asynchronous cycles,
-      errors halfway through loading)
-- [ ] `system` object exposed only with the declared and granted namespaces (D-029)
-- [ ] Framework core: windows on Wayland surfaces, layout, text, input, focus,
-      animations, accessibility (D-050)
-- [ ] XML layouts parsed and validated against the schema, `self:find("id")`, event
-      binding to the controller class (D-053)
-- [ ] `WebView` component on WPE with a declared message channel, never access to
-      `system` (D-051); every UI request of the page answered with system dialogs and
-      framework components, never WebKit defaults (D-055)
+      chain (D-030); tests of the edge cases; DA-13 settled first
+- [ ] Every UI request of WebKit answered with system dialogs and `systemui`
+      components, never WebKit defaults (D-055)
 - [ ] Guard test: every `WebKitWebView` signal that can ask for UI is handled; test pages
       for each request; run at every rebase of the fork (D-055)
-- [ ] App subprocesses with cascading termination; background workers in separate VMs
+- [ ] Memory manager in the broker: app slices with `MemoryHigh`/`MemoryMax`, PSI,
+      visible / hidden / frozen / discarded lifecycle, `suspend` and `restore` events,
+      zram (D-063)
+- [ ] Memory budgets per app fixed from the measurements and recorded in D-063; a test
+      that fails when the sample app goes over its budget
 - [ ] Connection of the system APIs to the broker, according to the manifest
       permissions
-- [ ] Luau type definitions of `system` and `systemui` in `sdk/`, checked with
-      `luau-analyze`
-- [ ] Sample "hello" app with two windows, one layout in Lua and one in XML, as a folder
-      and as a `.pak`
+- [ ] TypeScript definitions of `system` and `systemui` in `sdk/`
+- [ ] Sample "hello" app with two windows, as a folder and as a `.pak`
+- [ ] Electron compatibility layer (D-064): main script in a JavaScriptCore context of
+      the host, `electron` module, Node core subset on `system.*`, preload scripts with
+      `contextBridge`
+- [ ] `luan-port` porting tool: report of unsupported APIs and native modules,
+      generated `package.json`, `.pak`; tested on a set of open-source Electron apps,
+      with their memory measured against Electron (D-063)
 
 ## Phase 5 — Shell, visual style and system dialogs · `proposed`
 
 - [ ] Define the visual style, a Windows 11 / macOS Big Sur / MIUI hybrid (D-032), and
       record it in `MEMORY.md` §3
-- [ ] `systemui` built-in components (buttons, headers, footers, text fields, lists…)
-      with the system style; custom components; tests of the component lifecycle (no
-      leaks, no orphan nodes) (R-34, D-045)
+- [ ] `systemui` built-in web components (buttons, headers, footers, text fields,
+      lists…) with the system style, served from `system://ui/`; custom components;
+      tests of the component lifecycle (no leaks) (R-34, D-045)
 - [ ] `systemui` developer guide (R-36, D-045): a `docs/systemui/` folder of Markdown
       pages, indexed and organized by component (one page per component: purpose,
-      properties, XML attributes, methods, events, examples), plus getting started,
+      properties, HTML attributes, methods, events, examples), plus getting started,
       custom components and lifecycle pages; written together with each component, not
       at the end
-- [ ] Shell as a native Lua app: panel, launcher, window management, notifications
-      (D-054)
-- [ ] Library of predefined system dialogs (R-10), built with `systemui`
-- [ ] `xdg-desktop-portal` backend and polkit agent with native dialogs (D-006)
+- [ ] Shell as a web app: panel, launcher, window management, notifications; never
+      frozen, strict memory budget (D-054, D-063)
+- [ ] Library of predefined system dialogs (R-10), built with `systemui`, opened as
+      views of the running dialog service (D-054)
+- [ ] `xdg-desktop-portal` backend and polkit agent with system dialogs (D-006)
 - [ ] Decide whether to restyle WebKit's in-page controls (buttons, check boxes, scroll
       bars, media controls) to the system style with a patch of the fork (D-055)
 - [ ] Adaptive desktop ↔ mobile layout, touch input
 
 ## Phase 6 — System applications · `proposed`
 
-All system apps are Lua apps built with `systemui` (R-34, R-37).
+All system apps are web apps built with `systemui` (R-34, R-37).
 
 - [ ] Settings (network, Bluetooth, audio, display, app permissions)
 - [ ] File manager
@@ -315,8 +335,8 @@ All system apps are Lua apps built with `systemui` (R-34, R-37).
 
 ## Phase 7 — Android-based arm64 mobile · `proposed`
 
-- [ ] **Feasibility check (to be brought forward as soon as possible):** the framework
-      (Skia on EGL) and WPE WebKit through libhybris on the user's Pixel; it is the main
+- [ ] **Feasibility check (to be brought forward as soon as possible):** WPE WebKit
+      on EGL through libhybris on the user's Pixel; it is the main
       technical risk on the mobile side (D-014). Fallback for web views: Igalia's WPE
       port for Android (D-051)
 - [ ] Same user space compiled for arm64, without changes
@@ -332,11 +352,12 @@ All system apps are Lua apps built with `systemui` (R-34, R-37).
 ## Phase 8 — Installation, setup, updates and release images · `proposed`
 
 - [ ] Desktop installation image: hybrid `.iso` (USB and DVD, UEFI and BIOS) made with
-      `xorriso`, boots straight into the native wizard, no live mode, no web engine
-      (D-010, D-056, R-19); tested in QEMU (UEFI and BIOS) and in the hardware session
+      `xorriso`, boots straight into the wizard (a web app on the same host and
+      engine), no live mode (D-010, D-056, R-19); tested in QEMU (UEFI and BIOS) and
+      in the hardware session
 - [ ] The wizard writes slot A from the same signed system image as the update bundle,
       after checking its signature (D-056)
-- [ ] Native setup app with per-platform steps (D-017, D-054):
+- [ ] Setup app with per-platform steps (D-017, D-054):
   - [ ] desktop: language, keyboard, time zone, network, partitioning and formatting
         (next to Windows too), encryption, user, installation with GRUB
   - [ ] mobile (first boot after the recovery): language, Wi‑Fi/SIM, time zone, user
