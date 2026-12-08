@@ -1145,9 +1145,8 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   - **signature over the whole file**, in a block placed before the central directory,
     like Android's APK signature scheme v2, not per entry like JAR signing (per-entry
     signing left room for flaws such as Android's "Janus"). Closes DA-05.
-- **Folders (proposed):** for development; an unsigned folder app runs only in
-  developer mode, after an explicit choice of the user; installed apps are signed
-  `.pak` files.
+- **Folders:** a folder app runs and installs like a `.pak`, without a signature and
+  without a developer mode (D-068).
 - **Native modules of wrapped Electron apps (D-064):** `.node` files cannot be loaded
   from inside an archive; they are written at installation into a read-only folder of
   the app, after the signature check.
@@ -1690,7 +1689,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   | Pages loaded with `file://` (`win.loadFile()`), also inside `app.asar` | `file://` addresses inside the app (`__dirname`, `app.asar`) translated by the wrapper to `app://`; any other `file://` refused (external files go through `fs`, i.e. `system.fs` and its permissions) |
   | `.asar` archives | Converted into a signed `.pak` by `luana-port` (D-052): the device reads only one archive format |
   | Schemes registered by the app (`protocol.registerSchemesAsPrivileged`, `protocol.handle`, e.g. `app://-/` of `electron-serve`) | Registered as URI schemes of the app's WebKit context and answered by the app's main script; an app registering `app` itself is served from its own root |
-  | Development server (`http://localhost`) | Only in developer mode |
+  | Development server (`http://localhost`) | Open decision DA-14 (`ROADMAP.md`) |
   | `nodeIntegration: true` | **Not supported**: it would give web content native access (AGENTS.md §5.4) |
 - **Native code and security:** a `.node` module is machine code: it does not go
   through `system.*`, so the only barrier is the app's sandbox (namespaces and seccomp,
@@ -1766,8 +1765,8 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   - turns libraries published as ES modules into plain scripts that fill `exports`
     (D-030);
   - builds and signs the `.pak` (D-052).
-  Apps are plain JavaScript: nothing is compiled, and a folder app runs as it is in
-  developer mode.
+  Apps are plain JavaScript: nothing is compiled, and a folder app runs as it is
+  (D-068).
 - **SDK (`sdk/`):** `luana-pack`, `luana-port` (D-064) and the definitions of `system`
   and `systemui` for editors' autocompletion.
 - **Why:** catching cycles and manifest errors before installation; one tool for Luana
@@ -1793,6 +1792,38 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
      touch (bar and windows on PCs, gestures and control center on phones, D-014).
 - **Why:** low memory for the always-running part (R-43), a lock that does not depend on
   the shell staying alive (R-14), smooth animations, one codebase for both devices.
+
+### D-068 — Folder apps, the same as packaged apps · `requirement` (R-39), `confirmed` (the user's choice, 2026-12-08); safeguards `proposed`
+- **What the user fixed:**
+  - an app does not have to be packaged: a folder with `package.json` at its root runs
+    **always**, with no developer mode to switch on;
+  - a folder app can be **installed** (icon in the launcher, entry in Settings) and
+    stays installed like a `.pak`;
+  - it **lives exactly like a packaged app**: the same `app://` resolver (D-031), the
+    same manifest checks, content security policy, sandbox and broker (D-005, D-049),
+    the same first-launch permission dialog and Settings page (D-065), the same memory
+    lifecycle (D-063); no tools or behaviour reserved to folder apps.
+- **How:** the folder is read in place, like a `.pak` (D-052): files saved in it are
+  used at the next load of a page or script, which is what makes it useful during
+  development; `luana-pack` turns the same folder into a `.pak` when the app is
+  published (D-066).
+- **Safeguards (proposed), none of which changes how the app lives:**
+  - the folder is mounted **read-only** inside the app's sandbox, so the app cannot
+    change its own code (D-031);
+  - without the project's signature a folder app is a third-party app: it never gets
+    the pre-granted permissions of system apps nor `system.shell` (D-065, D-067);
+  - a folder app cannot take the id of an installed signed app, so it cannot reach its
+    data or permissions: installing it under an id already in use is refused;
+  - the folder must belong to the user and must not be writable by other users,
+    checked at every launch, since whoever can write it can change the code of an app
+    that already has permissions;
+  - the installation dialog says that the app is not signed and shows its folder.
+- **Why:** the user's choice; developing an app needs no packaging step, and an app
+  tested from its folder behaves as it will once packaged.
+- **Discarded alternatives:** a developer mode switched on in Settings with the
+  administrator's password (proposed on 2026-12-08); folder apps that run only for the
+  session; extra tools (automatic reload, inspector) only for folder apps (the user
+  wants no difference).
 
 ---
 
