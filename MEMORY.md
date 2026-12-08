@@ -533,8 +533,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   - **current build host** (since 2026-11-14, meant to stay for a long time, the
     user's choice): the build host, Debian 13, 4 cores, 7 GB of RAM, 220 GB disk with about 74 GB free;
   - the first builds (2026-11-11/12) ran on the build host (4 cores, 7.4 GB of
-    RAM, 42 GB free), which is now used only for the hardware test session (ROADMAP
-    step 6).
+    RAM, 42 GB free).
 
   Machine names and models never appear in the repository (the user's rule): hosts are
   described by their resources. `kas/low-resources.yml`
