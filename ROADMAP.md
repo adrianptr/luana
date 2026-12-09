@@ -204,7 +204,12 @@ with boot menu, A/B partitions and full hardware support.
         partition, slot A confirmed by RAUC, data persistent after reboot
 - [x] Test in QEMU of an A/B update with a RAUC bundle and of the automatic rollback to
       the previous version (2026-11-12)
-- [ ] Dual boot test in QEMU with Windows installed
+- [x] Dual boot test in QEMU with Windows installed (UEFI, Windows 10 on a GPT disk):
+      menu entry found and Windows booted from it (2026-12-09, D-060)
+- [ ] Dual boot test from BIOS in QEMU, with a Windows installed in legacy mode, last
+      of the QEMU checks and before the real hardware session (step 6): today GRUB
+      makes no entries for other systems from BIOS (D-060, "Still open"), so the test
+      shows whether that is enough or the `ntfs` and `chain` modules are needed
 - [x] Every component with its reason recorded (AGENTS.md §5.5): inventory of the
       current image and removal of the superfluous packages (2026-11-12, D-038); to be
       kept up to date at every new package

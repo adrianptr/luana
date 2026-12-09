@@ -7,8 +7,8 @@
 #                      data)
 #   --text             no graphical window: everything in the terminal (serial console)
 #   --bios             start the same disk from a legacy BIOS (SeaBIOS) instead of UEFI
-#   --with-disk=FILE   attach FILE (raw disk image) as a second disk, e.g. with another
-#                      system, to see it in the boot menu (D-060)
+#   --with-disk=FILE   attach FILE (raw or qcow2 disk image) as a second disk, e.g. with
+#                      another system, to see it in the boot menu (D-060)
 #   --audio-file=FILE  add an HD Audio sound card whose output is recorded into FILE
 #                      (WAV), to check the audio services (D-061)
 #
@@ -109,7 +109,8 @@ fi
 OTHER_DISK_ARGS=""
 if [ -n "$other_disk" ]; then
     [ -f "$other_disk" ] || { echo "Disk not found: $other_disk" >&2; exit 1; }
-    OTHER_DISK_ARGS="-drive if=none,id=other,format=raw,file=$other_disk
+    other_format=$(qemu-img info "$other_disk" | sed -n 's/^file format: //p')
+    OTHER_DISK_ARGS="-drive if=none,id=other,format=$other_format,file=$other_disk
         -device nvme,serial=luana1,drive=other"
 fi
 

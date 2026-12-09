@@ -1536,7 +1536,11 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
     `B_LEFT=3`, B interrupted 3 times at the password prompt (screenshots) → A at the
     fourth boot (`B_TRY=1`, `B_LEFT=0`), EFI partition clean; then a new disk of the same
     image from UEFI: slot A, `running`.
-  - Not tested: a real Windows (hardware session, step 6.3).
+  - Real Windows 10 (2026-12-09, QEMU/UEFI): installed from the official ISO with an
+    unattended answer file on a GPT disk (EFI, MSR, NTFS), attached with
+    `--with-disk` (qcow2 accepted, format read with `qemu-img info`). GRUB showed the
+    "Windows" entry next to the two Luana slots; choosing it started Windows up to the
+    sign-in screen. Not tested: the same on real hardware (step 6.3).
 
 ### D-061 — Hardware services: NetworkManager, ModemManager, BlueZ, PipeWire (step 3c) · `confirmed` (the user's approval, 2026-11-22)
 - **What (the user's request: the hardware side complete before the hardware
