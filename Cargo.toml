@@ -4,6 +4,9 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+# The Yocto build and fetched sources live inside the repository; their own Cargo manifests
+# (e.g. the Rust bootstrap) must not be taken for members of this workspace.
+exclude = ["build", "sources"]
 
 [workspace.package]
 edition = "2024"
