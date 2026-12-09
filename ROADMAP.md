@@ -16,7 +16,7 @@ Phases are carried out **one at a time**, in order (D-021).
 | 0 | Foundations and decisions | `in progress` |
 | 1 | Base system: Yocto, kernel, boot | `completed` |
 | 2 | Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork | `proposed` |
-| 3 | Broker, permissions, sandbox and `.pak` packages | `in progress` |
+| 3 | Broker, permissions and `.pak` packages (in the image) | `in progress` |
 | 4 | App runtime: web app host, `system` object, `app://`, memory manager, Electron wrapper | `proposed` |
 | 5 | Shell, visual style and system dialogs | `proposed` |
 | 6 | System applications | `proposed` |
@@ -237,17 +237,19 @@ is in Phase 10.
 - [ ] `tools/measure-memory.sh` (PSS per process and per cgroup) and first measurement:
       the test host against an Electron "hello" app on the same machine (D-063)
 
-## Phase 3 — Broker, permissions, sandbox and `.pak` packages · `in progress`
+## Phase 3 — Broker, permissions and `.pak` packages (in the image) · `in progress`
+
+Goal: the decision-making core of the system (permissions, operations, packages, audit),
+proven inside the Luana image (D-083). What needs an app process to exist (sandbox,
+descriptors, the APIs that call the broker) is in Phase 4, where the app host creates those
+processes; the order follows what each step needs (changed 2026-12-09).
 
 - [x] Specification of the permission model (`docs/permissions.md`, D-065, D-077):
       version 0 approved by the user (2026-12-09)
-- [ ] Later, after version 0 works: the grant "only this time" for camera, microphone
-      and location, as a fifth state `once` (the user's request, 2026-12-09)
 - [ ] Broker: granted permissions per app, checked at every call; a revocation takes
       effect at once in running apps (D-005, D-065)
   - [x] Permission logic in `crates/permissions`: ids and scopes, states and transitions,
         two-refusal rule, decision of a request, store file
-  - [ ] Revocation closing what a running app holds (needs the daemon)
 - [ ] **Components proven in the Luana image (D-083):** what the Phase 3 crates need to run
       in our system and be tested there, before the sandbox
   - [ ] Yocto recipe for the Cargo workspace (`cargo` class, crates fetched with checksums,
@@ -263,12 +265,6 @@ is in Phase 10.
         line-delimited JSON, permission and operation requests, built-in operations
         (`set-security-level`, `set-app-permission`, `remove-app`), audit log with rotation,
         refusal when the store is damaged; `luana-broker` binary with no dialogs yet
-  - [ ] Descriptor passing (`SCM_RIGHTS`) for files and devices, and the systemd units and
-        control groups that give each app its `luana-app-<id>.scope`
-  - [ ] Installation through the broker (`install-package` with a descriptor) and the
-        executors of the operations that need helper programs
-- [ ] Per-process sandbox (namespaces + seccomp), deny by default
-- [ ] Basic APIs: filesystem, devices, windows, system services (R-12)
 - [ ] System operations, no root for anyone (R-13, R-47, D-080): `docs/operations.md`
       with the fixed catalog and the policy of each operation; `system.operations`;
       confirmation and audit log
@@ -276,7 +272,6 @@ is in Phase 10.
         user's review and its section 9
   - [x] Catalog as code (`crates/operations`) with the checks of a call, rate limits, audit
         entry and a test that keeps the table in the document and the code identical
-  - [ ] `system.operations` API, confirmation through the portal, audit log
 - [ ] Security levels (R-46, D-079, `docs/security-levels.md`): setting in the broker store,
       state of an app, table of the three levels, consent records, change of the level
       through an operation; tests for every cell of the table, for `.pak` and for folders
@@ -295,9 +290,6 @@ is in Phase 10.
         level table, consent record, binding, no rollback, store); the broker calls it
         when the broker exists (see below); manifest checks are provisional until
         `docs/manifest.md` (Phase 4)
-- [ ] Security tests with a Rust client: a process does not exceed the granted
-      permissions
-- [ ] Plan the ecosystem APIs (`devices.*`, D-033) in the permission model
 
 ## Phase 4 — App runtime: web app host, `system` object, `app://`, memory manager, Electron wrapper · `proposed`
 
@@ -314,6 +306,18 @@ compositor.
 - [ ] System API developer guide (R-36): `docs/api/` indexed by namespace, one page per
       namespace (classes, methods, events, permission in `package.json`, errors,
       examples), written together with each API
+- [ ] Isolation and brokered access (moved from Phase 3, 2026-12-09: they need the app
+      host that creates the processes):
+  - [ ] systemd transient scopes `luana-app-<id>.scope` under `luana.slice`, created by the
+        app host (`luana-host.service`)
+  - [ ] Per-process sandbox (namespaces + seccomp), deny by default (D-005)
+  - [ ] Descriptor passing (`SCM_RIGHTS`) for files and devices
+  - [ ] Basic APIs: filesystem, devices, windows, system services (R-12)
+  - [ ] `system.operations` API; revocation closing what a running app holds (D-080)
+  - [ ] Installation through the broker (`install-package` with a descriptor) and the
+        executors of the operations that need helper programs
+  - [ ] Security tests with a Rust client: a process does not exceed the granted
+        permissions
 - [ ] App host: one process per app, WPE views, related views per app window, cache
       model and memory pressure settings (D-049, D-063)
 - [ ] `app://` scheme handler bound to the app folder or `.pak`, path checks (D-031,
@@ -363,6 +367,8 @@ compositor.
 
 - [ ] Define the visual style, a Windows 11 / macOS Big Sur / MIUI hybrid (D-032), and
       record it in `MEMORY.md` §3
+- [ ] Later, after version 0 of the dialogs works: the grant "only this time" for camera,
+      microphone and location, as a fifth state `once` (the user's request, 2026-12-09)
 - [ ] `systemui` built-in components as JavaScript classes (buttons, headers,
       footers, text fields, lists…) with the system style, reached as `system.ui`;
       custom components; tests of `destroy()` (no leaks) (R-34, D-045)
@@ -455,6 +461,7 @@ All system apps are web apps built with `systemui` (R-34, R-37).
 Goal: the same user's Luana devices, desktop and mobile, work together as a single
 ecosystem (R-33, D-033, D-076). Requires the open points of DA-12.
 
+- [ ] Plan the ecosystem APIs (`devices.*`, D-033) in the permission model
 - [ ] Protocol specification (`docs/continuity.md`): pairing, keys, end-to-end
       encrypted channel, discovery, revocation, versions
 - [ ] Continuity daemon in Rust, integrated with the broker
