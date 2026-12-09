@@ -2148,8 +2148,14 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 ### D-078 — `.pak` format specification, version 0 · `proposed` (2026-12-09), Phase 3
 - **Reader:** `crates/pak` (Rust, `unsafe` forbidden, `pread` access, flate2 with the pure-Rust
   backend, crc32fast) implements sections 3–4 and 9; its tests build hostile archives and
-  flip bytes at random positions. Signature check (`Pak::digest`, `Pak::verify`, ed25519-dalek `verify_strict`, sha2) is
-  in too; trust, key binding and installation come next.
+  flip bytes at random positions. The signature check (`Pak::digest`, `Pak::verify`,
+  ed25519-dalek `verify_strict`, sha2) is in too.
+- **Installer:** `crates/install` implements `luana-install` as a library (section 6): private
+  copy, state of the package, the table of `docs/security-levels.md`, consent record by
+  digest, binding of the id to the key (`none` for unsigned), no rollback, a store of
+  `apps/<id>/{app.pak,record.json}`, `bindings/`, `consents/`. Built on the proposed
+  defaults (any valid signature is `signed`; project keys give `system`; altered at the low
+  level runs silently); the manifest check covers only `id`, `name`, `version` until Phase 4.
 - **What:** `docs/pak-format.md` turns D-052 into a specification:
   - a **ZIP archive** (stored and deflate only, no ZIP64, no data descriptors, no comment)
     read in place, with a **signature block before the central directory** like Android's
