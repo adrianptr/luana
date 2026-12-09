@@ -251,6 +251,10 @@ is in Phase 10.
 - [ ] System operations, no root for anyone (R-13, R-47, D-080): `docs/operations.md`
       with the fixed catalog and the policy of each operation; `system.operations`;
       confirmation and audit log
+  - [x] Specification `docs/operations.md` version 0 written (2026-12-09); waiting for the
+        user's review and its section 9
+  - [ ] Catalog as code in the broker, with a test for every row
+  - [ ] `system.operations` API, confirmation through the portal, audit log
 - [ ] Security levels (R-46, D-079, `docs/security-levels.md`): setting in the broker store,
       state of an app, table of the three levels, consent records, change of the level
       through an operation; tests for every cell of the table, for `.pak` and for folders

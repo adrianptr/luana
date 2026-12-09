@@ -2244,6 +2244,20 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   written: an app that gets root can do anything); a `sudo` for the user (one more way to
   become root for malware running as the user).
 
+### D-081 — Catalog of system operations, version 0 · `proposed` (2026-12-09), Phase 3
+- **What:** `docs/operations.md` specifies D-080: a fixed catalog compiled into the broker
+  (about 25 operations in five groups plus a `deny` list), who may ask (`system` apps or any
+  app with `operations:<name>`), the policies `allow`, `confirm`, `confirm+pw` and `deny`,
+  typed arguments with checks (no paths, no command lines, no shell), the errors
+  (`PermissionDenied`, `OperationError` with its reasons), rate limits and the audit entry.
+- **Why:** a closed list can be reviewed, tested row by row and logged; nothing an app or a
+  user can write adds a privilege.
+- **Discarded alternatives:** a configuration file of operations (editable, so not fixed);
+  generic "run this command" operations (root by another name); a remembered confirmation
+  (one answer would cover calls the user never saw).
+- **Open points:** section 9 of the document (password when none is set, power operations
+  from apps, `set-network-enabled`, later additions).
+
 ---
 
 ## 3. Visual style
