@@ -653,8 +653,11 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   | Base system | `base-files`, `busybox`, `os-release`, `ldconfig`, `libc6`, `libgcc1`, `libstdc++6`, `libacl1`, `libattr1`, `libz1`, `libzstd1`, `liblzma5`, `libpopt0`, `libjson-c5`, `util-linux-flock`, `packagegroup-core-boot` | file system layout and basic tools (BusyBox, until our own shell exists), C/C++ runtime, compression libraries, dependencies of the packages above |
   | Swap | `luana-memory`, `util-linux-mkswap`, `util-linux-swapon`, `util-linux-swapoff`, `util-linux-swaponoff` | `luana-memory` sets up the compressed swap in RAM (D-070); the `util-linux` tools are hard dependencies of systemd and are the ones it uses |
   | Locales | `locale-base-it-it`, `locale-base-en-us`, `glibc-locale-it` | Italian and English for the users (§6 of AGENTS.md allows Italian here) |
-- **Measured (QEMU, 2026-11-12):** system 610 MB in the slot (612 MB before), idle
-  memory in use about 77 MB out of 2 GB.
+- **Measured (QEMU, 2026-12-09):** system 480 MB in the slot (458 MiB, erofs lz4hc; 610 MB
+  on 2026-11-12, then the GRUB packages, D-048, and the NVIDIA firmware, D-071, left);
+  whole disk image 8.7 GiB (A and B slots, EFI partition, free space for the data
+  partition); idle memory in use 81 MiB out of 2 GiB (`free`, after boot, with zram
+  active and empty, D-070). On real hardware: step 6.19.
 - **Checks done:** three builds (low-resources mode), full QEMU test from a new disk:
   first boot (`running`, no failed units, EFI partition checked, data partition
   created), A/B update to B confirmed by `rauc-mark-good`, boot of B interrupted by a

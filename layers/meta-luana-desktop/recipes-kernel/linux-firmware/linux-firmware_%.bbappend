@@ -8,6 +8,7 @@
 # of the NVIDIA firmware. The files may be compressed (suffix after .bin), hence the *.
 # The check below fails the build if the pattern matches nothing (a new linux-firmware
 # release that renames the files), instead of silently keeping the size.
+# nooelint: oelint.vars.noncoreoverride
 do_install:append() {
     nvidia_dir=${D}${nonarch_base_libdir}/firmware/nvidia
     old_gsp=$(find "$nvidia_dir" -name '*-535.113.01.bin*')

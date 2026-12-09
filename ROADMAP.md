@@ -236,8 +236,8 @@ with boot menu, A/B partitions and full hardware support.
       522 MB to 480 MB (2026-12-09, D-071)
 - [ ] Size budget, initramfs: 18.9 MB compressed because of systemd's hard dependencies
       (D-043)
-- [ ] Measure image size and idle memory; record them in `MEMORY.md`
-      *(QEMU: 610 MB, ~77 MB of RAM, D-038; on real hardware in step 6.19)*
+- [x] Measure image size and idle memory; recorded in `MEMORY.md` (QEMU, 2026-12-09:
+      slot 480 MB, 81 MiB of RAM, D-038); on real hardware in step 6.19
 - [x] Regenerate `branding/previews/grub-menu.png` with the English menu texts
       (2026-11-12, Inter 4.1 from the official release, D-046)
 
