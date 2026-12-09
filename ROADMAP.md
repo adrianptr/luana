@@ -14,7 +14,7 @@ Phases are carried out **one at a time**, in order (D-021).
 | Phase | Title | Status |
 |---|---|---|
 | 0 | Foundations and decisions | `in progress` |
-| 1 | Base system: Yocto, kernel, boot | `in progress` |
+| 1 | Base system: Yocto, kernel, boot | `completed` |
 | 2 | Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork | `proposed` |
 | 3 | Broker, permissions, sandbox and `.pak` packages | `proposed` |
 | 4 | App runtime: web app host, `system` object, `app://`, memory manager, Electron wrapper | `proposed` |
@@ -23,9 +23,11 @@ Phases are carried out **one at a time**, in order (D-021).
 | 7 | Android-based arm64 mobile (Pixel, then Oppo and Samsung) | `proposed` |
 | 8 | Installation, setup, updates and release images | `proposed` |
 | 9 | Ecosystem: interoperability between devices | `proposed` |
+| 10 | Tests on real hardware (last) | `approved` |
 
-**Next step:** the remaining steps of Phase 1 that QEMU can check; the real hardware
-test session (step 6) comes last (the user's choice, 2026-12-08).
+**Next step:** Phase 1 is completed (2026-12-09); the checks on real hardware are in
+Phase 10, at the end (the user's choice). Next: a phase to approve, 3 or 4 (they do not
+need the big build host) or 2 (once DA-11 is settled).
 One step at a time, with the user's confirmation. The application model is decided and
 approved (2026-12-08); Phase 2 waits for a build host able to compile WPE WebKit
 (DA-11).
@@ -103,10 +105,11 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
       wrapper
 - [ ] Build host ready (DA-11)
 
-## Phase 1 — Base system: Yocto, kernel, boot · `in progress`
+## Phase 1 — Base system: Yocto, kernel, boot · `completed` (2026-12-09)
 
-Goal: an amd64 image built from source that boots in QEMU/UEFI and on real hardware,
-with boot menu, A/B partitions and full hardware support.
+Goal: an amd64 image built from source that boots in QEMU from UEFI and from BIOS, with
+boot menu, A/B partitions and the drivers for modern hardware; what needs real devices
+is in Phase 10.
 
 **Steps:**
 - [x] 1. Configure Yocto 6.0 "Wrynose" (LTS) with kas and create the
@@ -121,9 +124,9 @@ with boot menu, A/B partitions and full hardware support.
       GPU) and firmware from linux-firmware, each with its reason (R-04, D-025); the
       services that make it usable
   - [x] 3a. Intel SOF audio firmware recipe (`sof-bin` 2026.09.2, D-039); listening
-        test in step 6
+        test in Phase 10
   - [x] 3b. Intel microcode recipe, early microcode loading (with step 4c.1, D-043);
-        real check in step 6.17
+        real check in Phase 10, check 10.17
   - [x] 3c. Hardware services (the user's request: before the hardware session):
         NetworkManager with wpa_supplicant and ModemManager (wired, Wi‑Fi, mobile
         broadband, phone tethering), BlueZ, PipeWire with WirePlumber; command-line
@@ -150,41 +153,15 @@ with boot menu, A/B partitions and full hardware support.
         fall back (D-058). TPM as an extra method in Phase 8
   - [x] 4e. BIOS boot with GRUB in the same image (R-26): `boot.img` and `core.img`
         written after wic, same menu and slots as UEFI, `tools/run-qemu.sh --bios`
-        (D-059); real BIOS and CSM firmwares in step 6.2
+        (D-059); real BIOS and CSM firmwares in Phase 10, check 10.2
 - [x] 5. GRUB boot menu (D-009):
   - [x] 5a. Logo and theme in `branding/`, with preview (D-023; final logo D-062)
   - [x] 5b. Theme in the image: `luana-grub-theme` recipe with the Inter `.pf2`
         fonts, graphical menu from UEFI and BIOS; Windows and other systems found by
         GRUB at every boot, without `os-prober` (the user's choice); no decompressor
         messages on BIOS (D-060)
-- [ ] 6. **Real hardware test session** (D-040): all the checks that QEMU cannot do,
-      done together in one step on real PCs, after steps 3b–5b. Every step that leaves
-      something to check on real hardware adds it to this list instead of keeping it
-      open on its own.
-
-      | # | Check | Hardware | From |
-      |---|---|---|---|
-      | 6.1 | UEFI boot from the PC's own firmware, GRUB menu and automatic slot choice | any UEFI PC | D-026 |
-      | 6.2 | BIOS boot with the same image | PC with legacy BIOS (or CSM) | step 4e, R-26 |
-      | 6.3 | Dual boot: Windows found by GRUB and bootable from the menu (UEFI, and from BIOS with Windows on a second disk), theme on the PC's own screen | PC with Windows | step 5b, D-060, D-074 |
-      | 6.4 | Encrypted data partition: creation, unlocking with password and recovery key, without TPM | PC without TPM | steps 4a, 4d, R-27 |
-      | 6.5 | TPM as an extra unlock method | PC with TPM 2.0 | Phase 8, D-058 |
-      | 6.6 | A/B update and automatic rollback, EFI partition check after a power cut | any PC | D-026, D-038 |
-      | 6.7 | Graphics: Intel (i915/xe), AMD (amdgpu/radeon), NVIDIA (nouveau), screen from the first moment, laptop brightness | PCs with each GPU | D-025 |
-      | 6.8 | Intel audio with SOF: speakers, headphones, microphones | Intel laptop, 11th generation or later | step 3a, D-039 |
-      | 6.9 | AMD audio: does the laptop need SOF firmware (not available today)? | recent AMD laptop | D-039 |
-      | 6.10 | HD Audio and HDMI/DisplayPort audio on desktops | desktop PC | D-025 |
-      | 6.11 | Wi‑Fi (Intel, Realtek, MediaTek, Atheros, Broadcom) and regulatory database: connection with `nmcli` | PCs/adapters available | D-025, D-061 |
-      | 6.12 | Bluetooth: pairing a keyboard/mouse and headphones (`bluetoothctl`), audio to the headphones | PCs/adapters available | D-025, D-061 |
-      | 6.13 | Wired network (Intel, Realtek, USB adapters) | PCs/adapters available | D-025, D-061 |
-      | 6.21 | Mobile data: internet shared by a phone over USB; a USB or built-in modem, if available | phone, modem | D-061 |
-      | 6.14 | Input: keyboard, I2C touchpad and touchscreen (DesignWare I2C, GPIO interrupts), laptop buttons, USB devices, USB 4/Thunderbolt | Intel and AMD laptops | D-025, D-041 |
-      | 6.15 | Laptop platform: battery, AC adapter, buttons, fans, temperatures, CPU frequency | laptop | D-025 |
-      | 6.16 | Disks: NVMe, SATA, USB sticks, SD card reader, NTFS and exFAT partitions | PCs available | D-025 |
-      | 6.17 | Early microcode loading (Intel and AMD) | Intel and AMD PCs | step 3b |
-      | 6.18 | Baseline x86-64: boot on an old 64-bit processor (before 2008) | old PC, if available | D-027, R-28 |
-      | 6.19 | Measurements: image size, idle memory, boot time | every PC tested | D-034 |
-      | 6.20 | Boot and display as a guest of VMware and Hyper‑V (Generation 2), and of VirtualBox | the three hypervisors | D-041 |
+- [x] 6. The checks that need real hardware moved to Phase 10, at the end of the roadmap
+      (the user's choice, 2026-12-09); every step that leaves one adds a row there (D-040)
 
 **Next steps:**
 - [x] Guide and scripts for the build host and the emulator (`docs/development.md`,
@@ -241,7 +218,7 @@ with boot menu, A/B partitions and full hardware support.
 - [x] Size budget, initramfs: 19.1 MiB to 13.3 MiB with zstd level 19; files left in
       place (2026-12-09, D-073)
 - [x] Measure image size and idle memory; recorded in `MEMORY.md` (QEMU, 2026-12-09:
-      slot 480 MB, 81 MiB of RAM, D-038); on real hardware in step 6.19
+      slot 480 MB, 81 MiB of RAM, D-038); on real hardware in Phase 10, check 10.19
 - [x] Regenerate `branding/previews/grub-menu.png` with the English menu texts
       (2026-11-12, Inter 4.1 from the official release, D-046)
 
@@ -453,3 +430,48 @@ ecosystem (R-33, D-033). Requires DA-12.
 - [ ] Security tests: an unpaired or revoked device accesses nothing
 - [ ] Later: tablet as a second screen, shared keyboard and mouse
 
+---
+
+## Phase 10 — Tests on real hardware · `approved`
+
+Goal: everything that QEMU cannot prove, checked on real devices, kept apart from the
+implementation phases so that the physical tests are scheduled together (D-040, the
+user's choice, 2026-12-09). It starts when the implementation phases are done, not
+before.
+
+**Rules:**
+- Every step of another phase that leaves something to check on real hardware adds a row
+  to the table below (check, hardware, origin) and says so in its own entry; that step is
+  closed when its QEMU checks pass.
+- The same image is tested on every device, and the result of each row is written in
+  `MEMORY.md` next to the decision it checks.
+- Checks for other platforms (phones, Phase 7) are added here when their phase defines
+  them.
+
+**Steps:**
+- [ ] 1. **Desktop PCs session** (the checks that QEMU cannot do, done together on real
+      PCs):
+
+      | # | Check | Hardware | From |
+      |---|---|---|---|
+      | 10.1 | UEFI boot from the PC's own firmware, GRUB menu and automatic slot choice | any UEFI PC | D-026 |
+      | 10.2 | BIOS boot with the same image | PC with legacy BIOS (or CSM) | step 4e, R-26 |
+      | 10.3 | Dual boot: Windows found by GRUB and bootable from the menu (UEFI, and from BIOS with Windows on a second disk), theme on the PC's own screen | PC with Windows | step 5b, D-060, D-074 |
+      | 10.4 | Encrypted data partition: creation, unlocking with password and recovery key, without TPM | PC without TPM | steps 4a, 4d, R-27 |
+      | 10.5 | TPM as an extra unlock method | PC with TPM 2.0 | Phase 8, D-058 |
+      | 10.6 | A/B update and automatic rollback, EFI partition check after a power cut | any PC | D-026, D-038 |
+      | 10.7 | Graphics: Intel (i915/xe), AMD (amdgpu/radeon), NVIDIA (nouveau), screen from the first moment, laptop brightness | PCs with each GPU | D-025 |
+      | 10.8 | Intel audio with SOF: speakers, headphones, microphones | Intel laptop, 11th generation or later | step 3a, D-039 |
+      | 10.9 | AMD audio: does the laptop need SOF firmware (not available today)? | recent AMD laptop | D-039 |
+      | 10.10 | HD Audio and HDMI/DisplayPort audio on desktops | desktop PC | D-025 |
+      | 10.11 | Wi‑Fi (Intel, Realtek, MediaTek, Atheros, Broadcom) and regulatory database: connection with `nmcli` | PCs/adapters available | D-025, D-061 |
+      | 10.12 | Bluetooth: pairing a keyboard/mouse and headphones (`bluetoothctl`), audio to the headphones | PCs/adapters available | D-025, D-061 |
+      | 10.13 | Wired network (Intel, Realtek, USB adapters) | PCs/adapters available | D-025, D-061 |
+      | 10.14 | Input: keyboard, I2C touchpad and touchscreen (DesignWare I2C, GPIO interrupts), laptop buttons, USB devices, USB 4/Thunderbolt | Intel and AMD laptops | D-025, D-041 |
+      | 10.15 | Laptop platform: battery, AC adapter, buttons, fans, temperatures, CPU frequency | laptop | D-025 |
+      | 10.16 | Disks: NVMe, SATA, USB sticks, SD card reader, NTFS and exFAT partitions | PCs available | D-025 |
+      | 10.17 | Early microcode loading (Intel and AMD) | Intel and AMD PCs | step 3b |
+      | 10.18 | Baseline x86-64: boot on an old 64-bit processor (before 2008) | old PC, if available | D-027, R-28 |
+      | 10.19 | Measurements: image size, idle memory, boot time | every PC tested | D-034 |
+      | 10.20 | Boot and display as a guest of VMware and Hyper‑V (Generation 2), and of VirtualBox | the three hypervisors | D-041 |
+      | 10.21 | Mobile data: internet shared by a phone over USB; a USB or built-in modem, if available | phone, modem | D-061 |

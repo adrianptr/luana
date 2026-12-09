@@ -657,7 +657,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   on 2026-11-12, then the GRUB packages, D-048, and the NVIDIA firmware, D-071, left);
   whole disk image 8.7 GiB (A and B slots, EFI partition, free space for the data
   partition); idle memory in use 81 MiB out of 2 GiB (`free`, after boot, with zram
-  active and empty, D-070). On real hardware: step 6.19.
+  active and empty, D-070). On real hardware: Phase 10, check 10.19.
 - **Checks done:** three builds (low-resources mode), full QEMU test from a new disk:
   first boot (`running`, no failed units, EFI partition checked, data partition
   created), A/B update to B confirmed by `rauc-mark-good`, boot of B interrupted by a
@@ -710,16 +710,17 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   links, no `.ldc` or ARM files); image boots in QEMU (`running`, no failed units) with
   the firmware in `/lib/firmware/intel`; system 627 MB in the slot (610 MB before),
   idle memory unchanged (about 76 MB). Real
-  check on an Intel laptop in the hardware test session (ROADMAP step 6.8, D-040; QEMU
+  check on an Intel laptop in the hardware test session (ROADMAP Phase 10, check 10.8, D-040; QEMU
   has no audio DSP).
 
 ### D-040 — Real hardware checks in one test session · `requirement` (2026-11-12)
 - **What (user's request):** the checks that need real PCs (QEMU cannot do them: audio
   DSP, Wi‑Fi, Bluetooth, GPUs, laptop platform, BIOS and Windows dual boot, TPM…) are
-  not done step by step: they are gathered in a list, step 6 of Phase 1 in
-  `ROADMAP.md`, and done all together in one session, after steps 3b–5b.
+  not done step by step: they are gathered in a list, Phase 10 in `ROADMAP.md` (a phase
+  of its own at the end of the roadmap, the user's choice of 2026-12-09, so the real
+  tests stay apart from the implementation), and done all together in one session.
 - **How to apply:** every step that leaves something to check on real hardware adds a
-  row to the step 6 table (check, hardware needed, originating step or decision) and
+  row to the Phase 10 table (check, hardware needed, originating step or decision) and
   says so in its own entry; the step itself is closed when its QEMU checks pass.
 - **Why:** fewer sessions on physical machines, the same image tested on all of them,
   and a single place to see what is still unproven.
@@ -757,7 +758,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   LPSS) in the image; system 629 MB, idle memory about 76 MB after a normal boot
   (104 MB right after the first boot, which creates and encrypts the data partition).
   Touchpads, buttons and VMware/Hyper‑V are checked in the hardware test
-  session (ROADMAP step 6.14 and 6.20, D-040).
+  session (ROADMAP Phase 10, checks 10.14 and 10.20, D-040).
 - **Discarded alternatives:** raising `KCONF_AUDIT_LEVEL` of linux-yocto (it reports
   many options of yocto-kernel-cache that are not ours, and only as warnings); a
   separate script to run by hand (it would be forgotten, like the dependency check).
@@ -819,7 +820,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Checks done (QEMU):** boot through the initramfs ("Switching root" at about 2 s),
   system `running`, no failed units; A/B update and rollback. In a virtual machine the
   kernel skips microcode updates (the hypervisor handles them): the real check is in
-  the hardware test session (ROADMAP step 6.17, D-040).
+  the hardware test session (ROADMAP Phase 10, check 10.17, D-040).
 
 ### D-044 — Persistent /etc overlay, data partition handled by the initramfs (step 4c.2) · `confirmed` (the user's approval, 2026-12-08)
 - **Data partition in the initramfs:** `/etc` is needed before the system starts, so
@@ -1464,7 +1465,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Updates** rewrite `core.img` and `boot.img` when they change, in the other half of
   `bios_grub` (D-069).
 - **Still open:** real BIOS and CSM firmwares in the
-  hardware session (step 6.2): some old BIOSes boot a GPT disk only if the protective
+  hardware session (Phase 10, check 10.2): some old BIOSes boot a GPT disk only if the protective
   MBR entry is marked active.
 - **Checks done (QEMU, 2026-11-14, window visible):** new disk from SeaBIOS: no EFI
   firmware (`/sys/firmware/efi` missing), GRUB menu without the UEFI entry, slot A from
@@ -1541,11 +1542,11 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
     unattended answer file on a GPT disk (EFI, MSR, NTFS), attached with
     `--with-disk` (qcow2 accepted, format read with `qemu-img info`). GRUB showed the
     "Windows" entry next to the two Luana slots; choosing it started Windows up to the
-    sign-in screen. Not tested: the same on real hardware (step 6.3).
+    sign-in screen. Not tested: the same on real hardware (Phase 10, check 10.3).
 
 ### D-061 — Hardware services: NetworkManager, ModemManager, BlueZ, PipeWire (step 3c) · `confirmed` (the user's approval, 2026-11-22)
 - **What (the user's request: the hardware side complete before the hardware
-  session, step 6):** the services that make network, Bluetooth and audio usable,
+  session, now Phase 10):** the services that make network, Bluetooth and audio usable,
   in `packagegroup-luana-services` (`meta-luana`, shared with mobile); their
   build options in the distribution configuration, trimmed to what is used.
   - **Network: NetworkManager** for wired, Wi‑Fi and mobile networks, with
@@ -1610,7 +1611,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   for a user in the `audio` group, PipeWire and WirePlumber start, `wpctl` lists the
   HD Audio card and a 440 Hz tone from `speaker-test` reaches the WAV file on both
   channels. The test found two faults, fixed: the `alsa-utils-speaker-test` package
-  name and the user units never enabled. Real hardware in step 6 (6.8–6.13, 6.21).
+  name and the user units never enabled. Real hardware in Phase 10 (10.8–10.13, 10.21).
 - **Still open, outside this step:** udev in the initramfs prints "Failed to flush
   ACLs: Operation not supported" for the sound card and the optical drive at every
   boot; harmless today (no user session in the initramfs, the system's udev sets the
@@ -1981,7 +1982,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Measured (2026-12-09):** system slot (erofs, lz4hc) from 522 MB to 480 MB, 42 MB less;
   `/usr/lib/firmware/nvidia` is 70 MB in the image. QEMU boot to `running`, no failed
   units.
-- **Not tested:** a real NVIDIA card (hardware session, step 6.7): QEMU has none. If a
+- **Not tested:** a real NVIDIA card (hardware session, Phase 10, check 10.7): QEMU has none. If a
   card fails to start with 570.144, the bbappend is the first place to look.
 - **Discarded alternatives:** dropping the 570.144 files and keeping 535.113.01 (older,
   and the one the kernel does not prefer); dropping the firmware of Turing and
@@ -2064,7 +2065,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   menu showed "Luana (copy A)" and "(copy B)" without a countdown: the three boot
   attempts of D-058, as designed.
 - **Not tested:** Windows XP (it has no `/bootmgr`; not supported); a Windows 7 or older
-  disk (no NVMe driver in the guest, a QEMU limit); a real PC (step 6.2 and 6.3).
+  disk (no NVMe driver in the guest, a QEMU limit); a real PC (Phase 10, checks 10.2 and 10.3).
 - **Discarded alternatives:** `os-prober` (D-060: a package run as root, stale entries);
   chainloading every disk's MBR with no check (it would add an entry for disks that hold
   no system); an entry for NTLDR (Windows XP, not a supported system).
@@ -2150,7 +2151,7 @@ bundle, not the full disk image), uses other GRUB entries and the state in `grub
 and the automatic rollback is the safety net of every installed PC. Errors found only
 this way: `/efi` not mounted in slot B, the bundle missing its `ext4` image,
 `true`/`false` against RAUC's `1`/`0` in `grubenv` (D-026). Checks that need real
-hardware go to the hardware test session (D-040).
+hardware go to Phase 10 of the roadmap (D-040).
 
 **Asynchronous code (the user's preference, 2026-12-08, D-053):** the project's
 JavaScript waits with error-first callbacks, `(error, result) => { … }`, not with
