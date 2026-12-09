@@ -1,0 +1,15 @@
+[package]
+name = "permissions"
+version = "0.1.0"
+description = "Permission ids, states, transitions and the check of a request (docs/permissions.md)"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+operations = { path = "../operations" }
+serde_json = "1"
+
+[lints]
+workspace = true

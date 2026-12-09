@@ -2253,6 +2253,9 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Code:** `crates/operations` holds the catalog (`CATALOG`), `check_call` (the checks in the
   order of section 1, with `deny` refused first), the rate limiter, the password gate and the
   audit entry; a test reads the tables of the document and compares them with the code.
+- **Permissions code:** `crates/permissions` holds the ids and scopes of `docs/permissions.md`
+  (`Permission::parse`, `covers`), the states and transitions, the decision of a request and
+  the store file (atomic write; a damaged file is an error and the broker then refuses).
 - **Why:** a closed list can be reviewed, tested row by row and logged; nothing an app or a
   user can write adds a privilege.
 - **Discarded alternatives:** a configuration file of operations (editable, so not fixed);

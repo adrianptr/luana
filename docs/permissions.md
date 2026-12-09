@@ -93,6 +93,9 @@ The scope of `network` is a host name, optionally with a port: `api.example.com`
 values `local` (devices on the local network, needed by the ecosystem and by printers) and
 `*` (any host, level `critical`, shown as "Network: any site").
 
+A scope without a port covers the default port of the scheme only; a scope with a port
+covers that port only. `*.example.com` needs at least two labels after the `*.`.
+
 Rules: names are lowercase and checked after IDNA conversion; IP literals are allowed only
 inside `local` or `*`; the scheme is not part of the scope (`https` and `wss` to the same
 host are one permission); a redirect to another host needs that host's permission.

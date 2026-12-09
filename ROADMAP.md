@@ -245,6 +245,9 @@ is in Phase 10.
       and location, as a fifth state `once` (the user's request, 2026-12-09)
 - [ ] Broker: granted permissions per app, checked at every call; a revocation takes
       effect at once in running apps (D-005, D-065)
+  - [x] Permission logic in `crates/permissions`: ids and scopes, states and transitions,
+        two-refusal rule, decision of a request, store file
+  - [ ] Revocation closing what a running app holds (needs the daemon)
 - [ ] Broker daemon in Rust with authenticated IPC
 - [ ] Per-process sandbox (namespaces + seccomp), deny by default
 - [ ] Basic APIs: filesystem, devices, windows, system services (R-12)
