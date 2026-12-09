@@ -248,6 +248,16 @@ is in Phase 10.
   - [x] Permission logic in `crates/permissions`: ids and scopes, states and transitions,
         two-refusal rule, decision of a request, store file
   - [ ] Revocation closing what a running app holds (needs the daemon)
+- [ ] **Components proven in the Luana image (D-083):** what the Phase 3 crates need to run
+      in our system and be tested there, before the sandbox
+  - [ ] Yocto recipe for the Cargo workspace (`cargo` class, crates fetched with checksums,
+        Rust 1.94.1 as in `rust-toolchain.toml`); `luana-broker` in the image
+  - [ ] systemd units: `luana.slice`, `luana-host.service`, `luana-app@.service` giving each
+        app its `luana-app-<id>.scope`, and the broker service
+  - [ ] Tests run inside the image in QEMU (ptest or a test image), result on the console
+        and checked by `tools/`; a development image with a stand-in app host
+  - [ ] End-to-end check in QEMU: install a `.pak`, start it in its scope, call the broker
+        through the socket, see the audit log
 - [ ] Broker daemon in Rust with authenticated IPC
   - [x] `crates/broker`: Unix socket, caller from `SO_PEERCRED` and the whole cgroup path,
         line-delimited JSON, permission and operation requests, built-in operations

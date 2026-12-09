@@ -2286,6 +2286,18 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   an app; `unsafe` code for `SO_PEERCRED` (rustix gives it safely); an async runtime (one
   decision at a time is the point while a dialog is open).
 
+### D-083 — Components are tested in the Luana image · `confirmed` (the user, 2026-12-09), all phases
+- **What:** a component is finished when it has been proven in the Luana image running in QEMU
+  (and later on hardware, Phase 10), not only on the build host. The host keeps the fast
+  tests of pure logic and `tools/lint.sh`. Every component therefore comes with its Yocto
+  recipe, its systemd unit and its test inside the image. The Rust toolchain of the build
+  host is pinned to the version of the Yocto recipe (1.94.1, `rust-toolchain.toml`), so the
+  same compiler builds and tests it in both places.
+- **Why:** an OS must run on itself; cgroups, sockets, file permissions and namespaces behave
+  as they do only on the target system.
+- **Discarded alternatives:** testing on the development PC only and trusting that the image
+  will behave the same (what was done for the Phase 3 crates until now).
+
 ---
 
 ## 3. Visual style

@@ -1,6 +1,6 @@
 # The Rust toolchain every build host uses, so everyone compiles with the same compiler
 # (tools/setup-host.sh installs rustup; rustup reads this file).
 [toolchain]
-channel = "1.100.1"
+channel = "1.94.1"
 profile = "minimal"
 components = ["rustfmt", "clippy"]

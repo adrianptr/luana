@@ -9,7 +9,7 @@ members = ["crates/*"]
 edition = "2024"
 license = "GPL-3.0-only"
 repository = "https://github.com/adrianptr/luana"
-rust-version = "1.100"
+rust-version = "1.94"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
