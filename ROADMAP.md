@@ -16,7 +16,7 @@ Phases are carried out **one at a time**, in order (D-021).
 | 0 | Foundations and decisions | `in progress` |
 | 1 | Base system: Yocto, kernel, boot | `completed` |
 | 2 | Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork | `proposed` |
-| 3 | Broker, permissions, sandbox and `.pak` packages | `approved` |
+| 3 | Broker, permissions, sandbox and `.pak` packages | `in progress` |
 | 4 | App runtime: web app host, `system` object, `app://`, memory manager, Electron wrapper | `proposed` |
 | 5 | Shell, visual style and system dialogs | `proposed` |
 | 6 | System applications | `proposed` |
@@ -236,12 +236,11 @@ is in Phase 10.
 - [ ] `tools/measure-memory.sh` (PSS per process and per cgroup) and first measurement:
       the test host against an Electron "hello" app on the same machine (D-063)
 
-## Phase 3 — Broker, permissions, sandbox and `.pak` packages · `approved` (2026-12-09)
+## Phase 3 — Broker, permissions, sandbox and `.pak` packages · `in progress`
 
-- [ ] Specification of the permission model (`docs/permissions.md`, D-065): entries by
-      area and scope, mapping of the `system`, Node.js and Electron APIs to them,
-      first-launch grant, deselection, revocation, two-refusal rule, system apps
-      signed by the project
+- [x] Specification of the permission model (`docs/permissions.md`, D-065, D-077): written
+      as version 0 on 2026-12-09; waiting for the user's review and the six open points
+      of its section 13
 - [ ] Broker: granted permissions per app, checked at every call; a revocation takes
       effect at once in running apps (D-005, D-065)
 - [ ] Broker daemon in Rust with authenticated IPC

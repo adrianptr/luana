@@ -2116,6 +2116,30 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   server to secure); a transport welded to the local network (to redo the protocol
   when external networks come).
 
+### D-077 — Specification of the permission model, version 0 · `proposed` (2026-12-09), the first step of Phase 3
+- **What:** `docs/permissions.md` turns D-005 and D-065 into a specification:
+  - **catalog** of 18 permissions (files read and write by place, network by host, run
+    programs, camera, microphone, location, clipboard read and write, notifications,
+    background, USB, Bluetooth, handoff, share, web views, native code, root), each with
+    label, scope, level (normal, sensitive, critical) and the APIs it covers;
+  - **declared, granted, in force:** the manifest is an upper bound, the user grants,
+    the broker enforces; four states per permission (`unasked`, `granted`, `denied`,
+    `blocked`) with the two-refusal rule of D-065, the first deselection counting as the
+    first refusal;
+  - **enforcement:** the caller is identified by the kernel and mapped to its app through
+    the cgroup; files and devices are opened by the broker, which hands over the descriptor
+    (no check-then-use gap); a revocation closes what was opened with the permission;
+  - **root:** the permission only allows asking; every operation is confirmed again and
+    never remembered;
+  - what the dialogs and Settings must show, system apps, the store, the audit log and the
+    `PermissionDenied` error fields.
+- **Why:** the model has to be written down before the broker, the app host and the
+  dialogs are built on it; the three phases that follow all depend on it.
+- **Open points for the user** (section 13 of the document): required permissions, a
+  grant "only this time", clipboard split, delete with write, several users, how long the
+  audit log is kept.
+- **Discarded alternatives:** none beyond those of D-065.
+
 ---
 
 ## 3. Visual style
