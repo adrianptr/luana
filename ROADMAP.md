@@ -249,6 +249,14 @@ is in Phase 10.
         two-refusal rule, decision of a request, store file
   - [ ] Revocation closing what a running app holds (needs the daemon)
 - [ ] Broker daemon in Rust with authenticated IPC
+  - [x] `crates/broker`: Unix socket, caller from `SO_PEERCRED` and the whole cgroup path,
+        line-delimited JSON, permission and operation requests, built-in operations
+        (`set-security-level`, `set-app-permission`, `remove-app`), audit log with rotation,
+        refusal when the store is damaged; `luana-broker` binary with no dialogs yet
+  - [ ] Descriptor passing (`SCM_RIGHTS`) for files and devices, and the systemd units and
+        control groups that give each app its `luana-app-<id>.scope`
+  - [ ] Installation through the broker (`install-package` with a descriptor) and the
+        executors of the operations that need helper programs
 - [ ] Per-process sandbox (namespaces + seccomp), deny by default
 - [ ] Basic APIs: filesystem, devices, windows, system services (R-12)
 - [ ] System operations, no root for anyone (R-13, R-47, D-080): `docs/operations.md`

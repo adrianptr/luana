@@ -1,0 +1,17 @@
+[package]
+name = "testutil"
+version = "0.1.0"
+description = "Builders of .pak packages for tests (not shipped)"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+crc32fast = "1.5.6"
+ed25519-dalek = "2"
+pak = { path = "../pak" }
+
+[lints]
+workspace = true

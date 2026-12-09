@@ -176,6 +176,12 @@ state. An update never changes the state of a permission it still declares.
 1. **Identification.** The broker listens on a Unix socket; the kernel reports the
    caller's process (`SO_PEERCRED`), the broker maps it to the app id through the app's
    cgroup (D-063), so a process cannot claim to be another app.
+   The wire format is one JSON object per line: `{"id", "method", "params"}` answered by
+   `{"id", "result"}` or `{"id", "error": {"name", …}}` (`PermissionDenied`,
+   `OperationError`, `BadRequest`, `Unauthorized`, `UnknownApp`, `Unavailable`). Only the
+   app host may name an app in `params` and report a user gesture; an app that does is
+   ignored, and a process whose control group is not exactly `/luana.slice/luana-app-<id>.scope`
+   or `/luana.slice/luana-host.service` is a stranger.
 2. **Decision.** For each request the broker finds the permission the API needs (section 7)
    and the scope of the request, and allows it only if the state is `granted` and the scope
    is inside the granted one. No match means refusal.

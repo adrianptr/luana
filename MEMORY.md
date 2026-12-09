@@ -2264,6 +2264,28 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Open points:** section 9 of the document (password when none is set, power operations
   from apps, `set-network-enabled`, later additions).
 
+### D-082 — Broker implementation, version 0 · `confirmed` (the user approved the step, 2026-12-09), Phase 3
+- **What:** `crates/broker` (library and `luana-broker`), single-threaded, one JSON request per
+  line on a Unix socket open to every local process (the kernel says who calls, the mode
+  grants nothing).
+  - **Identity:** `SO_PEERCRED` pid, then `/proc/<pid>/cgroup`; the whole path must be
+    `/luana.slice/luana-app-<id>.scope` (an app) or `/luana.slice/luana-host.service` (the app
+    host); anything else, sub-groups included, is a stranger and is refused.
+  - **Gestures:** only the host may name an app and report a user gesture, because the
+    gesture is checked by WebKit in the host (D-049); an app that sends the same fields is
+    ignored.
+  - **Built in:** `set-security-level`, `set-app-permission`, `remove-app`; the other
+    operations go to an executor that is supplied (helpers come later).
+  - **Fail closed:** a damaged permission store makes every call `Unavailable`; a damaged
+    security level file means `high`; with no dialogs yet every confirmation is refused.
+  - **Audit:** operations (names of arguments only), changes of sensitive and critical
+    permissions and every change of the level; 5 files of 10 MiB; `fsync` per line.
+- **Why:** the same checks the documents describe, in code that can be tested without a
+  display, a root helper or a socket.
+- **Discarded alternatives:** trusting a name sent in the message; accepting `userAction` from
+  an app; `unsafe` code for `SO_PEERCRED` (rustix gives it safely); an async runtime (one
+  decision at a time is the point while a dialog is open).
+
 ---
 
 ## 3. Visual style
