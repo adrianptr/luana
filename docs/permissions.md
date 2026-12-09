@@ -6,8 +6,9 @@ and it is the contract between the broker (Phase 3), the runtime (Phase 4), the 
 (Phase 5) and the Settings page (Phase 6).
 
 **Status:** version 0, approved by the user on 2026-12-09 (D-077), with the answers to the
-points of section 13. The grant "only this time" is not in version 0, but it is planned
-(section 13, point 2).
+points of section 13; changed the same day for R-47 (no root, section 8) and R-46 (security
+levels, `docs/security-levels.md`). The grant "only this time" is not in version 0, but it
+is planned (section 13, point 2).
 
 ## 1. Principles
 
@@ -62,7 +63,7 @@ any API uses it.
 | `devices.share` | Send to your other devices | none | sensitive | files and links to the user's devices (D-033) |
 | `webview` | Show web pages | none | normal | web views with no `system` object (D-049) |
 | `native-code` | Native code | none | critical | loading `.node` modules (D-064) |
-| `root` | Privileged operations | none | critical | requests to the broker for root work (D-005); see 8 |
+| `operations` | System operation: *name* | an operation of the catalog (section 8) | critical | asking the broker to perform that operation (D-080) |
 
 Levels only change how the dialogs and Settings show the permission (a warning for
 `critical`, section 9); they never change how the broker checks it.
@@ -218,20 +219,35 @@ mapping:
 | `system.services` continuity (`handoff`, `share`) | `devices.handoff`, `devices.share` |
 | creating a web view | `webview` |
 | loading a `.node` module of a third party | `native-code` |
-| `system.root` | `root` |
+| `system.operations` | `operations:<name>` |
 | `system.shell` | none: exists only for system apps (section 10) |
 | `system.storage`, `system.windows`, `system.dialogs`, `system.ui` | none |
 
 The permission requests WebKit raises itself (`permission-request` of the web view,
 D-055) are answered by the host with the table above, never by WebKit's own dialog.
 
-## 8. Root
+## 8. System operations (no root)
 
-`system.root` never gives a root shell (D-005): the app asks for **one named operation**,
-the broker shows a system confirmation dialog describing it, and then performs it. The
-permission `root` only allows the app to ask; every single operation is confirmed again, is
-never remembered and never accepted by a previous grant. The dialog shows who asks, what is
-done and what it affects.
+Nobody has root, neither the user nor an app (R-47, D-080): there is no root login, no `su`,
+no `sudo`, no setuid program. What needs privileges is done by the broker as a **named
+operation** from a **fixed catalog**, written in the broker's code and not in any file an app
+or a user can change. An operation that is not in the catalog does not exist, so an app can
+neither ask for it nor be given it.
+
+Each operation has: a name; its arguments, with the checks on them; who may ask for it
+(system apps only, or any app that holds the permission); and a policy:
+
+| Policy | What happens |
+|---|---|
+| `deny` | refused for every caller (kept in the catalog to say it exists and is not allowed) |
+| `allow` | done if the caller holds `operations:<name>` |
+| `confirm` | a system dialog describes what will be done and to what; for the sensitive ones the user types the password; the answer is never remembered and never covers a later call |
+
+An app calls `system.operations.request(name, arguments)`; the permission `operations:<name>`
+is declared and granted like every other, and it only allows asking: the policy of the
+operation decides the rest. The Settings app and the other system apps change the system
+with the same operations, never by another way. The catalog is specified in
+`docs/operations.md` (Phase 3).
 
 ## 9. What the user sees
 
@@ -259,8 +275,9 @@ the dialog, and the broker sets them `granted` at installation. Rules that still
   needs them (the list of these is fixed by the project, not by the app);
 - the declared list is still an upper bound: a system app cannot use what it did not declare;
 - `system.shell` exists only for them, and the right comes from the **signature alone**: a
-  folder or an unsigned `.pak` is always a third-party app (D-068);
-- their privileged operations go through the broker and the audit log like any other.
+  folder or an unsigned `.pak` is always a third-party app (D-068), whatever the security
+  level (`docs/security-levels.md`);
+- their system operations go through the broker's catalog and the audit log like any other.
 
 ## 11. Storage and audit
 
@@ -271,9 +288,9 @@ of the system and of the app; it is deleted with the app. An app reinstalled wit
 id and the same key starts from its old record only if the user kept the app's data when
 removing it.
 
-**Audit log.** Append-only, owned by the broker, rotated by size. It records: every `root`
-request and its outcome; every grant, revocation and refusal of a permission of level
-`sensitive` or `critical`; every app installed, updated or removed with the key that signed
+**Audit log.** Append-only, owned by the broker, rotated by size. It records: every system
+operation and its outcome, allowed or refused; every grant, revocation and refusal of a
+permission of level `sensitive` or `critical`; every app installed, updated or removed with the key that signed
 it; every refused call that looks like an attack (an app asking for a namespace it did not
 declare). It does not record every allowed call: the volume would make the log useless.
 Entries carry the time, the app id, the permission and the outcome, never the content of

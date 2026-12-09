@@ -24,7 +24,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 | R-10 | All system dialogs are replaced by predefined dialogs of the system, built with `systemui`. |
 | R-11 | Each application declares in its `package.json` name, metadata and the native APIs it requires, also as an extra security layer; the user then grants them one by one (R-45). |
 | R-12 | Each application has basic system APIs: filesystem, devices, windows, system services. |
-| R-13 | An application can request root access from its `package.json` and/or through dedicated APIs. |
+| R-13 | An application can ask for the operations that need privileges, declared in its `package.json` and requested through dedicated APIs; they are **named operations** performed by the system, never root access (changed on 2026-12-09, R-47, D-080). |
 | R-14 | The system must be **secure**. |
 | R-15 | Main branch of the repository: `main`. |
 | R-16 | **Mobile:** installation by flashing a published image (fastboot package, or zip from the device recovery where one exists); the setup continues on first boot with a graphical interface. |
@@ -57,6 +57,8 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 | R-43 | **Memory: close the gap with Electron.** Web apps must use much less memory than the same app on Electron: one engine shared by all apps, no Node.js, apps in the background frozen and their memory given back; measured, with a budget per app (D-063). |
 | R-44 | **Electron apps without Electron:** existing Electron apps run through a **wrapper component** that re-implements the Electron and Node.js APIs on top of `system.*`, with a porting tool; Node's native modules are emulated too; Luana's own apps do not use it (the user's choice, 2026-12-08, D-064). |
 | R-45 | **Permissions granted by the user:** at an app's first launch the system shows the permissions it asks for (its own, and those behind the Node.js and Electron APIs it uses); the user can deselect each one, and revoke any of them at any time from the system settings (D-065). |
+| R-46 | **Three security levels for apps (the user's requirement, 2026-12-09):** a system setting that applies to `.pak` packages and to folder apps alike. **High:** a signature is mandatory. **Medium:** if the signature is missing or cannot be identified, the user is told and must consent. **Low:** the app runs without a signature and without the user's consent (D-079). |
+| R-47 | **No root for users and applications (the user's requirement, 2026-12-09):** no root privileges exist at user or application level; there are only operations that are allowed and operations that are not (D-080). |
 
 ---
 
@@ -72,11 +74,11 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   - the permissions declared in `package.json` are an **upper bound**: the broker
     grants only those the user approved at the app's first launch, and stops
     granting one as soon as it is revoked (R-45, D-065);
-  - root (R-13) never gives the app a root shell: the broker performs specific
-    privileged operations on its behalf, after confirmation with a system dialog, and
-    records them in the audit log.
+  - nobody gets root, neither the user nor an app (R-47, D-080): the broker performs
+    **named operations** from a fixed catalog on their behalf, each one allowed or
+    refused, and records them in the audit log.
 - **Why:** R-13 and R-14 are in tension; an app with full root would cancel every other
-  protection. Mediation keeps the functionality with a controlled risk.
+  protection. Operations keep the functionality with a controlled risk.
 
 ### D-006 — System dialogs through portals · `confirmed` (2026-11-11)
 - **What:** our own `xdg-desktop-portal` backend and polkit agent show the requests
@@ -409,7 +411,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   | `system.services` | system services (network, notifications, power…) |
   | `system.dialogs` | system dialogs (R-10, D-054) |
   | `system.permissions` | state of the app's permissions, asking again for a denied one (D-065) |
-  | `system.root` | privileged operations mediated by the broker (R-13, D-005) |
+  | `system.operations` | named operations that need privileges, performed by the broker (R-13, D-005, D-080) |
   | `system.shell` | window list, launching apps, notification center: only for the shell and the system apps signed by the project (D-067) |
 - **Security rules:**
   - a namespace exists in the `system` object only if the app declared it in
@@ -2120,7 +2122,8 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **What:** `docs/permissions.md` turns D-005 and D-065 into a specification:
   - **catalog** of 18 permissions (files read and write by place, network by host, run
     programs, camera, microphone, location, clipboard read and write, notifications,
-    background, USB, Bluetooth, handoff, share, web views, native code, root), each with
+    background, USB, Bluetooth, handoff, share, web views, native code, system
+    operations), each with
     label, scope, level (normal, sensitive, critical) and the APIs it covers;
   - **declared, granted, in force:** the manifest is an upper bound, the user grants,
     the broker enforces; four states per permission (`unasked`, `granted`, `denied`,
@@ -2129,8 +2132,8 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   - **enforcement:** the caller is identified by the kernel and mapped to its app through
     the cgroup; files and devices are opened by the broker, which hands over the descriptor
     (no check-then-use gap); a revocation closes what was opened with the permission;
-  - **root:** the permission only allows asking; every operation is confirmed again and
-    never remembered;
+  - **system operations (no root, D-080):** the permission only allows asking for a named
+    operation of the catalog; the operation's own policy decides;
   - what the dialogs and Settings must show, system apps, the store, the audit log and the
     `PermissionDenied` error fields.
 - **Why:** the model has to be written down before the broker, the app host and the
@@ -2154,7 +2157,8 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
     included); sizes never trusted, limits on entries, sizes and compression ratio;
   - **trust:** project keys in the system image make a **system app** (D-065); any other
     valid signature is a third-party app; the app id is **bound to the key** of its first
-    install (D-068); an unsigned `.pak` is refused (developers use folders);
+    install (D-068); what happens to an unsigned or altered package depends on the
+    security level of the system (D-079);
   - **installation** copies the file into a private one before checking it, verifies, runs
     the manifest checks, writes the `.node` files, then renames into place; at launch the
     size and time are compared with the store and a full check is repeated when they
@@ -2171,6 +2175,64 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   (D-052); a tar-based format (no central index, so no direct access to an entry); extracting
   the archive at installation (a second copy, and the app files become writable by the
   extractor's mistakes).
+
+### D-079 — Three security levels for apps · `requirement` (R-46), `confirmed` (the user's requirement, 2026-12-09)
+- **What:** one system setting, the **security level**, decides what the system does with
+  an app whose signature is missing or cannot be verified. It applies the same way to
+  `.pak` packages and to folder apps (D-052, D-068): a folder has no signature, so it is
+  an unsigned app. Specification in `docs/security-levels.md`.
+  | State of the app | High | Medium | Low |
+  |---|---|---|---|
+  | signed by a project key (system app) | runs | runs | runs |
+  | valid signature of another key | runs | runs | runs |
+  | no signature (`.pak` without block, folder) | refused | the user is told and must consent | runs |
+  | signature that does not verify (altered file) | refused | the user is warned strongly and must consent | runs |
+  | id already bound to another key | refused | refused | refused |
+- **Consent (medium):** a system dialog before anything of the app runs (before the
+  permission dialog of D-065); remembered for the app and revocable in Settings; a changed
+  unsigned `.pak` asks again, a folder app does not (it changes all the time in
+  development).
+- **What never depends on the level:** the permission dialog and the permission rules
+  (D-065, D-077); the binding of the id to the key (D-068); the privileges of system apps,
+  which come only from a project signature.
+- **Who changes it:** only Settings (a system app), through a system operation (D-080)
+  confirmed with the user's password; raising it lists the installed apps it would block.
+- **Why:** the user's requirement: the same system serves a careful user (high), the
+  usual desktop (medium) and a developer or a tinkerer (low), and the folder apps of
+  development (D-068) need no developer mode of their own: the level is the switch.
+- **Default:** `medium` (proposed, to confirm).
+- **Discarded alternatives:** a developer mode only for folders (the level covers it, for
+  every kind of app); a per-app trust setting only (the user could not say "I want only
+  signed apps"); refusing unsigned `.pak` always (D-078 as first written).
+
+### D-080 — No root for users and applications: operations, not privileges · `requirement` (R-47), `confirmed` (the user's requirement, 2026-12-09)
+- **What:** no one has root at user or application level. There is no root login, no
+  `su`, no `sudo`, no `pkexec`, no setuid program and no root shell in the system a
+  user or an app can reach. What needs privileges is done by the **broker** as a
+  **named operation** from a **fixed catalog** (written in code, not in a configuration
+  an app or a user can edit); each operation either is allowed for the caller or is not.
+  - **Operation:** a name, its arguments with their checks, who may ask for it (system
+    apps only, or any app with the permission) and its policy: `deny`, `allow` (the
+    permission is enough) or `confirm` (a system dialog describing what will be done,
+    for the sensitive ones with the user's password). An operation that is not in the
+    catalog does not exist.
+  - **API:** `system.operations` (D-029), permission `operations:<name>` in the catalog
+    of `docs/permissions.md`; the Settings app and the other system apps use the same
+    operations, with no way around them.
+  - **Audit:** every operation, allowed or refused, goes to the audit log.
+  - The catalog is specified in `docs/operations.md` (Phase 3).
+- **Development images:** the root login of the development configuration
+  (`kas/dev.yml`, AGENTS.md §5.6) is the only exception: it exists so developers can work
+  on the system and never goes into a release image (Phase 8 checks it). To decide with
+  the user whether it stays once the operations exist.
+- **Why:** an app or a user with root cancels every other protection (R-14); a fixed set of
+  operations can be reviewed, tested and logged one by one.
+- **Not yet in the image:** BusyBox provides `su` and setuid links today; they are removed
+  from the release image (Phase 8). The polkit agent of D-006 answers the authorizations of
+  system services and is not a way to become root (to review in Phase 5).
+- **Discarded alternatives:** root granted to an app with a confirmation (D-005 as first
+  written: an app that gets root can do anything); a `sudo` for the user (one more way to
+  become root for malware running as the user).
 
 ---
 

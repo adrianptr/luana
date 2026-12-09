@@ -4,7 +4,8 @@ Specification of the file an app is published and installed as. It implements D-
 and `.pak` packages), D-066 (`luana-pack`), D-068 (folder apps) and the signature rules
 that D-065 (system apps) relies on.
 
-**Status:** version 0, proposed (D-078). It is a proposal until the user approves it; the
+**Status:** version 0, proposed (D-078); changed on 2026-12-09 for the security levels
+(R-46). It is a proposal until the user approves it; the
 points that need a decision are in section 12.
 
 ## 1. What a `.pak` is
@@ -172,8 +173,11 @@ the first 16 bytes of `SHA-256(public key)`, shown in hexadecimal.
   **refused**, so one app cannot take the place of another and reach its data or its
   permissions. An update must be signed by the same key (key rotation is not in version 0,
   section 12).
-- **No signature, no install.** An unsigned `.pak`, or one whose signature does not
-  verify, is refused. During development one uses a folder (D-068).
+- **Missing or invalid signature: the security level decides** (R-46, D-079,
+  `docs/security-levels.md`). An unsigned `.pak` or a folder app is refused at the high level,
+  needs the user's consent at the medium level and runs at the low level; a `.pak` whose
+  signature does not verify is treated the same way, with a stronger warning. The binding of
+  the id to the key holds at every level.
 
 A signature proves who published the package and that it has not changed; it does not say
 the app is safe. What an app may do is decided by its permissions.
@@ -186,7 +190,8 @@ and leaves nothing behind:
 1. Open the file read-only and **copy it into a private file** of the broker, so the file
    that is checked is the file that is kept (the source can change while it is read).
 2. Parse and check the structure (sections 3 and 4).
-3. Verify the signature (section 5.2) and find the signer (5.4).
+3. Verify the signature (section 5.2), find the signer (5.4) and apply the security level
+   to the result: refuse, ask the user to consent, or go on (`docs/security-levels.md`).
 4. Read `package.json` and run the same manifest checks as `luana-pack`: fields, declared
    permissions (`docs/permissions.md`, section 4), declared network hosts.
 5. Check the binding of the id to the key; for an update, check that the version is not
@@ -283,7 +288,8 @@ are not found unsafe.
 
 The proposal is in brackets:
 
-1. **An unsigned `.pak` is refused**; developers use folders. (Yes, as above.)
+1. ~~An unsigned `.pak` is refused~~ **Decided by the user (R-46):** what happens to an
+   unsigned or altered package depends on the security level (D-079).
 2. **Ed25519 with SHA-256**, one signer. (Yes: small keys, fast, one well tested
    implementation; SHA-256 because it is everywhere, including in hardware.)
 3. **No key rotation in version 0.** A developer who loses a key publishes under a new id.

@@ -61,7 +61,8 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
       copy the keys from `~/.config/luan` to `~/.config/luana` on the other build hosts
 - [x] Governance documents: `AGENTS.md`, `MEMORY.md`, `ROADMAP.md`
 - [x] Architecture decided and approved: system built from source with Yocto, Rust,
-      own compositor, mediated root, immutable A/B updates (D-005…D-022)
+      own compositor, mediated operations without root (D-005, D-080), immutable A/B
+      updates (D-005…D-022)
 - [x] Repository in English: code, documentation and commits (D-037)
 - [x] Code style rule in `AGENTS.md` §7, checks in `tools/lint.sh`, existing code
       reviewed (D-046)
@@ -247,7 +248,12 @@ is in Phase 10.
 - [ ] Broker daemon in Rust with authenticated IPC
 - [ ] Per-process sandbox (namespaces + seccomp), deny by default
 - [ ] Basic APIs: filesystem, devices, windows, system services (R-12)
-- [ ] Mediated root requests with confirmation and audit log (R-13)
+- [ ] System operations, no root for anyone (R-13, R-47, D-080): `docs/operations.md`
+      with the fixed catalog and the policy of each operation; `system.operations`;
+      confirmation and audit log
+- [ ] Security levels (R-46, D-079, `docs/security-levels.md`): setting in the broker store,
+      state of an app, table of the three levels, consent records, change of the level
+      through an operation; tests for every cell of the table, for `.pak` and for folders
 - [ ] `.pak` format (D-052, D-078): reader in place, entry name and size checks,
       signature over the whole file, unsigned folder apps (D-068), `.node`
       files of wrapped Electron apps written at installation; tests with malformed
@@ -345,6 +351,7 @@ compositor.
 - [ ] `system.shell` namespace, only for the system apps signed by the project (D-067)
 - [ ] First-launch permission dialog: entries by area and scope, each one deselectable;
       dialog to ask again after a user action (D-065)
+- [ ] Consent dialog for an app without a valid signature, medium level (D-079)
 - [ ] Library of predefined system dialogs (R-10), built with `systemui`, opened as
       views of the running dialog service (D-054)
 - [ ] `xdg-desktop-portal` backend and polkit agent with system dialogs (D-006)
@@ -356,6 +363,8 @@ compositor.
 
 All system apps are web apps built with `systemui` (R-34, R-37).
 
+- [ ] Settings: security level (high, medium, low, with the list of apps a higher level
+      would block) and, on each app's page, the consent for an unverified app (D-079)
 - [ ] Settings (network, Bluetooth, audio, display); app permissions page: every
       permission of every app, revocable and grantable at any time (D-065)
 - [ ] File manager
@@ -383,6 +392,8 @@ All system apps are web apps built with `systemui` (R-34, R-37).
 
 ## Phase 8 — Installation, setup, updates and release images · `proposed`
 
+- [ ] Release images without root: no root login, no `su`, no setuid programs (BusyBox
+      links included), checked by a test of the image (R-47, D-080)
 - [ ] Desktop installation image: hybrid `.iso` (USB and DVD, UEFI and BIOS) made with
       `xorriso`, boots straight into the wizard (a web app on the same host and
       engine), no live mode (D-010, D-056, R-19); tested in QEMU (UEFI and BIOS) and
