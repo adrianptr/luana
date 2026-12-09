@@ -19,7 +19,9 @@ implements R-13, R-47 and D-080, and completes section 8 of `docs/permissions.md
    the checked arguments, without a shell.
 4. **Every call is checked in this order:** the operation exists; the caller may ask for it
    (section 2); the caller holds `operations:<name>`; the arguments are valid (section 4);
-   the policy allows it (section 3). The first check that fails refuses the call.
+   the policy and the limits allow it (section 3). The first check that fails refuses the
+   call; a `deny` operation is refused right after the first check, since nobody can hold a
+   permission for it.
 5. **Every call is logged**, allowed or refused (section 7).
 
 ## 2. Who may ask

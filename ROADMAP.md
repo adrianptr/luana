@@ -253,7 +253,8 @@ is in Phase 10.
       confirmation and audit log
   - [x] Specification `docs/operations.md` version 0 written (2026-12-09); waiting for the
         user's review and its section 9
-  - [ ] Catalog as code in the broker, with a test for every row
+  - [x] Catalog as code (`crates/operations`) with the checks of a call, rate limits, audit
+        entry and a test that keeps the table in the document and the code identical
   - [ ] `system.operations` API, confirmation through the portal, audit log
 - [ ] Security levels (R-46, D-079, `docs/security-levels.md`): setting in the broker store,
       state of an app, table of the three levels, consent records, change of the level

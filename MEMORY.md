@@ -2250,6 +2250,9 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   app with `operations:<name>`), the policies `allow`, `confirm`, `confirm+pw` and `deny`,
   typed arguments with checks (no paths, no command lines, no shell), the errors
   (`PermissionDenied`, `OperationError` with its reasons), rate limits and the audit entry.
+- **Code:** `crates/operations` holds the catalog (`CATALOG`), `check_call` (the checks in the
+  order of section 1, with `deny` refused first), the rate limiter, the password gate and the
+  audit entry; a test reads the tables of the document and compares them with the code.
 - **Why:** a closed list can be reviewed, tested row by row and logged; nothing an app or a
   user can write adds a privilege.
 - **Discarded alternatives:** a configuration file of operations (editable, so not fixed);
