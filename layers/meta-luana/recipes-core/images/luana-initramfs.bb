@@ -32,6 +32,11 @@ NO_RECOMMENDATIONS = "1"
 IMAGE_FEATURES = ""
 IMAGE_LINGUAS = ""
 IMAGE_FSTYPES = "cpio.zst"
+# zstd level 19 instead of OE's 3: 19.1 to 13.5 MiB, and the initramfs is stored in both
+# slots' unified kernel images and in the BIOS boot files (D-073). The kernel unpacks it
+# with the same speed (the level only changes the time to compress, and a window of
+# 8 MiB, small beside the 52 MB the unpacked initramfs takes).
+ZSTD_COMPRESSION_LEVEL = "19"
 IMAGE_NAME_SUFFIX = ""
 IMAGE_ROOTFS_SIZE = "8192"
 IMAGE_ROOTFS_EXTRA_SPACE = "0"

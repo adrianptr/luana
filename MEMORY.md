@@ -795,7 +795,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   the `/etc` overlay (D-044) and switches to it. Packages: `systemd`, `udev`, udev
   rules, `mount`, `fsck`, `e2fsck`, `os-release`, BusyBox, without recommendations;
   systemd's hard dependencies (PAM, D-Bus, OpenSSL, kbd, cryptsetup libraries…) come
-  along. `cpio.zst`: about 19 MB — to be slimmed in the size budget.
+  along. `cpio.zst`: 13.3 MiB, with zstd level 19 (D-073).
 - **Microcode** (`luana-microcode`, in `meta-luana-desktop`): builds
   `microcode.cpio`, an uncompressed archive with `kernel/x86/microcode/GenuineIntel.bin`
   (all of `intel-ucode/` from Intel's official release `microcode-20261110`, pinned to
@@ -1991,7 +1991,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   picture on nouveau); a package split by chip family (a recipe to keep up to date for
   a few MB more).
 
-### D-072 — Vulnerability monitoring: sbom-cve-check on request, a process for the rest · `confirmed` (the tool, 2026-12-09), `proposed` (the process)
+### D-072 — Vulnerability monitoring: sbom-cve-check on request, a process for the rest · `confirmed` (the tool and the process, 2026-12-09)
 - **What (confirmed, the user's choice):** `tools/build.sh --cve-check` adds
   `kas/cve-check.yml`: the `sbom-cve-check` fragment of OpenEmbedded Core (Yocto 6.0), which
   compares the SBOM of the image with the NVD and CVE List databases and writes
@@ -2004,7 +2004,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   one the Yocto project itself maintains, it works on the SBOM that the build already
   produces, and it adds nothing to the image. On request and not in every build because
   of the size and time (the build host has 43 GB of free disk space at this point).
-- **Process (proposed, awaiting approval):**
+- **Process (confirmed):**
   1. Run the report before every release image and at least once a month; keep the
      `.cve.txt` of each release with the release notes.
   2. Every CVE found gets one of three answers, written down: **fixed** (the recipe is
@@ -2025,6 +2025,27 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Checks done:** BitBake parses the fragment (`IMAGE_CLASSES` has `sbom-cve-check`,
   three reports exported, databases in `build/cve-databases`); `tools/lint.sh` passes.
   **Not run:** the first report, that is the 8 GB download, waits for the user to ask.
+
+### D-073 — Initramfs size: zstd level 19, nothing removed · `confirmed` (the user's approval of the size budget, 2026-12-09)
+- **What:** `luana-initramfs` is compressed with zstd level 19 (`ZSTD_COMPRESSION_LEVEL`,
+  OpenEmbedded's default is 3): **19.1 MiB to 13.3 MiB**. The initramfs is 52 MB unpacked
+  and is stored three times on the EFI partition: in the UKI of each slot and in the BIOS
+  boot files (D-048).
+- **Why:** the saving is free: the kernel decompresses with the same code at any level;
+  on the build host 110 ms (level 3) against 142 ms (level 19), nothing beside the
+  5.5 s of the initrd, which are the dm-verity and encrypted data work (D-044, D-047,
+  D-058). The only costs are the build time of this one file and a decompression window
+  of 8 MiB.
+- **Measured (QEMU, 2026-12-09, 2 GiB):** `running`, no failed units; kernel 0.76 s, initrd
+  5.6 s, userspace 1.7 s.
+- **Discarded alternatives:** removing from the initramfs what the boot never runs (the PAM
+  modules of systemd, the NSS libraries, `systemd-resolved`, `systemd-logind`): 1.3 MiB
+  more after compression, with the risk of breaking a unit that needs one of them in
+  silence; xz (a few percent smaller, but about ten times slower to unpack on the old PCs
+  of baseline x86-64, D-027); slimming systemd's dependencies by rebuilding it without
+  PAM or D-Bus (a patch to carry at every update, for the same 1.3 MiB).
+- **Also unchanged:** console fonts and keymaps (2.4 MB unpacked) stay: the password of the
+  data partition is typed in the initramfs, with the user's keyboard layout.
 
 ---
 

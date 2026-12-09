@@ -231,7 +231,7 @@ with boot menu, A/B partitions and full hardware support.
         fragment is parsed by BitBake (2026-12-09)
   - [ ] First report: needs the download of the CVE databases (about 8 GB), when the user
         decides
-  - [ ] Approval of the process written in D-072 (cadence, answers per CVE, manual sources)
+  - [x] Process written in D-072 approved (2026-12-09)
 - [x] Remove from the slot the unused GRUB packages: `grub-efi`, `grub-bootconf`,
       `grub-common`, about 25 MB (2026-12-08, D-048); full QEMU test passed
 - [x] Update GRUB, `grub.cfg`, the theme and GRUB's BIOS code (`boot.img`, `core.img`)
@@ -239,8 +239,8 @@ with boot menu, A/B partitions and full hardware support.
       `bios_grub` (2026-12-08, D-069)
 - [x] Size budget: NVIDIA firmware kept to the GSP version the kernel loads, slot from
       522 MB to 480 MB (2026-12-09, D-071)
-- [ ] Size budget, initramfs: 18.9 MB compressed because of systemd's hard dependencies
-      (D-043)
+- [x] Size budget, initramfs: 19.1 MiB to 13.3 MiB with zstd level 19; files left in
+      place (2026-12-09, D-073)
 - [x] Measure image size and idle memory; recorded in `MEMORY.md` (QEMU, 2026-12-09:
       slot 480 MB, 81 MiB of RAM, D-038); on real hardware in step 6.19
 - [x] Regenerate `branding/previews/grub-menu.png` with the English menu texts
