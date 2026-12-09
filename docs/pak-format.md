@@ -85,6 +85,7 @@ format):
 | total uncompressed size | 4 GiB |
 | compression ratio of one deflated entry | 100 to 1, checked while decompressing |
 | total compression ratio | 50 to 1 |
+| ratio checks | skipped for entries up to 64 KiB and archives up to 1 MiB uncompressed |
 
 The declared sizes are **never trusted**: decompression stops as soon as it would go past the
 declared uncompressed size, or past the limits, and the size produced must equal the declared
@@ -119,7 +120,7 @@ are tolerated and ignored; they carry nothing the system uses.
 ### 5.1 The signing block
 
 ```
-size of block, u64        (everything after this field, up to and including the next one)
+size of block, u64        (everything after this field, magic included: the block is size + 8)
 repeated:  length of the pair, u64 | id, u32 | value, (length - 4) bytes
 size of block, u64        (the same number)
 magic, 16 bytes           "LUANA PAK SIG 01"

@@ -1,0 +1,22 @@
+# Rust workspace of Luana (D-013, D-079): the libraries and programs written in Rust.
+# Every member follows the Rust API Guidelines and passes `cargo fmt` and `cargo clippy`
+# (AGENTS.md §7, tools/lint.sh).
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2024"
+license = "GPL-3.0-only"
+repository = "https://github.com/adrianptr/luana"
+rust-version = "1.100"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"

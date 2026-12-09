@@ -2146,6 +2146,9 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Discarded alternatives:** none beyond those of D-065.
 
 ### D-078 — `.pak` format specification, version 0 · `proposed` (2026-12-09), Phase 3
+- **Reader:** `crates/pak` (Rust, `unsafe` forbidden, `pread` access, flate2 with the pure-Rust
+  backend, crc32fast) implements sections 3–4 and 9; its tests build hostile archives and
+  flip bytes at random positions. Signature check and installation come next.
 - **What:** `docs/pak-format.md` turns D-052 into a specification:
   - a **ZIP archive** (stored and deflate only, no ZIP64, no data descriptors, no comment)
     read in place, with a **signature block before the central directory** like Android's
@@ -2272,12 +2275,14 @@ luana/
 │   └── meta-device-<name>/  # one layer per phone: kernel, firmware, recovery
 │                            # package (pixel-…, samsung-…, oppo-…)
 ├── kas/          # Yocto build configuration (D-024): versions, layers, machine
+├── Cargo.toml    # Rust workspace; `rust-toolchain.toml` pins the compiler
+├── crates/       # shared Rust libraries (`pak`: reader of `.pak` packages)
 ├── tools/        # development tools (e.g. checking kernel fragments)
 ├── build/        # build output (not versioned)
 ├── sources/      # external repositories fetched by kas (not versioned)
 ├── branding/     # logo and its concept, GRUB theme, generation script, previews
 ├── host/         # app host: WPE views and platform, `system` bridge, `include`,
-│                 # `app://` resolver, `.pak` reader
+│                 # `app://` resolver
 ├── systemui/     # component library (JavaScript classes), `system.ui`
 ├── compat/       # Electron wrapper: main script, `electron`, Node.js, Node-API,
 │                 # native module replacements, `luana-port` (D-064)

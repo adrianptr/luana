@@ -260,9 +260,10 @@ is in Phase 10.
       archives (path traversal, duplicates, zip bombs, mismatched headers)
   - [x] Specification `docs/pak-format.md` version 0 written (2026-12-09); waiting for the
         user's review and the six open points of its section 12
-  - [ ] Rust toolchain on the build host (installed by `tools/setup-host.sh`) and Cargo
+  - [x] Rust toolchain on the build host (installed by `tools/setup-host.sh`) and Cargo
         workspace with the `pak` crate
-  - [ ] Reader: structure, names, limits, in-place access; tests with the hostile corpus
+  - [x] Reader (`crates/pak`): structure, names, limits, in-place access; tests with the
+        hostile corpus and a byte-mutation test
   - [ ] Signature check, installation and the key binding
 - [ ] Security tests with a Rust client: a process does not exceed the granted
       permissions

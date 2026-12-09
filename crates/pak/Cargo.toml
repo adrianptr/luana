@@ -1,0 +1,15 @@
+[package]
+name = "pak"
+version = "0.1.0"
+description = "Reader of Luana .pak packages (docs/pak-format.md)"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+crc32fast = "1.5.6"
+flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
+
+[lints]
+workspace = true

@@ -15,6 +15,7 @@
 #   - what branding/tools/render.py needs: rsvg-convert, Pillow, NumPy, Inter (apt);
 #   - kas (build tool, D-024) and the code style tools of tools/lint.sh (ShellCheck,
 #     ruff, oelint-adv), through pipx, in ~/.local/bin;
+#   - the Rust toolchain through rustup, in ~/.cargo (version pinned by rust-toolchain.toml);
 #   - the development keys to sign updates, in ~/.config/luana/keys (outside the
 #     repository, AGENTS.md §4).
 # Then it checks that every tool works and that the repository sits on a file system
@@ -143,6 +144,16 @@ for tool in kas ruff shellcheck-py oelint-adv; do
     fi
 done
 
+say "Installing the Rust toolchain (rustup)"
+if ! command -v rustup >/dev/null 2>&1 && [ ! -x "$HOME/.cargo/bin/rustup" ]; then
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+        sh -s -- -y --no-modify-path --profile minimal
+fi
+# shellcheck source=/dev/null
+. "$HOME/.cargo/env"
+# Reading rust-toolchain.toml installs the pinned compiler, rustfmt and clippy
+(cd "$repo_dir" && rustup show active-toolchain >/dev/null)
+
 # Ubuntu 24.04 and later restrict unprivileged user namespaces with AppArmor; bitbake
 # uses them to isolate compilation steps from the network.
 userns_restriction=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
@@ -218,6 +229,8 @@ done
 check "Python modules for bitbake and branding (git, jinja2, pexpect, PIL, numpy)" \
     python3 -c "import git, jinja2, pexpect, subunit, PIL, numpy"
 check "en_US.UTF-8 locale" sh -c "locale -a | grep -qi '^en_US\.utf-\?8$'"
+# shellcheck disable=SC2016 # $HOME must expand in the inner shell
+check "cargo, rustfmt and clippy" sh -c '. "$HOME/.cargo/env" && cargo --version && cargo fmt --version && cargo clippy --version'
 check "OVMF UEFI firmware" \
     sh -c "ls /usr/share/OVMF/OVMF_CODE*.fd || ls /usr/share/edk2/ovmf/OVMF_CODE.fd"
 check "Inter font" test -f /usr/share/fonts/opentype/inter/Inter-Regular.otf
