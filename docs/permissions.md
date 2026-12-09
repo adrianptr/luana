@@ -290,8 +290,9 @@ removing it.
 
 **Audit log.** Append-only, owned by the broker, rotated by size. It records: every system
 operation and its outcome, allowed or refused; every grant, revocation and refusal of a
-permission of level `sensitive` or `critical`; every app installed, updated or removed with the key that signed
-it; every refused call that looks like an attack (an app asking for a namespace it did not
+permission of level `sensitive` or `critical`; every app installed, updated or removed with
+the key that signed it, and every change of the security level (`docs/security-levels.md`);
+every refused call that looks like an attack (an app asking for a namespace it did not
 declare). It does not record every allowed call: the volume would make the log useless.
 Entries carry the time, the app id, the permission and the outcome, never the content of
 what was read or sent.
