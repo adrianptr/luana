@@ -1967,6 +1967,27 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   present, `vm.swappiness = 100` and `vm.page-cluster = 0` applied, no failed units;
   `systemctl restart luana-zram` stops and starts it again cleanly.
 
+### D-071 — NVIDIA firmware: only the GSP version the kernel loads · `confirmed` (the plan approved by the user, 2026-12-09)
+- **What:** `linux-firmware_%.bbappend` removes the GSP firmware 535.113.01 of the
+  NVIDIA cards (Turing, Ampere, Ada) from the image and keeps 570.144. The build fails
+  if no 535.113.01 file is found, or if the 570.144 files of Ampere and Turing are
+  missing, so a new `linux-firmware` release cannot undo the saving unnoticed.
+- **Why:** nouveau of Linux 6.18 tries one list of versions per chip, 570.144 first, and
+  goes to 535.113.01 only if the 570.144 files are not there. Every chip family with GSP
+  (Turing, Ampere, Ada, Hopper, Blackwell) lists 570.144, so the older files are never
+  read. They were 62 MB of the 153 MB of NVIDIA firmware in the `linux-firmware`
+  release 20260410.
+- **Measured (2026-12-09):** system slot (erofs, lz4hc) from 522 MB to 480 MB, 42 MB less;
+  `/usr/lib/firmware/nvidia` is 70 MB in the image. QEMU boot to `running`, no failed
+  units.
+- **Not tested:** a real NVIDIA card (hardware session, step 6.7): QEMU has none. If a
+  card fails to start with 570.144, the bbappend is the first place to look.
+- **Discarded alternatives:** dropping the 570.144 files and keeping 535.113.01 (older,
+  and the one the kernel does not prefer); dropping the firmware of Turing and
+  Ampere (a GSP-less fallback exists only for older cards, those PCs would show no
+  picture on nouveau); a package split by chip family (a recipe to keep up to date for
+  a few MB more).
+
 ---
 
 ## 3. Visual style

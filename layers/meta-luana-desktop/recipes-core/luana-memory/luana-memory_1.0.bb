@@ -36,5 +36,5 @@ FILES:${PN} += "\
 # busybox          sh and awk of luana-zram
 # util-linux-*     mkswap, swapon and swapoff (the BusyBox versions are not installed)
 # systemd          systemd-sysctl, which applies the settings
-RDEPENDS:${PN} = "busybox systemd util-linux-mkswap util-linux-swapon util-linux-swapoff"
+RDEPENDS:${PN} = "busybox systemd util-linux-mkswap util-linux-swapoff util-linux-swapon"
 REQUIRED_DISTRO_FEATURES = "systemd"

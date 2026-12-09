@@ -232,9 +232,10 @@ with boot menu, A/B partitions and full hardware support.
 - [x] Update GRUB, `grub.cfg`, the theme and GRUB's BIOS code (`boot.img`, `core.img`)
       with the update bundle, only when they change, new name then swap, two areas in
       `bios_grub` (2026-12-08, D-069)
-- [ ] Size budget: the NVIDIA firmware for nouveau (GSP) is 109 MB of the image, keep
-      only the versions the kernel loads (D-041 review); the initramfs is 18.9 MB
-      compressed because of systemd's hard dependencies (D-043)
+- [x] Size budget: NVIDIA firmware kept to the GSP version the kernel loads, slot from
+      522 MB to 480 MB (2026-12-09, D-071)
+- [ ] Size budget, initramfs: 18.9 MB compressed because of systemd's hard dependencies
+      (D-043)
 - [ ] Measure image size and idle memory; record them in `MEMORY.md`
       *(QEMU: 610 MB, ~77 MB of RAM, D-038; on real hardware in step 6.19)*
 - [x] Regenerate `branding/previews/grub-menu.png` with the English menu texts
