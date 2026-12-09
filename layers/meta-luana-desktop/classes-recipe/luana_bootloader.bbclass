@@ -29,9 +29,13 @@ LUANA_GRUB_CFG = "${LUANA_DESKTOP_LAYERDIR}/files/wic/luana-grub.cfg"
 # step 5b, D-060) on the BIOS's VESA video modes (vbe; not all_video, whose drivers for
 # QEMU's video cards bypass the firmware). Nothing is loaded from disk: the EFI partition
 # has no i386-pc module directory.
+# Windows on another disk (D-074): part_msdos for the partitions of a BIOS Windows, ntfs
+# to see its /bootmgr, regexp to take the disk and the partition out of the path, chain
+# to start the partition's boot sector and drivemap to make that disk the first one.
 LUANA_BIOS_GRUB_MODULES = "\
     biosdisk part_gpt fat normal configfile echo test loadenv linux minicmd search \
     font gfxterm gfxterm_background gfxmenu png vbe \
+    part_msdos ntfs regexp chain drivemap \
 "
 # grub.cfg and grubenv on the EFI partition, the second partition of the boot disk
 # (empty device name: the disk the BIOS booted from)

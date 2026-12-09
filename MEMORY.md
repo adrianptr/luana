@@ -1520,9 +1520,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   for the same staleness; the whole Inter font (each `.pf2` ten times bigger, slower to
   load); `.pf2` files made on the host and kept in the repository (D-023: generated
   files are not kept, and the build would depend on the host's GRUB version).
-- **Still open:** from BIOS no entries for other systems (Windows on BIOS needs the
-  `ntfs` and `chain` modules and its own disk mapping): they start from the firmware's
-  boot menu; with Secure Boot (Phase 8) the chainloaded loaders must pass shim's checks
+- **Still open:** from BIOS only Windows is found (D-074), no other system; with Secure Boot (Phase 8) the chainloaded loaders must pass shim's checks
   (Microsoft's and the distributions' are signed); localized menu texts (D-023).
 - **Checks done (QEMU, 2026-11-14, window visible):**
   - Build: four `.pf2` fonts with the names of `theme.txt` (53 KB in all); BIOS
@@ -2046,6 +2044,30 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   PAM or D-Bus (a patch to carry at every update, for the same 1.3 MiB).
 - **Also unchanged:** console fonts and keymaps (2.4 MB unpacked) stay: the password of the
   data partition is typed in the initramfs, with the user's keyboard layout.
+
+### D-074 — Windows from the BIOS boot menu · `confirmed` (the user's request to test dual boot from BIOS, 2026-12-09)
+- **What:** from BIOS, `grub.cfg` adds a "Windows" entry when it finds `/bootmgr` on a
+  partition. A BIOS Windows is on an MBR disk, so on another disk than Luana's (GPT).
+  `core.img` gets five more modules: `part_msdos`, `ntfs` (to read `/bootmgr`), `regexp`
+  (to take disk and partition out of the path), `chain` and `drivemap`. The entry maps
+  the disk of Windows as `hd0` (Windows expects to boot from the first disk) and starts
+  the boot sector of the partition (`chainloader +1`), which loads the Windows boot
+  manager. The UEFI search (D-060) is unchanged.
+- **Why:** D-060 left BIOS dual boot open; with a Windows on a second disk the user would
+  otherwise need the firmware's boot menu. The same `grub.cfg` works from both.
+- **Size:** `core.img` from 353 to 424 sectors, in an area of 1024 (D-069): room is not an
+  issue. Only the first partition with `/bootmgr` gets an entry.
+- **Checks done (QEMU, BIOS, 2026-12-09):** Windows 10 installed in legacy mode (MBR) on a
+  second disk: the menu showed "Luana" and "Windows"; the entry started Windows to its
+  sign-in screen, with the disk attached on NVMe. Luana started from the same menu to
+  the login prompt. After repeated resets without letting a slot finish booting, the
+  menu showed "Luana (copy A)" and "(copy B)" without a countdown: the three boot
+  attempts of D-058, as designed.
+- **Not tested:** Windows XP (it has no `/bootmgr`; not supported); a Windows 7 or older
+  disk (no NVMe driver in the guest, a QEMU limit); a real PC (step 6.2 and 6.3).
+- **Discarded alternatives:** `os-prober` (D-060: a package run as root, stale entries);
+  chainloading every disk's MBR with no check (it would add an entry for disks that hold
+  no system); an entry for NTLDR (Windows XP, not a supported system).
 
 ---
 

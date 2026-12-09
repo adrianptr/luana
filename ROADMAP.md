@@ -166,7 +166,7 @@ with boot menu, A/B partitions and full hardware support.
       |---|---|---|---|
       | 6.1 | UEFI boot from the PC's own firmware, GRUB menu and automatic slot choice | any UEFI PC | D-026 |
       | 6.2 | BIOS boot with the same image | PC with legacy BIOS (or CSM) | step 4e, R-26 |
-      | 6.3 | Dual boot: Windows found by GRUB and bootable from the menu, theme on the PC's own screen | PC with Windows | step 5b, D-060 |
+      | 6.3 | Dual boot: Windows found by GRUB and bootable from the menu (UEFI, and from BIOS with Windows on a second disk), theme on the PC's own screen | PC with Windows | step 5b, D-060, D-074 |
       | 6.4 | Encrypted data partition: creation, unlocking with password and recovery key, without TPM | PC without TPM | steps 4a, 4d, R-27 |
       | 6.5 | TPM as an extra unlock method | PC with TPM 2.0 | Phase 8, D-058 |
       | 6.6 | A/B update and automatic rollback, EFI partition check after a power cut | any PC | D-026, D-038 |
@@ -206,10 +206,9 @@ with boot menu, A/B partitions and full hardware support.
       the previous version (2026-11-12)
 - [x] Dual boot test in QEMU with Windows installed (UEFI, Windows 10 on a GPT disk):
       menu entry found and Windows booted from it (2026-12-09, D-060)
-- [ ] Dual boot test from BIOS in QEMU, with a Windows installed in legacy mode, last
-      of the QEMU checks and before the real hardware session (step 6): today GRUB
-      makes no entries for other systems from BIOS (D-060, "Still open"), so the test
-      shows whether that is enough or the `ntfs` and `chain` modules are needed
+- [x] Dual boot test from BIOS in QEMU with a Windows installed in legacy mode: GRUB made
+      no entry from BIOS, now it does (`ntfs`, `chain`, `drivemap`, D-074); Windows 10
+      booted from the menu (2026-12-09)
 - [x] Every component with its reason recorded (AGENTS.md §5.5): inventory of the
       current image and removal of the superfluous packages (2026-11-12, D-038); to be
       kept up to date at every new package
