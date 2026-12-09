@@ -57,7 +57,7 @@ pub struct Manifest {
 
 /// Whether `id` is a valid app id: at least two dot-separated segments of lowercase
 /// letters, digits and `-`, none empty or starting with `-`.
-pub(crate) fn valid_id(id: &str) -> bool {
+pub fn valid_id(id: &str) -> bool {
     id.len() <= MAX_ID
         && id.split('.').count() >= 2
         && id.split('.').all(|segment| {

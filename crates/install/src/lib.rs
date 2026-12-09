@@ -12,5 +12,5 @@ mod store;
 
 pub use decision::{AppState, Decision, SecurityLevel, decide};
 pub use install::{ConsentRequest, InstallError, Installed, Trust, install};
-pub use manifest::{Manifest, Version};
+pub use manifest::{Manifest, Version, valid_id};
 pub use store::{Record, Store};
