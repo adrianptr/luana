@@ -1,0 +1,19 @@
+[package]
+name = "install"
+version = "0.1.0"
+description = "Installation of Luana .pak packages: trust, security level, key binding, store"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+pak = { path = "../pak" }
+serde_json = "1"
+
+[dev-dependencies]
+ed25519-dalek = "2"
+crc32fast = "1.5.6"
+
+[lints]
+workspace = true

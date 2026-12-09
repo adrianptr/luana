@@ -265,7 +265,10 @@ is in Phase 10.
   - [x] Reader (`crates/pak`): structure, names, limits, in-place access; tests with the
         hostile corpus and a byte-mutation test
   - [x] Signature check in `crates/pak` (`digest`, `verify`, Ed25519, chunked SHA-256)
-  - [ ] Installation (`luana-install`) and the key binding
+  - [x] Installation logic and key binding in `crates/install` (private copy, state, security
+        level table, consent record, binding, no rollback, store); the broker calls it
+        when the broker exists (see below); manifest checks are provisional until
+        `docs/manifest.md` (Phase 4)
 - [ ] Security tests with a Rust client: a process does not exceed the granted
       permissions
 - [ ] Plan the ecosystem APIs (`devices.*`, D-033) in the permission model
