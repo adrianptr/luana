@@ -16,17 +16,18 @@ Phases are carried out **one at a time**, in order (D-021).
 | 0 | Foundations and decisions | `in progress` |
 | 1 | Base system: Yocto, kernel, boot | `completed` |
 | 2 | Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork | `proposed` |
-| 3 | Broker, permissions, sandbox and `.pak` packages | `proposed` |
+| 3 | Broker, permissions, sandbox and `.pak` packages | `approved` |
 | 4 | App runtime: web app host, `system` object, `app://`, memory manager, Electron wrapper | `proposed` |
 | 5 | Shell, visual style and system dialogs | `proposed` |
 | 6 | System applications | `proposed` |
-| 7 | Android-based arm64 mobile (Pixel 6a, then Oppo A74 and Samsung) | `proposed` |
+| 7 | Android-based arm64 mobile (Pixel 6a, then Oppo A74) | `proposed` |
 | 8 | Installation, setup, updates and release images | `proposed` |
 | 9 | Ecosystem: interoperability between devices | `proposed` |
 | 10 | Tests on real hardware (last) | `approved` |
 
 **Next step:** Phase 1 is completed (2026-12-09); the checks on real hardware are in
-Phase 10, at the end (the user's choice). Next: a phase to approve (3, 4 or 2).
+Phase 10, at the end (the user's choice). Next: Phase 3, approved by the user
+(2026-12-09), starting with the specification of the permission model.
 One step at a time, with the user's confirmation. The application model is decided and
 approved (2026-12-08); WebKit is built on the current PC (D-034), with the free disk
 space as the limit to watch.
@@ -235,7 +236,7 @@ is in Phase 10.
 - [ ] `tools/measure-memory.sh` (PSS per process and per cgroup) and first measurement:
       the test host against an Electron "hello" app on the same machine (D-063)
 
-## Phase 3 — Broker, permissions, sandbox and `.pak` packages · `proposed`
+## Phase 3 — Broker, permissions, sandbox and `.pak` packages · `approved` (2026-12-09)
 
 - [ ] Specification of the permission model (`docs/permissions.md`, D-065): entries by
       area and scope, mapping of the `system`, Node.js and Electron APIs to them,
@@ -370,9 +371,8 @@ All system apps are web apps built with `systemui` (R-34, R-37).
 - [ ] Pixel release files (D-011, D-056): fastboot package with flashing script and
       `vbmeta`, project key as custom verified-boot key so the bootloader can be locked
       again; recovery zip where a custom recovery exists
-- [ ] Oppo A74: assessment (bootloader, recovery; the exact model to be given), then
-      porting; Samsung: model to be given, then the same (D-075). Real tests on the
-      phones in Phase 10
+- [ ] Oppo A74 (4G): assessment (bootloader, recovery), then porting (D-075). Real tests
+      on the phones in Phase 10
 - [ ] Touch gestures, on-screen keyboard, rotation, power management
 
 ## Phase 8 — Installation, setup, updates and release images · `proposed`

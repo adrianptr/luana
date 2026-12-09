@@ -34,7 +34,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 | R-20 | **No starting distribution:** start from Linux (the kernel) and build every package on top. |
 | R-21 | **One system, two bases:** with few changes, the Android-based mobile version (vendor kernel and drivers) and the desktop one; both on Linux. |
 | R-22 | Native components in **Rust**. |
-| R-23 | First mobile device: a **Google Pixel**, the **Pixel 6a**; then an older **Oppo**, the **Oppo A74**. Not to be neglected: older **Samsung** models, to be named later (D-075). |
+| R-23 | First mobile device: a **Google Pixel**, the **Pixel 6a**; then an older **Oppo**, the **Oppo A74** (4G version). Other makers, Samsung included, are not planned for now (D-075). |
 | R-24 | **Differentiated setup:** on desktop it includes disk formatting, keyboard layout and basic configuration; on mobile it asks for other data or starts from later steps (the system is already installed from the recovery). |
 | R-25 | **Backward compatibility at every level and in every context of the project**: hardware, boot, formats, APIs, data, updates. |
 | R-26 | **Desktop:** boot from both UEFI and legacy BIOS, with the same image. |
@@ -551,8 +551,9 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   Phase 2 with the low-resources settings: 2 or 3 compilations at once, no debug
   information (`-g0`), `rm_work`, swap on the disk of the host for the final link, and the
   time and memory measured and written here. The limit to watch is free disk space:
-  at least 80 GB free before the first WebKit build (43 GB today; the test disks outside
-  the repository can be removed). If the measured build does not fit, a second build
+  at least 80 GB free before the first WebKit build (76 GB on 2026-12-09, after removing
+  the Windows test disks; the CVE databases of D-072 take more if downloaded). If the
+  measured build does not fit, a second build
   host is chosen then, from the numbers (the user's choice, 2026-12-09).
 - **Discarded alternative:** a separate preparation script for small hosts:
   `tools/setup-host.sh` already covers Debian 13.
@@ -2081,18 +2082,20 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 
 ### D-075 — Reference mobile devices: Pixel 6a, then Oppo A74 · `confirmed` (the user's choice, 2026-12-09, closes DA-03)
 - **What:** the first phone is the **Google Pixel 6a** (Tensor G1, arm64); the second is
-  the **Oppo A74**. Samsung models are still to be named by the user. The real tests on
-  the phones are in Phase 10, the last phase (the user's choice), after the work of
+  the **Oppo A74**, the 4G version. No other phone is planned for now (Samsung removed by
+  the user on 2026-12-09; models are added to this entry one by one, R-23). The real tests
+  on the phones are in Phase 10, the last phase (the user's choice), after the work of
   Phase 7 is done and tested as far as possible without the devices.
 - **To check before the porting (Phase 7), per device:** unlockable bootloader, a
   custom recovery or fastboot flashing, the vendor kernel and firmware that Halium and
   libhybris need (D-014), the state of the verified boot with a custom key (Pixel:
   `avb_custom_key`, D-056). The Oppo A74 is sold in 4G and 5G versions with different
-  processors: the exact model number has to be given before the assessment.
+  processors: the 4G version is the one chosen; its model number is to be read from the
+  phone before the assessment.
 - **Why:** the Pixel is the easiest to unlock and the best documented (D-014); an older
   Oppo tests the case of a vendor that restricts bootloader unlocking.
-- **Discarded alternatives:** a Pixel of another generation (the user owns the 6a); naming
-  the Samsung model now (not chosen yet).
+- **Discarded alternatives:** a Pixel of another generation (the user owns the 6a); a
+  Samsung model now (removed from the plan by the user, to be added later if wanted).
 
 ### D-076 — Ecosystem scope: local network and Bluetooth, ready for external networks · `confirmed` (the user's choice, 2026-12-09, closes DA-12 (a))
 - **What:** the first version of the ecosystem (D-033) works on the **local network and
