@@ -222,8 +222,10 @@ with boot menu, A/B partitions and full hardware support.
 - [x] `dbus-daemon` "Failed to drop supplementary groups" message understood: harmless,
       dbus already runs as `messagebus` and only warns; left as it is (2026-12-08,
       D-038)
-- [ ] Decide on swap with the memory budget: zram proposed in D-063 for the memory of
-      frozen apps; today only the tools are installed, as a systemd dependency (D-038)
+- [x] Swap decided (2026-12-09, D-070): zram only, no disk swap; kernel fragment,
+      `luana-memory` package and sysctl written, options checked against Kconfig
+  - [x] Build and QEMU test: `/dev/zram0` active with zstd, PSI files in
+        `/proc/pressure`, no failed units (2026-12-09)
 - [ ] Vulnerability monitoring process for the components (D-012)
 - [x] Remove from the slot the unused GRUB packages: `grub-efi`, `grub-bootconf`,
       `grub-common`, about 25 MB (2026-12-08, D-048); full QEMU test passed

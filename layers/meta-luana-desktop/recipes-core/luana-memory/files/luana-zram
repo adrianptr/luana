@@ -1,0 +1,38 @@
+#!/bin/sh
+# Sets up (start) or removes (stop) the compressed swap in RAM, /dev/zram0 (D-070).
+#
+# The device is sized at half of the RAM, at most 4 GiB: the size is what the device
+# can hold before compression, the RAM it really takes is the compressed data (about a
+# third with zstd). Used by luana-zram.service.
+set -eu
+
+zram_dir=/sys/block/zram0
+zram_device=/dev/zram0
+max_size_kib=4194304
+
+start() {
+    mem_kib=$(awk '/^MemTotal:/ { print $2 }' /proc/meminfo)
+    size_kib=$((mem_kib / 2))
+    if [ "$size_kib" -gt "$max_size_kib" ]; then
+        size_kib=$max_size_kib
+    fi
+
+    # The algorithm must be chosen before the size: the size starts the device
+    echo zstd > "$zram_dir/comp_algorithm"
+    echo "${size_kib}K" > "$zram_dir/disksize"
+    mkswap --label luana-zram "$zram_device" > /dev/null
+    # Priority above any other swap, so compressed RAM is always used first
+    swapon --priority 100 "$zram_device"
+}
+
+stop() {
+    swapoff "$zram_device"
+    # Frees the memory of the device; without it the next start would fail
+    echo 1 > "$zram_dir/reset"
+}
+
+case "${1:-}" in
+    start) start ;;
+    stop) stop ;;
+    *) echo "Usage: luana-zram start|stop" >&2; exit 2 ;;
+esac

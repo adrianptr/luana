@@ -20,6 +20,7 @@ SRC_URI:append:luana-amd64 = " \
     file://ab-crypt.cfg \
     file://virt-guest.cfg \
     file://wwan.cfg \
+    file://memory.cfg \
 "
 
 # Every option set by our fragments must end up in the final .config with the value we

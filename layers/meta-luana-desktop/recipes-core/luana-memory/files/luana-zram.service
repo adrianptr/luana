@@ -1,0 +1,19 @@
+# Compressed swap in RAM for the memory of frozen apps (D-063, D-070)
+[Unit]
+Description=Compressed swap in RAM (zram)
+Documentation=https://github.com/adrianptr/luana
+DefaultDependencies=no
+After=systemd-sysctl.service
+Before=swap.target
+Conflicts=shutdown.target
+Before=shutdown.target
+ConditionPathExists=/sys/block/zram0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/luana/luana-zram start
+ExecStop=/usr/lib/luana/luana-zram stop
+
+[Install]
+WantedBy=swap.target

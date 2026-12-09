@@ -651,7 +651,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   | Login and accounts | `libpam`, `libpam-runtime`, `pam-plugin-*` (deny, env, faildelay, group, keyinit, limits, loginuid, mail, motd, namespace, nologin, permit, rootok, securetty, shells, umask, unix, warn), `shadow-base`, `shadow-securetty`, `util-linux-agetty`, `util-linux-sulogin`, `libcrypt2` | authentication (`pam` distribution feature, logind), text login, emergency shell |
   | Console | `kbd`, `kbd-keymaps`, `kbd-consolefonts`, `keymaps` | keyboard layouts and fonts of the text console |
   | Base system | `base-files`, `busybox`, `os-release`, `ldconfig`, `libc6`, `libgcc1`, `libstdc++6`, `libacl1`, `libattr1`, `libz1`, `libzstd1`, `liblzma5`, `libpopt0`, `libjson-c5`, `util-linux-flock`, `packagegroup-core-boot` | file system layout and basic tools (BusyBox, until our own shell exists), C/C++ runtime, compression libraries, dependencies of the packages above |
-  | Swap tools | `util-linux-mkswap`, `util-linux-swapon`, `util-linux-swapoff`, `util-linux-swaponoff` | hard dependency of systemd; no swap is configured today (to be decided with the memory budget) |
+  | Swap | `luana-memory`, `util-linux-mkswap`, `util-linux-swapon`, `util-linux-swapoff`, `util-linux-swaponoff` | `luana-memory` sets up the compressed swap in RAM (D-070); the `util-linux` tools are hard dependencies of systemd and are the ones it uses |
   | Locales | `locale-base-it-it`, `locale-base-en-us`, `glibc-locale-it` | Italian and English for the users (§6 of AGENTS.md allows Italian here) |
 - **Measured (QEMU, 2026-11-12):** system 610 MB in the slot (612 MB before), idle
   memory in use about 77 MB out of 2 GB.
@@ -1928,6 +1928,44 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   handle boot entries unevenly); overwriting the files in place (a power cut at the
   wrong moment leaves no boot); rewriting GRUB at every update (more writes and more
   risk for nothing).
+
+### D-070 — Swap: compressed RAM (zram) only, no disk swap · `confirmed` (delegated by the user, 2026-12-09)
+- **What:** the image has swap on `/dev/zram0` and nowhere else.
+  - Kernel (`memory.cfg`): `ZRAM` built in with the zstd backend as the default
+    algorithm, and `PSI` (pressure stall information), which the memory manager and
+    `systemd-oomd` of D-063 read. `SWAP` was already on.
+  - `luana-memory` package: `luana-zram.service` runs `/usr/lib/luana/luana-zram` at
+    every boot (before `swap.target`, only if `/sys/block/zram0` exists). The device holds
+    up to half of the RAM, at most 4 GiB, with priority 100; `stop` frees it.
+  - `60-luana-memory.conf` (sysctl): `vm.swappiness = 100`, `vm.page-cluster = 0`.
+- **Why:**
+  - The memory of frozen apps compresses well (D-063): swapping it to RAM gives back
+    real memory without a disk.
+  - No disk swap: swap on disk would write the memory of apps (passwords, documents,
+    keys) outside the encrypted data partition or force swap onto it, wears flash
+    drives and slows a PC with a hard disk. A swap file or partition is never created
+    (AGENTS.md §5, least exposure).
+  - zstd and not lz4: about 3 to 1 against 2 to 1 on app memory, at a CPU cost that
+    every x86-64 PC can afford; Android and Fedora made the same choice.
+  - Half of the RAM, at most 4 GiB: the size is the data before compression, the RAM
+    taken is what it compresses to; the cap keeps the bookkeeping small on big PCs.
+  - Own unit and script (about 30 lines) and not `zram-generator`: that is a Rust
+    program with no recipe in our layers, a package more to keep up to date for what a
+    few `sysfs` writes do.
+- **Discarded alternatives:** `zswap` (a compressed cache in front of a disk swap: it
+  needs the disk swap we do not want); `zram` as a module (it would have to be found and
+  loaded first; built in it costs a few kilobytes); no swap at all (frozen apps would
+  stay in RAM at full size, and discarding them under pressure would be the only
+  remedy); hibernation (it needs disk swap, and the data partition is unlocked by the
+  user, D-058).
+- **To measure (Phase 4):** compression ratio and CPU cost with real apps, the best
+  `swappiness`, and whether half of the RAM is the right size; the numbers go here.
+- **Checks done:** the options exist in the Kconfig of Linux 6.18
+  (`tools/check-kernel-fragments.py`); `tools/lint.sh` passes; full build (low-resources
+  mode, 2026-12-09) with `do_luana_configcheck` passed; QEMU test from a new disk with
+  2 GB of RAM: `/dev/zram0` of 987 MB (half of the RAM), zstd, priority 100, `/proc/pressure`
+  present, `vm.swappiness = 100` and `vm.page-cluster = 0` applied, no failed units;
+  `systemctl restart luana-zram` stops and starts it again cleanly.
 
 ---
 
