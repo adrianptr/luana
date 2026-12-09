@@ -20,17 +20,16 @@ Phases are carried out **one at a time**, in order (D-021).
 | 4 | App runtime: web app host, `system` object, `app://`, memory manager, Electron wrapper | `proposed` |
 | 5 | Shell, visual style and system dialogs | `proposed` |
 | 6 | System applications | `proposed` |
-| 7 | Android-based arm64 mobile (Pixel, then Oppo and Samsung) | `proposed` |
+| 7 | Android-based arm64 mobile (Pixel 6a, then Oppo A74 and Samsung) | `proposed` |
 | 8 | Installation, setup, updates and release images | `proposed` |
 | 9 | Ecosystem: interoperability between devices | `proposed` |
 | 10 | Tests on real hardware (last) | `approved` |
 
 **Next step:** Phase 1 is completed (2026-12-09); the checks on real hardware are in
-Phase 10, at the end (the user's choice). Next: a phase to approve, 3 or 4 (they do not
-need the big build host) or 2 (once DA-11 is settled).
+Phase 10, at the end (the user's choice). Next: a phase to approve (3, 4 or 2).
 One step at a time, with the user's confirmation. The application model is decided and
-approved (2026-12-08); Phase 2 waits for a build host able to compile WPE WebKit
-(DA-11).
+approved (2026-12-08); WebKit is built on the current PC (D-034), with the free disk
+space as the limit to watch.
 
 ---
 
@@ -39,24 +38,11 @@ approved (2026-12-08); Phase 2 waits for a build host able to compile WPE WebKit
 To be settled with the user before starting the phases indicated. Once decided, they
 move to `MEMORY.md` as a `confirmed` entry and leave this list.
 
-- [ ] **DA-03 — Reference mobile devices** *(blocks Phase 7)*
-  First: a Google Pixel (exact model to be given). Then: older Oppo and Samsung
-  models (exact models to be given). For each one: unlockable
-  bootloader? custom recovery available?
-- [ ] **DA-11 — Build host** *(blocks the Phase 1 checks)*
-  Yocto must run on a build machine (VM or physical): at least 16 GB of RAM,
-  250 GB of disk, many cores. Ubuntu Server 24.04/26.04 LTS recommended. Guide and
-  scripts ready (`docs/development.md`, `tools/setup-host.sh`); the machine is missing.
-  *Current build host (D-034):* 4 cores, about 8 GB of RAM, Debian 13, meant to stay
-  for a long time, with
-  `tools/build.sh --low-resources` (D-036); enough for Phase 1, not for WPE WebKit
-  (Phase 2), which needs more RAM and disk on this host or on another one.
 - [ ] **DA-12 — Ecosystem between devices** *(blocks Phase 9; affects Phases 3, 4, 6)*
-  To decide: (a) local network and Bluetooth only, or also a relay service for distant
-  devices, and in that case hosted by whom (the user themselves, the project);
-  (b) network discovery with mDNS (re-enabling `zeroconf`) or with an own announcement;
-  (c) compatibility with devices that do not run Luana (e.g. the KDE Connect
-  protocol for Android and Linux) or an ecosystem reserved to Luana only;
+  Decided (2026-12-09, D-076): local network and Bluetooth only, with the design ready
+  for external networks. Still to decide: (b) network discovery with mDNS (re-enabling
+  `zeroconf`) or with an own announcement; (c) compatibility with devices that do not
+  run Luana (e.g. the KDE Connect protocol) or an ecosystem reserved to Luana only;
   (d) order of the features listed in D-033.
 
 ---
@@ -103,7 +89,10 @@ move to `MEMORY.md` as a `confirmed` entry and leave this list.
 - [x] Luana folder apps without packaging, the same as packaged apps (D-068, the
       user's choice, 2026-12-08); Electron apps get their own development stack in the
       wrapper
-- [ ] Build host ready (DA-11)
+- [x] Build host: the current PC stays, WebKit is tried on it at the start of Phase 2
+      (the user's choice, 2026-12-09, D-034; closes DA-11)
+- [x] Reference mobile devices: Pixel 6a, then Oppo A74 (the user's choice, 2026-12-09,
+      D-075; closes DA-03)
 
 ## Phase 1 — Base system: Yocto, kernel, boot · `completed` (2026-12-09)
 
@@ -371,17 +360,19 @@ All system apps are web apps built with `systemui` (R-34, R-37).
 ## Phase 7 — Android-based arm64 mobile · `proposed`
 
 - [ ] **Feasibility check (to be brought forward as soon as possible):** WPE WebKit
-      on EGL through libhybris on the user's Pixel; it is the main
+      on EGL through libhybris on the Pixel 6a; it is the main
       technical risk on the mobile side (D-014). Fallback for web views: Igalia's WPE
       port for Android (D-051)
 - [ ] Same user space compiled for arm64, without changes
 - [ ] `meta-luana-mobile` layer: Halium/libhybris
-- [ ] Pixel: vendor kernel and firmware, GPU, touch, audio, Wi‑Fi, Bluetooth
-- [ ] Pixel: modem (calls, text messages, data), sensors, camera
+- [ ] Pixel 6a: vendor kernel and firmware, GPU, touch, audio, Wi‑Fi, Bluetooth
+- [ ] Pixel 6a: modem (calls, text messages, data), sensors, camera
 - [ ] Pixel release files (D-011, D-056): fastboot package with flashing script and
       `vbmeta`, project key as custom verified-boot key so the bootloader can be locked
       again; recovery zip where a custom recovery exists
-- [ ] Oppo and Samsung: model assessment (bootloader, recovery), then porting
+- [ ] Oppo A74: assessment (bootloader, recovery; the exact model to be given), then
+      porting; Samsung: model to be given, then the same (D-075). Real tests on the
+      phones in Phase 10
 - [ ] Touch gestures, on-screen keyboard, rotation, power management
 
 ## Phase 8 — Installation, setup, updates and release images · `proposed`
@@ -414,7 +405,7 @@ All system apps are web apps built with `systemui` (R-34, R-37).
 ## Phase 9 — Ecosystem: interoperability between devices · `proposed`
 
 Goal: the same user's Luana devices, desktop and mobile, work together as a single
-ecosystem (R-33, D-033). Requires DA-12.
+ecosystem (R-33, D-033, D-076). Requires the open points of DA-12.
 
 - [ ] Protocol specification (`docs/continuity.md`): pairing, keys, end-to-end
       encrypted channel, discovery, revocation, versions

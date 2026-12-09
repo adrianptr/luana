@@ -34,7 +34,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 | R-20 | **No starting distribution:** start from Linux (the kernel) and build every package on top. |
 | R-21 | **One system, two bases:** with few changes, the Android-based mobile version (vendor kernel and drivers) and the desktop one; both on Linux. |
 | R-22 | Native components in **Rust**. |
-| R-23 | First mobile device: a **Google Pixel**. Not to be neglected: older **Oppo** and **Samsung** models. |
+| R-23 | First mobile device: a **Google Pixel**, the **Pixel 6a**; then an older **Oppo**, the **Oppo A74**. Not to be neglected: older **Samsung** models, to be named later (D-075). |
 | R-24 | **Differentiated setup:** on desktop it includes disk formatting, keyboard layout and basic configuration; on mobile it asks for other data or starts from later steps (the system is already installed from the recovery). |
 | R-25 | **Backward compatibility at every level and in every context of the project**: hardware, boot, formats, APIs, data, updates. |
 | R-26 | **Desktop:** boot from both UEFI and legacy BIOS, with the same image. |
@@ -250,7 +250,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Why:** the user's choice: each level is built and tested on the real system below
   it.
 - **Accepted cost:** the application model (the newest part) is checked later; Yocto
-  builds take hours and a robust build host (DA-11).
+  builds take hours (the build host is described in D-034).
 - **Discarded alternative:** starting from the runtime prototype on an existing
   distribution.
 
@@ -495,7 +495,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 
 ### D-033 — Ecosystem of Luana devices · `proposed` (2026-11-11)
 - **What:** a system service in Rust (*continuity daemon*) that connects the devices of
-  the same user. Planned features, in priority order (to be confirmed, DA-12):
+  the same user. Planned features, in priority order (to be confirmed, DA-12 (d)):
   1. **pairing** of devices with a QR code or a numeric code; a key pair per device;
      list of trusted devices in Settings;
   2. **sending files and links** between nearby devices;
@@ -511,8 +511,9 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Principles (from the security constraints, AGENTS.md §5):**
   - end-to-end encryption between devices, on a channel authenticated by the pairing
     keys (candidate protocol: Noise); no data in the clear outside the device;
-  - **no mandatory cloud**: everything works on the local network and Bluetooth; a
-    relay service for distant devices is optional (DA-12);
+  - **no mandatory cloud**: everything works on the local network and Bluetooth; for now
+    there is no relay service for distant devices, but the design leaves room for one
+    (D-076);
   - apps reach the ecosystem **only through the broker** and only with the permission
     declared in `package.json` (e.g. `devices.handoff`, `devices.share`);
   - every device can be revoked; revocation invalidates its keys on all the others;
@@ -520,7 +521,7 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
     Luana versions keep talking to each other (backward compatibility, R-25).
 - **Device discovery:** Bluetooth LE for proximity, then local network. Today the
   distribution excludes `zeroconf` (Avahi): to decide whether to re-enable mDNS only for
-  this service or to use an own announcement (DA-12).
+  this service or to use an own announcement (DA-12 (b), open).
 - **Why:** R-33. It makes sense only with working desktop and mobile, so the phase comes
   after Phase 7; the earlier phases must however plan for it: broker permissions
   (Phase 3), runtime APIs (Phase 4), "Devices" panel in Settings (Phase 6).
@@ -543,8 +544,16 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   image of 8.6 GB nominal (4 GB slots A and B) and 695 MB actually used.
 - **Measured in QEMU (2026-11-12):** system 612 MB used in the slot; idle memory in use
   about 70 MB out of 2 GB. Incremental build after a fix: 2-3 minutes.
-- **Limitations:** not enough for WPE WebKit (Phase 2), which wants more than
-  2 GB of RAM per compilation process and much more disk. DA-11 stays open.
+- **WPE WebKit (Phase 2), decided 2026-12-09 (closes DA-11):** this PC stays the build
+  host. The estimate "not enough" came from the usual advice (2 GB of RAM per
+  compilation process, 16 GB in all); a WebKit build on a laptop with fewer resources
+  has been done before, only much slower. So WebKit is tried here at the start of
+  Phase 2 with the low-resources settings: 2 or 3 compilations at once, no debug
+  information (`-g0`), `rm_work`, swap on the disk of the host for the final link, and the
+  time and memory measured and written here. The limit to watch is free disk space:
+  at least 80 GB free before the first WebKit build (43 GB today; the test disks outside
+  the repository can be removed). If the measured build does not fit, a second build
+  host is chosen then, from the numbers (the user's choice, 2026-12-09).
 - **Discarded alternative:** a separate preparation script for small hosts:
   `tools/setup-host.sh` already covers Debian 13.
 
@@ -2069,6 +2078,40 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Discarded alternatives:** `os-prober` (D-060: a package run as root, stale entries);
   chainloading every disk's MBR with no check (it would add an entry for disks that hold
   no system); an entry for NTLDR (Windows XP, not a supported system).
+
+### D-075 — Reference mobile devices: Pixel 6a, then Oppo A74 · `confirmed` (the user's choice, 2026-12-09, closes DA-03)
+- **What:** the first phone is the **Google Pixel 6a** (Tensor G1, arm64); the second is
+  the **Oppo A74**. Samsung models are still to be named by the user. The real tests on
+  the phones are in Phase 10, the last phase (the user's choice), after the work of
+  Phase 7 is done and tested as far as possible without the devices.
+- **To check before the porting (Phase 7), per device:** unlockable bootloader, a
+  custom recovery or fastboot flashing, the vendor kernel and firmware that Halium and
+  libhybris need (D-014), the state of the verified boot with a custom key (Pixel:
+  `avb_custom_key`, D-056). The Oppo A74 is sold in 4G and 5G versions with different
+  processors: the exact model number has to be given before the assessment.
+- **Why:** the Pixel is the easiest to unlock and the best documented (D-014); an older
+  Oppo tests the case of a vendor that restricts bootloader unlocking.
+- **Discarded alternatives:** a Pixel of another generation (the user owns the 6a); naming
+  the Samsung model now (not chosen yet).
+
+### D-076 — Ecosystem scope: local network and Bluetooth, ready for external networks · `confirmed` (the user's choice, 2026-12-09, closes DA-12 (a))
+- **What:** the first version of the ecosystem (D-033) works on the **local network and
+  Bluetooth only**, with no relay service. The design is prepared for external networks:
+  - the pairing, the keys, the encryption and the protocol (D-033) do not depend on how
+    the bytes travel: the transport is a replaceable part with a small interface
+    (connect, send, receive, a device's addresses, how it announces itself);
+  - the list of paired devices keeps, for each one, several ways to reach it, so a
+    remote one can be added later without changing the pairing or the permissions;
+  - the permissions of apps (`devices.*`, Phase 3) say nothing about the transport.
+- **Why:** a relay service means a server that someone runs and pays for, and a new
+  point of attack; it can come later without redoing the rest, if the transport is
+  separate from the start.
+- **Still open (DA-12):** how devices announce themselves (mDNS or an own message, D-033),
+  whether devices that do not run Luana can join (the KDE Connect protocol), and the order
+  of the features.
+- **Discarded alternatives:** a relay service from the first version (cost, one more
+  server to secure); a transport welded to the local network (to redo the protocol
+  when external networks come).
 
 ---
 
