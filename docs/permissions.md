@@ -5,8 +5,9 @@ sandbox), D-029 (the `system` object) and D-065 (permissions granted at first la
 and it is the contract between the broker (Phase 3), the runtime (Phase 4), the dialogs
 (Phase 5) and the Settings page (Phase 6).
 
-**Status:** version 0, proposed (D-077). Everything here is a proposal until the user
-approves it; the points that need a decision are listed in section 13.
+**Status:** version 0, approved by the user on 2026-12-09 (D-077), with the answers to the
+points of section 13. The grant "only this time" is not in version 0, but it is planned
+(section 13, point 2).
 
 ## 1. Principles
 
@@ -299,16 +300,17 @@ in WebKit or in the kernel are fought with updates (D-012, D-072), not with perm
 Two apps that both hold `network` can pass data to each other through a server; the model
 limits what an app reaches, not what a permitted pair does together.
 
-**Points for the user to decide** (the proposal is in brackets):
+**Points decided by the user (2026-12-09)** and what version 0 does:
 
-1. Should an app be able to mark a permission as **required**, so that the dialog says the
-   app will not work without it? (No: D-065 says every permission can be deselected, and
-   the app must cope.)
-2. A grant **"only this time"** for the sensitive ones: camera, microphone, location.
-   (Not in version 0; easy to add as a fifth state `once`.)
-3. Should the **clipboard** have two permissions, or none for writing? (Two, as above.)
-4. Should `files.write:*` of a place also give **delete**? (Yes, as above; a separate
-   `files.delete` would make the list longer for little.)
-5. **Several users** on one device: permissions per user and per app, or per app only?
-   (Per app only in version 0: the setup creates one user.)
-6. How long the audit log is kept. (Until 10 MB per file, 5 files, then the oldest goes.)
+1. **Required permissions:** none. Every permission can be deselected and the app must cope
+   (D-065).
+2. **"Only this time"** for the sensitive permissions (camera, microphone, location): **not
+   in version 0, but wanted afterwards** (the user's choice). It will be a fifth state,
+   `once`: the permission is granted for one use or one session and goes back to
+   `denied` without counting as a refusal. Version 0 keeps the design open for it: the
+   state is a field of the store (section 11) and the dialogs have room for a third button.
+3. **Clipboard:** two permissions, read and write.
+4. **Delete:** `files.write` includes deleting; there is no `files.delete`.
+5. **Several users:** permissions per app only, as the setup creates one user. Revisit if
+   Luana gets several users on one device.
+6. **Audit log:** up to 10 MB per file, 5 files, then the oldest goes.

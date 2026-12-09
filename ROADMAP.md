@@ -238,9 +238,10 @@ is in Phase 10.
 
 ## Phase 3 — Broker, permissions, sandbox and `.pak` packages · `in progress`
 
-- [x] Specification of the permission model (`docs/permissions.md`, D-065, D-077): written
-      as version 0 on 2026-12-09; waiting for the user's review and the six open points
-      of its section 13
+- [x] Specification of the permission model (`docs/permissions.md`, D-065, D-077):
+      version 0 approved by the user (2026-12-09)
+- [ ] Later, after version 0 works: the grant "only this time" for camera, microphone
+      and location, as a fifth state `once` (the user's request, 2026-12-09)
 - [ ] Broker: granted permissions per app, checked at every call; a revocation takes
       effect at once in running apps (D-005, D-065)
 - [ ] Broker daemon in Rust with authenticated IPC
