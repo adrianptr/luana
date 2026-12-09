@@ -10,11 +10,13 @@ mod error;
 mod limits;
 mod name;
 mod reader;
+mod sign;
 mod source;
 mod zip;
 
 pub use error::PakError;
 pub use limits::Policy;
 pub use reader::EntryReader;
+pub use sign::{Signer, signature_pair_value, signed_data};
 pub use source::{FileSource, Source};
 pub use zip::{Entry, Pak, SIGNATURE_PAIR_ID, SigningBlock};

@@ -2148,7 +2148,8 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 ### D-078 — `.pak` format specification, version 0 · `proposed` (2026-12-09), Phase 3
 - **Reader:** `crates/pak` (Rust, `unsafe` forbidden, `pread` access, flate2 with the pure-Rust
   backend, crc32fast) implements sections 3–4 and 9; its tests build hostile archives and
-  flip bytes at random positions. Signature check and installation come next.
+  flip bytes at random positions. Signature check (`Pak::digest`, `Pak::verify`, ed25519-dalek `verify_strict`, sha2) is
+  in too; trust, key binding and installation come next.
 - **What:** `docs/pak-format.md` turns D-052 into a specification:
   - a **ZIP archive** (stored and deflate only, no ZIP64, no data descriptors, no comment)
     read in place, with a **signature block before the central directory** like Android's

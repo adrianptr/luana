@@ -83,6 +83,7 @@ pub struct Pak<S: Source> {
     index: HashMap<String, usize>,
     signing: Option<SigningBlock>,
     entries_end: u64,
+    directory_offset: u64,
 }
 
 /// One entry of a package.
@@ -133,6 +134,7 @@ impl<S: Source> Pak<S> {
             index,
             signing,
             entries_end,
+            directory_offset,
         })
     }
 
@@ -144,6 +146,11 @@ impl<S: Source> Pak<S> {
     /// Where the entries end, which is where the signing block or the directory starts.
     pub fn entries_end(&self) -> u64 {
         self.entries_end
+    }
+
+    /// Where the central directory starts.
+    pub(crate) fn directory_offset(&self) -> u64 {
+        self.directory_offset
     }
 
     /// The package bytes.

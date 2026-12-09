@@ -264,7 +264,8 @@ is in Phase 10.
         workspace with the `pak` crate
   - [x] Reader (`crates/pak`): structure, names, limits, in-place access; tests with the
         hostile corpus and a byte-mutation test
-  - [ ] Signature check, installation and the key binding
+  - [x] Signature check in `crates/pak` (`digest`, `verify`, Ed25519, chunked SHA-256)
+  - [ ] Installation (`luana-install`) and the key binding
 - [ ] Security tests with a Rust client: a process does not exceed the granted
       permissions
 - [ ] Plan the ecosystem APIs (`devices.*`, D-033) in the permission model
