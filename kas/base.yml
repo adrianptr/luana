@@ -62,6 +62,8 @@ repos:
 # and signing.cert.pem (signing of update bundles).
 env:
   LUANA_KEYS: null
+  # Branch of this repository that recipes of our own code are built from
+  LUANA_BRANCH: main
 
 local_conf_header:
   base: |

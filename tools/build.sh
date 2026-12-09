@@ -57,6 +57,9 @@ fi
 
 : "${LUANA_KEYS:=$HOME/.config/luana/keys}"
 export LUANA_KEYS
+# Recipes of our own code (Rust workspace) are built from the committed tip of this branch
+LUANA_BRANCH=$(git -C "$(dirname "$0")/.." rev-parse --abbrev-ref HEAD)
+export LUANA_BRANCH
 if [ ! -f "$LUANA_KEYS/ca.cert.pem" ]; then
     echo "Keys not found in $LUANA_KEYS." >&2
     echo "Create them with tools/gen-dev-keys.sh (or tools/setup-host.sh)." >&2

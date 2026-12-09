@@ -194,7 +194,7 @@ impl Broker {
     /// security level and the audit log. A level that cannot be read is `high`.
     pub fn open(state_dir: &Path, parts: Parts) -> io::Result<Self> {
         fs::create_dir_all(state_dir)?;
-        let installed = install::Store::open(state_dir.join("apps"))?;
+        let installed = install::Store::open(state_dir)?;
         let permissions_path = state_dir.join("permissions.json");
         let level_path = state_dir.join("security-level");
         let level = match fs::read_to_string(&level_path) {

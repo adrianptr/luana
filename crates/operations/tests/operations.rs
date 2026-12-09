@@ -66,11 +66,8 @@ fn call(name: &str, args: &Value, who: &Caller, env: &Env) -> Result<Decision, R
 
 /// Rows of the tables of section 5 of the document: (name, who, policy).
 fn rows_of_the_document() -> Vec<(String, char, String)> {
-    let text = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../docs/operations.md"
-    ))
-    .unwrap();
+    // Compiled in: the test also runs inside the image, where the repository is not there.
+    let text = include_str!("../../../docs/operations.md");
     let section = text
         .split("## 5. Catalog")
         .nth(1)

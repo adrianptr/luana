@@ -1,0 +1,8 @@
+# The control group of everything that belongs to Luana's own user space: the broker, the
+# app host and the scopes of the apps (luana-app-<id>.scope). The broker tells who is calling
+# from the exact path of the caller's group (docs/permissions.md, section 6; D-082).
+[Unit]
+Description=Luana system and apps
+Before=slices.target
+
+[Slice]

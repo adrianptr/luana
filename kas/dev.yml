@@ -14,6 +14,10 @@ local_conf_header:
     # Passwordless root login, also on the serial console
     EXTRA_IMAGE_FEATURES += "allow-empty-password empty-root-password allow-root-login \
         serial-autologin-root"
+    # The tests of our Rust crates, built and run inside the image (D-083): only this recipe
+    # builds its tests, so the distribution does not get the ptest feature for every package
+    PTEST_ENABLED:pn-luana-broker = "1"
+    CORE_IMAGE_EXTRA_INSTALL += "luana-broker-ptest ptest-runner"
     # Tools for testing network, Bluetooth, audio and devices (D-061)
     CORE_IMAGE_EXTRA_INSTALL += "packagegroup-luana-dev-tools"
     # Testing in QEMU: tools/run-qemu.sh uses QEMU and the OVMF firmware of the build
