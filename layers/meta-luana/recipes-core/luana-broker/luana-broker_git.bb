@@ -13,9 +13,16 @@ require luana-broker-crates.inc
 
 # The source is this repository, at the tip of the branch being built: what is built is
 # what is committed. LUANA_ROOT and LUANA_BRANCH come from the layer and from tools/build.sh.
-SRC_URI += "git://${LUANA_ROOT};protocol=file;branch=${LUANA_BRANCH}"
-SRCREV = "${AUTOREV}"
 PV = "1.0+git"
+SRC_URI += "git://${LUANA_ROOT};protocol=file;branch=${LUANA_BRANCH}"
+SRC_URI += "\
+    file://luana-broker.service \
+    file://luana.slice \
+"
+# The tip of the branch being built, on purpose: development builds use what was just
+# committed. A release pins a revision (Phase 8).
+# nooelint: oelint.vars.autorev
+SRCREV = "${AUTOREV}"
 
 inherit cargo ptest-cargo cargo-update-recipe-crates systemd features_check
 
@@ -30,11 +37,6 @@ do_install:append() {
     install -m 0644 ${UNPACKDIR}/luana.slice ${D}${systemd_system_unitdir}/
     install -m 0644 ${UNPACKDIR}/luana-broker.service ${D}${systemd_system_unitdir}/
 }
-
-SRC_URI += "\
-    file://luana-broker.service \
-    file://luana.slice \
-"
 
 SYSTEMD_SERVICE:${PN} = "luana-broker.service"
 

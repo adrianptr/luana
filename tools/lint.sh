@@ -68,6 +68,8 @@ run_check "Python (ruff format)" ruff format --check $(tracked_files '*.py')
 #   var.licenseremotefile
 #       our own recipes have no upstream license file: their license is the
 #       GPL-3.0 of the repository (LICENSE), referenced through COMMON_LICENSE_DIR
+#   vars.inconspaces, vars.notneededspace
+#       the crate lists are written by cargo-update-recipe-crates with that spacing
 # shellcheck disable=SC2046
 run_check "BitBake (oelint-adv)" oelint-adv --quiet \
     --constantmods=+tools/oelint-constants.json \
@@ -76,6 +78,8 @@ run_check "BitBake (oelint-adv)" oelint-adv --quiet \
     --suppress oelint.var.suggestedvar.CVE_PRODUCT \
     --suppress oelint.var.bbclassextend \
     --suppress oelint.var.licenseremotefile \
+    --suppress oelint.vars.inconspaces \
+    --suppress oelint.vars.notneededspace \
     $(tracked_files 'layers/*.bb' 'layers/*.bbappend' 'layers/*.bbclass')
 
 if [ -n "$(tracked_files 'Cargo.toml' '*/Cargo.toml')" ]; then
