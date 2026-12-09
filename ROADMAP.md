@@ -226,7 +226,12 @@ with boot menu, A/B partitions and full hardware support.
       `luana-memory` package and sysctl written, options checked against Kconfig
   - [x] Build and QEMU test: `/dev/zram0` active with zstd, PSI files in
         `/proc/pressure`, no failed units (2026-12-09)
-- [ ] Vulnerability monitoring process for the components (D-012)
+- [ ] Vulnerability monitoring process for the components (D-012, D-072)
+  - [x] `tools/build.sh --cve-check` and `kas/cve-check.yml`, off by default; the
+        fragment is parsed by BitBake (2026-12-09)
+  - [ ] First report: needs the download of the CVE databases (about 8 GB), when the user
+        decides
+  - [ ] Approval of the process written in D-072 (cadence, answers per CVE, manual sources)
 - [x] Remove from the slot the unused GRUB packages: `grub-efi`, `grub-bootconf`,
       `grub-common`, about 25 MB (2026-12-08, D-048); full QEMU test passed
 - [x] Update GRUB, `grub.cfg`, the theme and GRUB's BIOS code (`boot.img`, `core.img`)

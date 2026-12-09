@@ -1,13 +1,15 @@
 #!/bin/sh
 # Builds Luana for desktop amd64, in development configuration.
 #
-# Usage: tools/build.sh [--low-resources] [image|update|shell]
+# Usage: tools/build.sh [--low-resources] [--cve-check] [image|update|shell]
 #   image            (default) disk image, to be tested with tools/run-qemu.sh
 #   update           signed RAUC update bundle (luana-bundle)
 #   shell            terminal with the bitbake environment, for manual commands
 #   --low-resources  for PCs with little RAM or disk space, for example a laptop
 #                    (kas/low-resources.yml): slower build, but it fits in about 8 GB
 #                    of RAM and 45 GB of disk. Enough for Phase 1, not for WebKit.
+#   --cve-check      also write the known-vulnerability report of the image (kas/cve-check.yml,
+#                    D-072); the first time it downloads about 8 GB of CVE databases
 #   --help           show this help
 #
 # Default mode: full performance, for the recommended build host (docs/development.md:
@@ -27,14 +29,16 @@ set -eu
 cd "$(dirname "$0")/.."
 
 usage() {
-    sed -n '4,11s/^# \{0,1\}//p' "$0"
+    sed -n '4,13s/^# \{0,1\}//p' "$0"
 }
 
 low="${LUANA_LOW_RESOURCES:-0}"
+cve_check=0
 target=image
 for arg in "$@"; do
     case "$arg" in
         --low-resources) low=1 ;;
+        --cve-check) cve_check=1 ;;
         --help|-h) usage; exit 0 ;;
         image|update|shell) target="$arg" ;;
         *)
@@ -89,6 +93,15 @@ else
     fi
     [ -n "$warn" ] && warn="$warn
 On a PC with few resources use: tools/build.sh --low-resources"
+fi
+
+if [ "$cve_check" = 1 ]; then
+    CONFIG="$CONFIG:kas/cve-check.yml"
+    echo "Vulnerability report (kas/cve-check.yml): CVE databases of about 8 GB are downloaded."
+    if [ ! -d build/cve-databases ] && [ "$free_gb" -lt 20 ]; then
+        warn="${warn:+$warn
+}Free space: $free_gb GB; the CVE databases need about 20 GB the first time."
+    fi
 fi
 
 if [ -n "$warn" ]; then

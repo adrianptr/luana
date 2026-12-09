@@ -1991,6 +1991,41 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   picture on nouveau); a package split by chip family (a recipe to keep up to date for
   a few MB more).
 
+### D-072 — Vulnerability monitoring: sbom-cve-check on request, a process for the rest · `confirmed` (the tool, 2026-12-09), `proposed` (the process)
+- **What (confirmed, the user's choice):** `tools/build.sh --cve-check` adds
+  `kas/cve-check.yml`: the `sbom-cve-check` fragment of OpenEmbedded Core (Yocto 6.0), which
+  compares the SBOM of the image with the NVD and CVE List databases and writes
+  `<image>.cve.txt`, a JSON in the format of the old `cve-check` and the SBOM with the CVE
+  annotations next to the image. **Off by default:** the first run downloads about 8 GB
+  of git history (NVD 4.7 GB, CVE List 3.5 GB), kept in `build/cve-databases`, outside
+  `build/tmp`, so the documented `rm -rf build/tmp` does not mean downloading them again.
+  The databases follow the latest revision (AUTOREV): a report is as fresh as its run.
+- **Why:** AGENTS.md and D-012 make update security our responsibility; the tool is the
+  one the Yocto project itself maintains, it works on the SBOM that the build already
+  produces, and it adds nothing to the image. On request and not in every build because
+  of the size and time (the build host has 43 GB of free disk space at this point).
+- **Process (proposed, awaiting approval):**
+  1. Run the report before every release image and at least once a month; keep the
+     `.cve.txt` of each release with the release notes.
+  2. Every CVE found gets one of three answers, written down: **fixed** (the recipe is
+     updated to a release that has the fix, or a patch is added), **not affected** (with
+     the reason, for example the vulnerable code is not compiled), or **accepted** for a
+     time, with the reason and the date to look at it again.
+  3. Components Yocto's report cannot see are followed by hand, on their own sources:
+     WPE WebKit and our fork (D-019: the WebKit security advisories, at every official
+     release), Intel and AMD microcode advisories (D-043), the SOF and `linux-firmware`
+     releases (D-039), GRUB (D-069) and the Linux LTS stable releases (D-015).
+  4. A fix for a critical flaw (remote code execution or sandbox escape, R-14) is built
+     and published as an update bundle (Phase 8) without waiting for the next release.
+- **Discarded alternatives:** the old `cve-check` class (removed from Yocto, replaced by
+  this tool); the report in every build (8 GB and minutes on every run, for a result that
+  changes every day anyway); a hosted scanner (it would need the SBOM of an unreleased
+  system sent to a third party); doing nothing until Phase 8 (the starting versions of
+  the components would pile up flaws that nobody had looked at, D-012).
+- **Checks done:** BitBake parses the fragment (`IMAGE_CLASSES` has `sbom-cve-check`,
+  three reports exported, databases in `build/cve-databases`); `tools/lint.sh` passes.
+  **Not run:** the first report, that is the 8 GB download, waits for the user to ask.
+
 ---
 
 ## 3. Visual style

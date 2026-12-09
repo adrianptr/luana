@@ -74,7 +74,16 @@ Other commands (they also work with `--low-resources`):
 |---|---|
 | `tools/build.sh update` | signed update bundle (RAUC) |
 | `tools/build.sh shell` | terminal with the bitbake commands |
+| `tools/build.sh --cve-check` | the image build plus the report of known vulnerabilities (below) |
 | `tools/build.sh --help` | script help |
+
+**Known vulnerabilities.** `--cve-check` compares the list of components of the image
+(its SBOM) with the public CVE databases and writes the report next to the image:
+`luana-image-base-luana-amd64.rootfs.cve.txt` (readable) and two JSON files. The first
+time it downloads about 8 GB of databases into `build/cve-databases`, which later runs
+update; it needs about 20 GB of free space more and a network connection. The report
+covers what Yocto builds; the components it cannot see are followed by hand (see
+D-072 in `MEMORY.md`).
 
 **Without the scripts.** Everything the scripts do is described in the `kas/` files;
 the build can also be started directly with [kas](https://kas.readthedocs.io):
