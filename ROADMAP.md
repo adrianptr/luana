@@ -248,10 +248,16 @@ is in Phase 10.
 - [ ] Per-process sandbox (namespaces + seccomp), deny by default
 - [ ] Basic APIs: filesystem, devices, windows, system services (R-12)
 - [ ] Mediated root requests with confirmation and audit log (R-13)
-- [ ] `.pak` format (D-052): reader in place, entry name and size checks,
+- [ ] `.pak` format (D-052, D-078): reader in place, entry name and size checks,
       signature over the whole file, unsigned folder apps (D-068), `.node`
       files of wrapped Electron apps written at installation; tests with malformed
       archives (path traversal, duplicates, zip bombs, mismatched headers)
+  - [x] Specification `docs/pak-format.md` version 0 written (2026-12-09); waiting for the
+        user's review and the six open points of its section 12
+  - [ ] Rust toolchain on the build host (installed by `tools/setup-host.sh`) and Cargo
+        workspace with the `pak` crate
+  - [ ] Reader: structure, names, limits, in-place access; tests with the hostile corpus
+  - [ ] Signature check, installation and the key binding
 - [ ] Security tests with a Rust client: a process does not exceed the granted
       permissions
 - [ ] Plan the ecosystem APIs (`devices.*`, D-033) in the permission model

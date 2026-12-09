@@ -2142,6 +2142,36 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   5 files of 10 MB.
 - **Discarded alternatives:** none beyond those of D-065.
 
+### D-078 — `.pak` format specification, version 0 · `proposed` (2026-12-09), Phase 3
+- **What:** `docs/pak-format.md` turns D-052 into a specification:
+  - a **ZIP archive** (stored and deflate only, no ZIP64, no data descriptors, no comment)
+    read in place, with a **signature block before the central directory** like Android's
+    APK Signature Scheme v2: SHA-256 over 1 MiB chunks of the whole file but the block,
+    top-level digest signed with **Ed25519**, one signer in version 0;
+  - **one reading of the archive:** the EOCD, the central directory, the signing block and
+    the local entries must close with no gap and no overlap, and each local header must
+    agree with the central directory; names normalized, no links, no duplicates (case
+    included); sizes never trusted, limits on entries, sizes and compression ratio;
+  - **trust:** project keys in the system image make a **system app** (D-065); any other
+    valid signature is a third-party app; the app id is **bound to the key** of its first
+    install (D-068); an unsigned `.pak` is refused (developers use folders);
+  - **installation** copies the file into a private one before checking it, verifies, runs
+    the manifest checks, writes the `.node` files, then renames into place; at launch the
+    size and time are compared with the store and a full check is repeated when they
+    differ;
+  - the reader is a Rust library without `unsafe` code; the writer makes reproducible
+    archives; a corpus of hostile archives and a fuzzer test the reader.
+- **Why:** the package is the first thing an attacker controls; an archive that can be read
+  in two ways, or a signature that does not cover everything, is how Android's own
+  "Janus" and "Master Key" flaws worked.
+- **Open points for the user** (section 12 of the document): unsigned `.pak` refused, the
+  algorithms, no key rotation in version 0, the limits, when to verify at launch, the
+  retirement of a project key.
+- **Discarded alternatives:** one signature per entry (JAR style; the Janus flaws); asar
+  (D-052); a tar-based format (no central index, so no direct access to an entry); extracting
+  the archive at installation (a second copy, and the app files become writable by the
+  extractor's mistakes).
+
 ---
 
 ## 3. Visual style
