@@ -220,7 +220,8 @@ is proven in the image in QEMU, D-083):
 
 - [x] Fork `adrianptr/WebKit` with work branch `project-os/2.54` from
       `webkitglib/2.54` (D-019); aligned with the official branch on 2026-12-10 (2.54.4)
-- [ ] 1. Mesa (EGL, OpenGL ES 2/3) in the image; without a usable GPU, WebKit's CPU
+- [x] 1. Mesa (EGL, OpenGL ES 2/3) in the image (2026-12-10: `kmscube` draws in QEMU with
+      llvmpipe, OpenGL ES 3.2, Mesa 26.0.5; in `tools/test-image.sh`); without a usable GPU, WebKit's CPU
       drawing into shared-memory buffers, Smithay's pixman renderer, llvmpipe only as a
       fallback for WebGL (D-050); a test program draws through EGL in QEMU
 - [ ] 2. WPE WebKit recipe that builds from the fork (`-DPORT=WPE`, D-051), pinned to the

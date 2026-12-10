@@ -4,8 +4,8 @@
 # Usage: tools/test-image.sh [--timeout=SECONDS]
 #
 # Build the image first (tools/build.sh image). The script boots it without a window on a
-# fresh disk, waits for the login, runs the ptests of the broker crates and the end-to-end
-# check of the broker through the serial console, prints every PASS/FAIL line and powers
+# fresh disk, waits for the login, runs the ptests of the broker crates, the end-to-end
+# check of the broker and the graphics check (kmscube) through the serial console, prints every PASS/FAIL line and powers
 # the system off. Exit status: 0 if everything passed, 1 if a test failed, 2 if the system
 # did not boot or answer in time. The development image only: the tests are not in the
 # images to be distributed.
@@ -82,6 +82,9 @@ results="$work/results"
 {
     run_in_image "ptest-runner luana-broker"
     run_in_image "/usr/libexec/luana/luana-e2e-broker"
+    # Graphics stack (Phase 2): GBM, EGL and OpenGL ES on the DRM device, drawn on the CPU
+    # by llvmpipe in QEMU
+    run_in_image 'if kmscube -c 30 >/tmp/kmscube.log 2>&1; then echo "PASS: kmscube draws through EGL and OpenGL ES"; else echo "FAIL: kmscube"; fi'
 } | tee "$results"
 
 printf 'poweroff\n' >"$console_in"

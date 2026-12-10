@@ -1158,6 +1158,13 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   decorations through *layer-shell*, and the private compositor ↔ shell protocol
   stays.
 
+- **Implementation (2026-12-10):** the distribution has the `opengl` and `wayland` features;
+  Mesa is built with the default x86-64 gallium drivers (llvmpipe, Intel, AMD, nouveau, virtio,
+  svga: R-04 asks for varied PC hardware), EGL, GLES 2/3 and GBM, and without desktop OpenGL
+  (`libGL`) and X11. `packagegroup-luana-graphics` puts the libraries and `mesa-megadriver` in
+  the image. The check is `kmscube` (dev image), run by `tools/test-image.sh`; `mesa-demos` was
+  discarded because it requires desktop OpenGL.
+
 ### D-051 — WPE WebKit for every app, web view and the browser, on both targets · `confirmed` (the user's choice, 2026-11-13; for every app since 2026-12-08)
 - **What (R-37, R-41):** WPE WebKit, the WebKit port made for embedding without GTK,
   runs every app (D-049), the web views of the apps and the browser. Through its
