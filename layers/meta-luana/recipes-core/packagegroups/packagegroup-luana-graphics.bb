@@ -6,6 +6,9 @@ DESCRIPTION = "What WPE WebKit and the compositor draw with (D-050, D-051): EGL 
 HOMEPAGE = "https://github.com/adrianptr/luana"
 LICENSE = "GPL-3.0-only"
 
+# Not "all" architectures: libgbm is renamed by the build (libgbm1), and an allarch group
+# cannot depend on a package that changes its name
+PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 RDEPENDS:${PN} = "\
