@@ -59,10 +59,10 @@ REQUIRED_DISTRO_FEATURES = "opengl wayland"
 #   jit, dfg-jit       JavaScript speed
 #   wpe-platform       WPEPlatform, the API of the host's own platform (D-055)
 #   remote-inspector   debugging of the apps from the development machine
-# Not yet, to be decided when the apps need them: video, audio and media sources
+# Not yet, to be decided when the apps need them: video, audio, media sources and codecs
 # (GStreamer), accessibility (ATK), AVIF and JPEG XL images, WOFF2 fonts (no recipe yet),
-# hyphenation, spell checking (Enchant) and speech synthesis. The sandbox of WebKit (bubblewrap) is left out because
-# the app host isolates each app itself (D-005).
+# hyphenation, spell checking (Enchant) and speech synthesis. The sandbox of WebKit
+# (bubblewrap) is left out because the app host isolates each app itself (D-005).
 PACKAGECONFIG ??= "gbm gpu-process jit dfg-jit remote-inspector wpe-platform"
 
 PACKAGECONFIG[dfg-jit] = "-DENABLE_DFG_JIT=ON,-DENABLE_DFG_JIT=OFF,"
@@ -96,6 +96,8 @@ EXTRA_OECMAKE = "\
     -DENABLE_SPELLCHECK=OFF \
     -DENABLE_MEDIA_SOURCE=OFF \
     -DENABLE_MEDIA_STREAM=OFF \
+    -DENABLE_MEDIA_RECORDER=OFF \
+    -DENABLE_WEB_CODECS=OFF \
 "
 # If the SSE code compiles, assume that it runs: it cannot run here (cross build)
 EXTRA_OECMAKE:append:x86 = " -DHAVE_SSE2_EXTENSIONS_EXITCODE=0"
