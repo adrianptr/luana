@@ -252,12 +252,14 @@ processes; the order follows what each step needs (changed 2026-12-09).
         two-refusal rule, decision of a request, store file
 - [ ] **Components proven in the Luana image (D-083):** what the Phase 3 crates need to run
       in our system and be tested there, before the sandbox
-  - [ ] Yocto recipe for the Cargo workspace (`cargo` class, crates fetched with checksums,
-        Rust 1.94.1 as in `rust-toolchain.toml`); `luana-broker` in the image
+  - [x] Yocto recipe for the Cargo workspace (`cargo` class, crates fetched with checksums,
+        Rust 1.94.1 as in `rust-toolchain.toml`); `luana-broker` in the image; broker service
+        and `luana.slice` active in QEMU (2026-12-10)
   - [ ] systemd units: `luana.slice`, `luana-host.service`, `luana-app@.service` giving each
         app its `luana-app-<id>.scope`, and the broker service
-  - [ ] Tests run inside the image in QEMU (ptest or a test image), result on the console
-        and checked by `tools/`; a development image with a stand-in app host
+  - [x] Tests run inside the image in QEMU with `ptest-runner luana-broker` (development
+        image): all crates pass, 0 failures (2026-12-10)
+  - [ ] A development image with a stand-in app host, and the check run by `tools/`
   - [ ] End-to-end check in QEMU: install a `.pak`, start it in its scope, call the broker
         through the socket, see the audit log
 - [ ] Broker daemon in Rust with authenticated IPC
