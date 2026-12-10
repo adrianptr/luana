@@ -8,18 +8,6 @@ BUGTRACKER = "https://bugs.webkit.org/"
 LICENSE = "BSD-2-Clause & LGPL-2.0-or-later"
 LIC_FILES_CHKSUM = "file://Source/WebCore/LICENSE-LGPL-2.1;md5=a778a33ef338abbaf8b8a7c36b6eec80"
 
-# Based on the recipe of the meta-webkit layer (Igalia, MIT), with the options that Luana
-# uses: see the notes in MEMORY.md, D-019 and D-051.
-
-# The fork, at the commit of the official release 2.54.4 (tag wpewebkit-2.54.4 of
-# WebKit/WebKit). Our own changes will be commits of the fork (D-019); until there are any,
-# the only patch is a build fix that upstream has not merged yet.
-SRC_URI = "\
-    git://github.com/adrianptr/WebKit.git;protocol=https;branch=webkitglib/2.54 \
-    file://0001-bmalloc-libpas-avoid-C-stdatomic-in-C-build.patch \
-"
-SRCREV = "eee64692bb843ec1a87d4a2f4b1dd5539a97a054"
-
 DEPENDS = "\
     bison-native \
     fontconfig \
@@ -48,6 +36,18 @@ DEPENDS = "\
     virtual/libgles2 \
     zlib \
 "
+
+# Based on the recipe of the meta-webkit layer (Igalia, MIT), with the options that Luana
+# uses: see the notes in MEMORY.md, D-019 and D-051.
+
+# The fork, at the commit of the official release 2.54.4 (tag wpewebkit-2.54.4 of
+# WebKit/WebKit). Our own changes will be commits of the fork (D-019); until there are any,
+# the only patch is a build fix that upstream has not merged yet.
+SRC_URI = "\
+    git://github.com/adrianptr/WebKit.git;protocol=https;branch=webkitglib/2.54 \
+    file://0001-bmalloc-libpas-avoid-C-stdatomic-in-C-build.patch \
+"
+SRCREV = "eee64692bb843ec1a87d4a2f4b1dd5539a97a054"
 
 inherit cmake features_check pkgconfig perlnative python3native
 

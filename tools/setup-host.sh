@@ -113,7 +113,8 @@ yocto_packages="build-essential chrpath cpio debianutils diffstat file gawk gcc 
     python3-pip python3-subunit socat texinfo unzip wget xz-utils zstd"
 # pipx and venv: kas and the style tools; openssl: development keys; ca-certificates
 # and curl: HTTPS downloads of the sources
-tool_packages="pipx python3-venv openssl ca-certificates curl"
+# libxkbcommon-dev: the Rust compositor links it (Smithay), also in the tests that run on the host
+tool_packages="pipx python3-venv openssl ca-certificates curl libxkbcommon-dev"
 emulator_packages="qemu-system-x86 qemu-utils ovmf"
 # branding/tools/render.py: rsvg-convert, Pillow, NumPy and the Inter font (preview)
 branding_packages="librsvg2-bin python3-pil python3-numpy fonts-inter"

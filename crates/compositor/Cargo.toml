@@ -1,0 +1,18 @@
+[package]
+name = "compositor"
+version = "0.1.0"
+description = "The Luana Wayland compositor, on Smithay (D-007, D-013)"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+smithay = { version = "0.7.0", default-features = false, features = ["wayland_frontend"] }
+
+[dev-dependencies]
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client"] }
+
+[lints]
+workspace = true
