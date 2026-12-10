@@ -53,8 +53,6 @@ inherit cmake features_check pkgconfig perlnative python3native
 
 REQUIRED_DISTRO_FEATURES = "opengl wayland"
 
-S = "${UNPACKDIR}/git"
-
 # What is built, and why (D-063: what is not built does not use memory or disk):
 #   gbm, gpu-process   buffers as GPU memory (dmabuf) handed to the compositor (D-050)
 #   jit, dfg-jit       JavaScript speed
