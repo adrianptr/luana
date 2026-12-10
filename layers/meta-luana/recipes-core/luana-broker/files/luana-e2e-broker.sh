@@ -46,19 +46,20 @@ check "a signed package installs at the medium level" \
     "$ctl" install "$state" "$work/demo.pak" medium
 
 reply=$(as_app permissions.query '{"permission":"notifications"}')
-check "an app in its scope is identified and has no permission yet: $reply" \
-    answer_has "$reply" '"state":"unasked"'
+check "an app in its scope is identified and has not declared the permission: $reply" \
+    answer_has "$reply" '"state":"undeclared"'
 
 reply=$("$ctl" call "$socket" permissions.query '{"permission":"notifications"}')
 check "a process outside the scopes is a stranger: $reply" \
     answer_has "$reply" '"Unauthorized"'
 
 reply=$(as_host permissions.query "{\"app\":\"$app\",\"permission\":\"notifications\"}")
-check "the host may name the app: $reply" answer_has "$reply" '"state":"unasked"'
+check "the host may name the app: $reply" answer_has "$reply" '"state":"undeclared"'
 
 reply=$(as_app permissions.query "{\"app\":\"org.luana.other\",\"permission\":\"notifications\"}")
+# The other app is not installed: if the broker believed the name it would answer UnknownApp
 check "an app naming another app is still itself: $reply" \
-    answer_has "$reply" '"state":"unasked"'
+    answer_has "$reply" '"state":"undeclared"'
 
 reply=$(as_app operations.request '{"operation":"set-security-level","args":{"level":"low"}}')
 check "an app cannot change the security level: $reply" \
