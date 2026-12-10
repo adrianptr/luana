@@ -71,7 +71,8 @@ PACKAGECONFIG[gpu-process] = "-DENABLE_GPU_PROCESS=ON,-DENABLE_GPU_PROCESS=OFF,"
 PACKAGECONFIG[jit] = "-DENABLE_JIT=ON,-DENABLE_JIT=OFF,"
 PACKAGECONFIG[remote-inspector] = "-DENABLE_REMOTE_INSPECTOR=ON,-DENABLE_REMOTE_INSPECTOR=OFF,"
 PACKAGECONFIG[unified-builds] = "-DENABLE_UNIFIED_BUILDS=ON,-DENABLE_UNIFIED_BUILDS=OFF,"
-PACKAGECONFIG[wpe-platform] = "-DENABLE_WPE_PLATFORM=ON,-DENABLE_WPE_PLATFORM=OFF,libdrm libinput libxkbcommon udev wayland wayland-native wayland-protocols"
+PACKAGECONFIG[wpe-platform] = "-DENABLE_WPE_PLATFORM=ON,-DENABLE_WPE_PLATFORM=OFF,\
+    libdrm libinput libxkbcommon udev wayland wayland-native wayland-protocols"
 
 # No libwpe: WPEPlatform replaces the legacy API (D-055)
 EXTRA_OECMAKE = "\
@@ -90,6 +91,7 @@ EXTRA_OECMAKE = "\
     -DUSE_JPEGXL=OFF \
     -DUSE_WOFF2=OFF \
     -DUSE_LIBHYPHEN=OFF \
+    -DUSE_GSTREAMER=OFF \
     -DENABLE_VIDEO=OFF \
     -DENABLE_WEB_AUDIO=OFF \
     -DENABLE_SPEECH_SYNTHESIS=OFF \
