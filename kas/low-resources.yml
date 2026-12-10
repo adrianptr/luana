@@ -6,8 +6,8 @@
 #   kas build kas/desktop-amd64.yml:kas/dev.yml:kas/low-resources.yml
 #
 # Meant for a laptop with about 8 GB of RAM, 4 cores and 40-50 GB of free disk space.
-# Enough for the Phase 1 image; not for WPE WebKit (Phase 2), which needs the
-# full build host.
+# Enough for the Phase 1 image. WPE WebKit (Phase 2) also builds with it, slowly: one
+# compilation at a time uses about 2 GB of RAM, and the link of the engine about 6 GB.
 
 header:
   version: 14
@@ -20,6 +20,9 @@ local_conf_header:
     PARALLEL_MAKE = "-j 3"
     # Delete the work files of each finished recipe: saves tens of GB
     INHERIT += "rm_work"
+    # WPE WebKit: fewer processes and no unified builds (the recipe's default), so that the
+    # compilers of the engine and its final link fit in 8 GB of RAM plus swap
+    PARALLEL_MAKE:pn-wpewebkit = "-j 2"
     # Stop the build cleanly below 5 GB free, instead of breaking it on a full disk
     BB_DISKMON_DIRS = "\
         STOPTASKS,${TMPDIR},5G,100K \
