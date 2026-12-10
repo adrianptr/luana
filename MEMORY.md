@@ -2297,6 +2297,15 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   as they do only on the target system.
 - **Discarded alternatives:** testing on the development PC only and trusting that the image
   will behave the same (what was done for the Phase 3 crates until now).
+- **Implementation (2026-12-10):** `luana-broker` recipe (`cargo` and `ptest-cargo`, crate list
+  generated); `ptest-runner luana-broker` runs every crate's tests in the image. Development
+  images also carry package `luana-broker-devtools`: `luana-devctl` (`crates/devtools`: makes
+  `.pak` files signed with a public development seed, installs them, sends one request to the
+  socket) and `luana-e2e-broker`, which proves the identification by `SO_PEERCRED` and cgroup
+  in the real system. The app scope is a transient unit that the app host creates, so there is
+  no `luana-app@.service` template (a template instance would be a `.service`, not the
+  `luana-app-<id>.scope` the broker requires). The broker socket is mode 0666 on purpose: the
+  caller is identified by the kernel, not by file permissions.
 
 ---
 

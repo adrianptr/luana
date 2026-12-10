@@ -255,11 +255,16 @@ processes; the order follows what each step needs (changed 2026-12-09).
   - [x] Yocto recipe for the Cargo workspace (`cargo` class, crates fetched with checksums,
         Rust 1.94.1 as in `rust-toolchain.toml`); `luana-broker` in the image; broker service
         and `luana.slice` active in QEMU (2026-12-10)
-  - [ ] systemd units: `luana.slice`, `luana-host.service`, `luana-app@.service` giving each
-        app its `luana-app-<id>.scope`, and the broker service
+  - [x] systemd units: `luana.slice` and the broker service. The scopes `luana-app-<id>.scope`
+        are transient units created by the app host, and `luana-host.service` arrives with
+        the host program (Phase 4); the check below starts stand-ins with `systemd-run`
   - [x] Tests run inside the image in QEMU with `ptest-runner luana-broker` (development
         image): all crates pass, 0 failures (2026-12-10)
-  - [ ] A development image with a stand-in app host, and the check run by `tools/`
+  - [x] Development tools in the image (`luana-devctl`, package `luana-broker-devtools`):
+        end-to-end check `luana-e2e-broker` passes in QEMU (install a signed `.pak`, app in
+        its scope, host, stranger, refused operation, audit log) (2026-12-10)
+  - [ ] Run the check from the build host with one command (`tools/`: boot QEMU headless,
+        run the check and the ptests, read the result)
   - [ ] End-to-end check in QEMU: install a `.pak`, start it in its scope, call the broker
         through the socket, see the audit log
 - [ ] Broker daemon in Rust with authenticated IPC
