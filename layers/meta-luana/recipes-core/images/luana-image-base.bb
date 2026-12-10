@@ -21,6 +21,7 @@ IMAGE_INSTALL = "packagegroup-core-boot ${MACHINE_EXTRA_RRECOMMENDS} ${CORE_IMAG
 IMAGE_INSTALL += "rauc"
 # Network, Bluetooth and audio services (D-061)
 IMAGE_INSTALL += "packagegroup-luana-services"
+IMAGE_INSTALL += "packagegroup-luana-graphics"
 # The broker: permissions, system operations, audit (D-082)
 IMAGE_INSTALL += "luana-broker"
 # Recommended packages we do not want (R-02):

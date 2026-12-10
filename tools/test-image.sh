@@ -58,6 +58,8 @@ wait_for() {
 # the shell of the image, so the echo of the command itself never contains it.
 run_in_image() {
     : >"$console_log"
+    # The arithmetic must be expanded by the shell of the image, not by this one
+    # shellcheck disable=SC2016
     printf '%s; echo "END-$((40 + 2))"\n' "$1" >"$console_in"
     wait_for "END-42" "$timeout" || {
         echo "test-image.sh: no answer in $timeout seconds: $1" >&2

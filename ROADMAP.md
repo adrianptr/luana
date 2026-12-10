@@ -15,7 +15,7 @@ Phases are carried out **one at a time**, in order (D-021).
 |---|---|---|
 | 0 | Foundations and decisions | `in progress` |
 | 1 | Base system: Yocto, kernel, boot | `completed` |
-| 2 | Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork | `proposed` |
+| 2 | Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork | `in progress` |
 | 3 | Broker, permissions and `.pak` packages (in the image) | `in progress` |
 | 4 | App runtime: web app host, `system` object, `app://`, memory manager, Electron wrapper | `proposed` |
 | 5 | Shell, visual style and system dialogs | `proposed` |
@@ -213,29 +213,32 @@ is in Phase 10.
 - [x] Regenerate `branding/previews/grub-menu.png` with the English menu texts
       (2026-11-12, Inter 4.1 from the official release, D-046)
 
-## Phase 2 — Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork · `proposed`
+## Phase 2 — Graphics stack: EGL/GLES, compositor, WPE WebKit from the fork · `in progress`
+
+Approved by the user on 2026-12-10, in this order (each step needs the previous one; each
+is proven in the image in QEMU, D-083):
 
 - [x] Fork `adrianptr/WebKit` with work branch `project-os/2.54` from
-      `webkitglib/2.54` (D-019)
-- [ ] Mesa (EGL, OpenGL ES 2/3) in the image; without a usable GPU, WebKit's CPU
+      `webkitglib/2.54` (D-019); aligned with the official branch on 2026-12-10 (2.54.4)
+- [ ] 1. Mesa (EGL, OpenGL ES 2/3) in the image; without a usable GPU, WebKit's CPU
       drawing into shared-memory buffers, Smithay's pixman renderer, llvmpipe only as a
-      fallback for WebGL (D-050)
-- [ ] Minimal Rust/Smithay compositor (D-007, D-013)
-- [ ] WPE WebKit recipe that builds from the fork (`-DPORT=WPE`, D-051)
-- [ ] Inventory of the known vulnerabilities of the starting version and check that
-      they are all fixed in the fork
-- [ ] Documented procedure: integration of each official security release, re-applying
-      our patches, new tag of the fork
-- [ ] Hardening: unneeded WebKit features disabled, restrictive build options; the same
-      list also saves memory (D-063)
-- [ ] Own WPEPlatform implementation (`WPEDisplay`, `WPEView`, `WPEToplevel`) set as the
-      primary display; built-in Wayland and DRM platforms left out of the fork's build
-      (D-055)
-- [ ] A Rust test host that shows a local page in a window: WebKit buffers attached
-      unchanged to the Wayland surface through `linux-dmabuf`, shared-memory buffers
-      without a GPU (D-050); in QEMU and on real hardware
-- [ ] `tools/measure-memory.sh` (PSS per process and per cgroup) and first measurement:
-      the test host against an Electron "hello" app on the same machine (D-063)
+      fallback for WebGL (D-050); a test program draws through EGL in QEMU
+- [ ] 2. WPE WebKit recipe that builds from the fork (`-DPORT=WPE`, D-051), pinned to the
+      2.54.4 tag or a commit of `project-os/2.54`; the longest build, started in the
+      background while the next steps proceed
+- [ ] 3. Minimal Rust/Smithay compositor (D-007, D-013), tested in the image
+- [ ] 4. A Rust test host that shows a local page in a window, first with the Wayland
+      platform that WPE includes (only to prove the stack): in QEMU
+- [ ] 5. Own WPEPlatform implementation (`WPEDisplay`, `WPEView`, `WPEToplevel`) set as the
+      primary display, `linux-dmabuf` for GPU buffers and shared memory without a GPU
+      (D-050, D-055); built-in Wayland and DRM platforms left out of the fork's build;
+      in QEMU and on real hardware (Phase 10)
+- [ ] 6. Finishing: inventory of the known vulnerabilities of the starting version and
+      check that they are all fixed in the fork; documented procedure for each official
+      security release (re-apply our patches, new tag of the fork); hardening (unneeded
+      WebKit features disabled, restrictive build options, which also saves memory, D-063);
+      `tools/measure-memory.sh` (PSS per process and per cgroup) and first measurement of
+      the test host against an Electron "hello" app (D-063)
 
 ## Phase 3 — Broker, permissions and `.pak` packages (in the image) · `in progress`
 
