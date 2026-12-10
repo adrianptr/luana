@@ -18,6 +18,7 @@ SRC_URI += "git://${LUANA_ROOT};protocol=file;branch=${LUANA_BRANCH}"
 SRC_URI += "\
     file://luana-broker.service \
     file://luana.slice \
+    file://luana-e2e-broker.sh \
 "
 # The tip of the branch being built, on purpose: development builds use what was just
 # committed. A release pins a revision (Phase 8).
@@ -31,6 +32,9 @@ do_install:append() {
     # A daemon, not a command for users: out of the PATH
     install -d ${D}${libexecdir}/luana
     mv ${D}${bindir}/luana-broker ${D}${libexecdir}/luana/
+    # The development tools are shipped in their own package, only for development images
+    mv ${D}${bindir}/luana-devctl ${D}${libexecdir}/luana/
+    install -m 0755 ${UNPACKDIR}/luana-e2e-broker.sh ${D}${libexecdir}/luana/luana-e2e-broker
     rmdir --ignore-fail-on-non-empty ${D}${bindir}
 
     install -d ${D}${systemd_system_unitdir}
@@ -52,6 +56,13 @@ do_luana_trim_ptest[fakeroot] = "1"
 addtask luana_trim_ptest after do_install_ptest_cargo before do_package
 
 SYSTEMD_SERVICE:${PN} = "luana-broker.service"
+
+PACKAGES =+ "${PN}-devtools"
+FILES:${PN}-devtools = "\
+    ${libexecdir}/luana/luana-devctl \
+    ${libexecdir}/luana/luana-e2e-broker \
+"
+RDEPENDS:${PN}-devtools = "${PN}"
 
 FILES:${PN} += "\
     ${libexecdir}/luana \

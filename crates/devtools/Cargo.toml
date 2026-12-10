@@ -1,0 +1,17 @@
+[package]
+name = "devtools"
+version = "0.1.0"
+description = "Development tools for checking Luana in its own image (D-083); never in release images"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+install = { path = "../install" }
+serde_json = "1"
+testutil = { path = "../testutil" }
+
+[lints]
+workspace = true
