@@ -1,0 +1,92 @@
+#!/bin/sh
+# Runs the tests of the Luana components inside the development image, in QEMU (D-083).
+#
+# Usage: tools/test-image.sh [--timeout=SECONDS]
+#
+# Build the image first (tools/build.sh image). The script boots it without a window on a
+# fresh disk, waits for the login, runs the ptests of the broker crates and the end-to-end
+# check of the broker through the serial console, prints every PASS/FAIL line and powers
+# the system off. Exit status: 0 if everything passed, 1 if a test failed, 2 if the system
+# did not boot or answer in time. The development image only: the tests are not in the
+# images to be distributed.
+set -eu
+
+cd "$(dirname "$0")/.."
+
+timeout=300
+for arg in "$@"; do
+    case "$arg" in
+        --timeout=*) timeout="${arg#--timeout=}" ;;
+        -h | --help)
+            sed -n '2,11s/^# \{0,1\}//p' "$0"
+            exit 0
+            ;;
+        *)
+            echo "test-image.sh: unknown option $arg" >&2
+            exit 2
+            ;;
+    esac
+done
+
+work=$(mktemp -d)
+console_in="$work/in"
+console_log="$work/console.log"
+mkfifo "$console_in"
+: >"$console_log"
+qemu_pid=""
+
+cleanup() {
+    [ -z "$qemu_pid" ] || kill "$qemu_pid" 2>/dev/null || true
+    pkill -f "tail -f $console_in" 2>/dev/null || true
+    rm -rf "$work"
+}
+trap cleanup EXIT INT TERM
+
+# Waits until the console log has the text, or the time is over.
+wait_for() {
+    text=$1
+    seconds=$2
+    while [ "$seconds" -gt 0 ]; do
+        grep -qF "$text" "$console_log" && return 0
+        sleep 1
+        seconds=$((seconds - 1))
+    done
+    return 1
+}
+
+# Sends a command to the console, then waits for its end marker. The marker is computed by
+# the shell of the image, so the echo of the command itself never contains it.
+run_in_image() {
+    : >"$console_log"
+    printf '%s; echo "END-$((40 + 2))"\n' "$1" >"$console_in"
+    wait_for "END-42" "$timeout" || {
+        echo "test-image.sh: no answer in $timeout seconds: $1" >&2
+        exit 2
+    }
+    tr -d '\r' <"$console_log" | grep -E '^(PASS|FAIL|TOTAL)' || true
+}
+
+# The pipe stays open as long as tail runs, so QEMU does not see the end of its input.
+(tail -f "$console_in" | tools/run-qemu.sh --reset --text >>"$console_log" 2>&1) &
+qemu_pid=$!
+
+echo "Booting the image in QEMU..."
+wait_for "luana:~#" "$timeout" || {
+    echo "test-image.sh: the system did not reach the login shell" >&2
+    exit 2
+}
+
+results="$work/results"
+{
+    run_in_image "ptest-runner luana-broker"
+    run_in_image "/usr/libexec/luana/luana-e2e-broker"
+} | tee "$results"
+
+printf 'poweroff\n' >"$console_in"
+sleep 5
+
+if grep -q '^FAIL' "$results" || ! grep -q '^PASS' "$results"; then
+    echo "Result: FAILED"
+    exit 1
+fi
+echo "Result: all passed"

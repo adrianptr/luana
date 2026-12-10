@@ -104,6 +104,7 @@ conventions of `AGENTS.md` §7, and later Rust and JavaScript too.
 tools/run-qemu.sh            # graphical window, plus the console in the terminal
 tools/run-qemu.sh --text     # everything in the terminal; to quit: Ctrl-a then x
 tools/run-qemu.sh --reset    # start again from a new disk, copied from the latest build
+tools/test-image.sh         # no window: runs the component tests inside the image (D-083)
 tools/run-qemu.sh --bios     # the same disk started from a legacy BIOS instead of UEFI
 tools/run-qemu.sh --with-disk=other.img   # a second disk, e.g. with another system
 ```

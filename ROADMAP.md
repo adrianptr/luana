@@ -263,8 +263,8 @@ processes; the order follows what each step needs (changed 2026-12-09).
   - [x] Development tools in the image (`luana-devctl`, package `luana-broker-devtools`):
         end-to-end check `luana-e2e-broker` passes in QEMU (install a signed `.pak`, app in
         its scope, host, stranger, refused operation, audit log) (2026-12-10)
-  - [ ] Run the check from the build host with one command (`tools/`: boot QEMU headless,
-        run the check and the ptests, read the result)
+  - [x] One command from the build host, `tools/test-image.sh`: boots QEMU headless, runs
+        the ptests and the check, exit status 0/1/2 (about 1 minute, 2026-12-10)
   - [ ] End-to-end check in QEMU: install a `.pak`, start it in its scope, call the broker
         through the socket, see the audit log
 - [ ] Broker daemon in Rust with authenticated IPC
