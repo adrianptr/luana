@@ -61,7 +61,7 @@ REQUIRED_DISTRO_FEATURES = "opengl wayland"
 #   remote-inspector   debugging of the apps from the development machine
 # Not yet, to be decided when the apps need them: video, audio and media sources
 # (GStreamer), accessibility (ATK), AVIF and JPEG XL images, WOFF2 fonts (no recipe yet),
-# hyphenation and speech synthesis. The sandbox of WebKit (bubblewrap) is left out because
+# hyphenation, spell checking (Enchant) and speech synthesis. The sandbox of WebKit (bubblewrap) is left out because
 # the app host isolates each app itself (D-005).
 PACKAGECONFIG ??= "gbm gpu-process jit dfg-jit remote-inspector wpe-platform"
 
@@ -71,7 +71,7 @@ PACKAGECONFIG[gpu-process] = "-DENABLE_GPU_PROCESS=ON,-DENABLE_GPU_PROCESS=OFF,"
 PACKAGECONFIG[jit] = "-DENABLE_JIT=ON,-DENABLE_JIT=OFF,"
 PACKAGECONFIG[remote-inspector] = "-DENABLE_REMOTE_INSPECTOR=ON,-DENABLE_REMOTE_INSPECTOR=OFF,"
 PACKAGECONFIG[unified-builds] = "-DENABLE_UNIFIED_BUILDS=ON,-DENABLE_UNIFIED_BUILDS=OFF,"
-PACKAGECONFIG[wpe-platform] = "-DENABLE_WPE_PLATFORM=ON,-DENABLE_WPE_PLATFORM=OFF,libdrm libinput libxkbcommon wayland wayland-native wayland-protocols"
+PACKAGECONFIG[wpe-platform] = "-DENABLE_WPE_PLATFORM=ON,-DENABLE_WPE_PLATFORM=OFF,libdrm libinput libxkbcommon udev wayland wayland-native wayland-protocols"
 
 # No libwpe: WPEPlatform replaces the legacy API (D-055)
 EXTRA_OECMAKE = "\
@@ -93,6 +93,7 @@ EXTRA_OECMAKE = "\
     -DENABLE_VIDEO=OFF \
     -DENABLE_WEB_AUDIO=OFF \
     -DENABLE_SPEECH_SYNTHESIS=OFF \
+    -DENABLE_SPELLCHECK=OFF \
     -DENABLE_MEDIA_SOURCE=OFF \
     -DENABLE_MEDIA_STREAM=OFF \
 "
