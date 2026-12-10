@@ -18,6 +18,7 @@ DEPENDS = "\
     harfbuzz-native \
     icu \
     jpeg \
+    lcms \
     libepoxy \
     libgcrypt \
     libpng \
