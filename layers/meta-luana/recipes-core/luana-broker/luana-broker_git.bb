@@ -58,15 +58,16 @@ addtask luana_trim_ptest after do_install_ptest_cargo before do_package
 SYSTEMD_SERVICE:${PN} = "luana-broker.service"
 
 PACKAGES =+ "${PN}-devtools"
-FILES:${PN}-devtools = "\
+FILES:${PN}-devtools += "\
     ${libexecdir}/luana/luana-devctl \
     ${libexecdir}/luana/luana-e2e-broker \
 "
-RDEPENDS:${PN}-devtools = "${PN}"
 
 FILES:${PN} += "\
     ${libexecdir}/luana \
     ${systemd_system_unitdir}/luana.slice \
 "
+
+RDEPENDS:${PN}-devtools = "${PN}"
 
 REQUIRED_DISTRO_FEATURES = "systemd"
