@@ -1,0 +1,26 @@
+From: Adriano Patrizio <adriano.patrizio@hotmail.com>
+Subject: [PATCH] accessibility: include AXObjectCacheInlines.h in AXTextMarker.cpp
+
+AXTextMarker.cpp calls AXObjectCache::getOrCreate(Node&), which is defined
+inline in AXObjectCacheInlines.h. Without the include the compiler emits a
+call to a symbol that nothing defines, and linking libWPEWebKit fails. A
+unified build usually hides this because another file of the same bundle
+includes the header; with our bundle layout it does not.
+
+Upstream-Status: Pending
+Signed-off-by: Adriano Patrizio <adriano.patrizio@hotmail.com>
+
+---
+ Source/WebCore/accessibility/AXTextMarker.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- a/Source/WebCore/accessibility/AXTextMarker.cpp
++++ b/Source/WebCore/accessibility/AXTextMarker.cpp
+@@ -29,6 +29,7 @@
+ #include "AXLogger.h"
+ #include "AXLoggerBase.h"
+ #include "AXObjectCache.h"
++#include "AXObjectCacheInlines.h"
+ #include "AXTreeStore.h"
+ #include "AXTreeStoreInlines.h"
+ #include "AXUtilities.h"

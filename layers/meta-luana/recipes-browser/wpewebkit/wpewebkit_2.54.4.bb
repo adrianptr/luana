@@ -43,10 +43,11 @@ DEPENDS = "\
 
 # The fork, at the commit of the official release 2.54.4 (tag wpewebkit-2.54.4 of
 # WebKit/WebKit). Our own changes will be commits of the fork (D-019); until there are any,
-# the only patch is a build fix that upstream has not merged yet.
+# the only patches are build fixes that upstream has not merged yet.
 SRC_URI = "\
     git://github.com/adrianptr/WebKit.git;protocol=https;branch=webkitglib/2.54 \
     file://0001-bmalloc-libpas-avoid-C-stdatomic-in-C-build.patch \
+    file://0002-accessibility-include-AXObjectCacheInlines-in-AXTextMarker.patch \
 "
 SRCREV = "eee64692bb843ec1a87d4a2f4b1dd5539a97a054"
 
