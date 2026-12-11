@@ -13,6 +13,9 @@ require luana-broker-crates.inc
 
 # The source is this repository, at the tip of the branch being built: what is built is
 # what is committed. LUANA_ROOT and LUANA_BRANCH come from the layer and from tools/build.sh.
+
+# The compositor crate links the system libxkbcommon (Smithay always does)
+DEPENDS += "libxkbcommon"
 PV = "1.0+git"
 SRC_URI += "git://${LUANA_ROOT};protocol=file;branch=${LUANA_BRANCH}"
 SRC_URI += "\

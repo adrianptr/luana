@@ -7,7 +7,7 @@
 #   shell            terminal with the bitbake environment, for manual commands
 #   --low-resources  for PCs with little RAM or disk space, for example a laptop
 #                    (kas/low-resources.yml): slower build, but it fits in about 8 GB
-#                    of RAM and 45 GB of disk. Enough for Phase 1, not for WebKit.
+#                    of RAM and 45 GB of disk. Enough for WebKit too, in many hours.
 #   --cve-check      also write the known-vulnerability report of the image (kas/cve-check.yml,
 #                    D-072); the first time it downloads about 8 GB of CVE databases
 #   --help           show this help
