@@ -229,9 +229,8 @@ is proven in the image in QEMU, D-083):
       `tools/test-image.sh` (the media, ATK and other options left out are listed in D-051)
 - [ ] 3. Minimal Rust/Smithay compositor (D-007, D-013), tested in the image: protocol, window
       list and the DRM output (CPU drawing, one frame shown in QEMU) are done, with the unit;
-      the windows are drawn from their shared-memory buffers (cascade layout, code written
-      and clippy-clean, not yet proven in QEMU: needs a client window in `tools/test-image.sh`);
-      the input layer is left
+      the windows are drawn from their shared-memory buffers (cascade layout), proven in QEMU
+      with `luana-test-window` (2026-12-12); the input layer is left
 - [ ] 4. A Rust test host that shows a local page in a window, first with the Wayland
       platform that WPE includes (only to prove the stack): in QEMU
 - [ ] 5. Own WPEPlatform implementation (`WPEDisplay`, `WPEView`, `WPEToplevel`) set as the

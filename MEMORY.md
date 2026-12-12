@@ -104,7 +104,10 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   buffers, so it needs no GPU (D-050); `tools/test-image.sh` checks in QEMU that a frame
   reaches the display. Windows are drawn by Smithay's surface render elements (the committed
   buffer is kept by `on_commit_buffer_handler`), cascaded until the shell sets the layout.
-  Left for the next slices: the in-image check of a drawn window, input (libinput and
+  A frame is drawn when an app commits, and only when none is in flight (no vertical blank
+  comes after an empty frame); `tools/test-image.sh` runs `luana-test-window` (package
+  devtools) against the compositor and checks that a frame holding the window is shown.
+  Left for the next slices: input (libinput and
   a seat: today the unit runs as root so that it can be the DRM master), the Wayland socket
   in the event loop instead of the 5 ms poll, the GPU path (GBM + GLES), the private
   protocol with the shell.
