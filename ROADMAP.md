@@ -227,8 +227,9 @@ is proven in the image in QEMU, D-083):
 - [x] 2. WPE WebKit recipe that builds from the fork (`-DPORT=WPE`, D-051), pinned to the
       2.54.4 release commit; built and installed in the image, library check in
       `tools/test-image.sh` (the media, ATK and other options left out are listed in D-051)
-- [ ] 3. Minimal Rust/Smithay compositor (D-007, D-013), tested in the image (protocol and
-      window list done and tested in the image; the DRM output and the unit are left)
+- [ ] 3. Minimal Rust/Smithay compositor (D-007, D-013), tested in the image: protocol, window
+      list and the DRM output (CPU drawing, one frame shown in QEMU) are done, with the unit;
+      drawing the windows and the input layer are left
 - [ ] 4. A Rust test host that shows a local page in a window, first with the Wayland
       platform that WPE includes (only to prove the stack): in QEMU
 - [ ] 5. Own WPEPlatform implementation (`WPEDisplay`, `WPEView`, `WPEToplevel`) set as the

@@ -96,6 +96,16 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   process, animations under the control of the shell.
 - **Discarded alternatives:** a single process drawing every app (weak isolation), an
   existing compositor (little control over animations).
+- **Implementation (Phase 2):** crate `compositor`, binary `luana-compositor`, package
+  `luana-compositor` with its systemd unit (not enabled until the shell exists). The
+  protocol part (`wl_compositor`, `wl_shm`, `xdg_shell`, the window list) is a library
+  tested on the host; the screen part opens the DRM device, takes the first connected
+  connector with its preferred mode and draws with Smithay's pixman renderer into dumb
+  buffers, so it needs no GPU (D-050); `tools/test-image.sh` checks in QEMU that a frame
+  reaches the display. Left for the next slices: drawing the windows, input (libinput and
+  a seat: today the unit runs as root so that it can be the DRM master), the Wayland socket
+  in the event loop instead of the 5 ms poll, the GPU path (GBM + GLES), the private
+  protocol with the shell.
 
 ### D-009 — Desktop boot menu: GRUB 2 with own theme · `confirmed` (2026-11-11)
 - **What:** GRUB 2 (UEFI, and BIOS with the same disk, D-059) with a Luana theme:
