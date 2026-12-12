@@ -10,6 +10,6 @@ mod screen;
 mod server;
 mod state;
 
-pub use screen::Screen;
+pub use screen::{Frame, Screen};
 pub use server::Server;
 pub use state::WindowInfo;

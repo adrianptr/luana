@@ -54,6 +54,8 @@ pub(crate) struct State {
     xdg_shell: XdgShellState,
     seat_state: SeatState<Self>,
     windows: Vec<Window>,
+    /// How many surface commits have been handled; the screen is redrawn when it grows
+    commits: u64,
 }
 
 /// A toplevel surface and the size of the last buffer shown in it.
@@ -71,7 +73,13 @@ impl State {
             xdg_shell: XdgShellState::new::<Self>(display),
             seat_state: SeatState::new(),
             windows: Vec::new(),
+            commits: 0,
         }
+    }
+
+    /// How many surface commits have been handled so far.
+    pub(crate) fn commits(&self) -> u64 {
+        self.commits
     }
 
     /// The windows that are still open.
@@ -150,6 +158,7 @@ impl CompositorHandler for State {
         // Smithay keeps the committed buffer for the renderer and releases the previous
         // one, which tells the app it may draw again.
         on_commit_buffer_handler::<Self>(surface);
+        self.commits += 1;
         let size = with_states(surface, |states| {
             states
                 .data_map

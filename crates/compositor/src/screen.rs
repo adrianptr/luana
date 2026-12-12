@@ -28,6 +28,16 @@ const CURSOR_SIZE: (u32, u32) = (64, 64);
 
 type Compositor = DrmCompositor<DumbAllocator, DrmDeviceFd, (), DrmDeviceFd>;
 
+/// What [`Screen::render`] did.
+#[derive(Debug, Clone, Copy)]
+pub struct Frame {
+    /// How many window elements the frame holds.
+    pub windows: usize,
+    /// Whether the frame was queued for the display; if so, a vertical blank follows and
+    /// no other frame may be queued before [`Screen::frame_presented`].
+    pub queued: bool,
+}
+
 /// A DRM output being drawn.
 pub struct Screen {
     compositor: Compositor,
@@ -102,12 +112,11 @@ impl Screen {
     }
 
     /// Draws a frame and queues it for the next vertical blank. Nothing is queued when
-    /// nothing changed since the last frame. Returns how many window elements the frame
-    /// holds.
+    /// nothing changed since the last frame.
     ///
     /// # Errors
     /// Fails if the frame cannot be drawn or queued.
-    pub fn render(&mut self, server: &Server) -> io::Result<usize> {
+    pub fn render(&mut self, server: &Server) -> io::Result<Frame> {
         let elements = server.render_elements(&mut self.renderer);
         let drawn = elements.len();
         let frame = self
@@ -119,12 +128,16 @@ impl Screen {
                 FrameFlags::DEFAULT,
             )
             .map_err(failed("render frame"))?;
-        if !frame.is_empty {
+        let queued = !frame.is_empty;
+        if queued {
             self.compositor
                 .queue_frame(())
                 .map_err(failed("queue frame"))?;
         }
-        Ok(drawn)
+        Ok(Frame {
+            windows: drawn,
+            queued,
+        })
     }
 
     /// Tells the screen that the queued frame is on display (the page flip happened), so the

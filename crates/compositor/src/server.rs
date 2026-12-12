@@ -68,6 +68,13 @@ impl Server {
         self.state.windows()
     }
 
+    /// How many surface commits the apps have made so far: the screen needs a new frame
+    /// when this grows.
+    #[must_use]
+    pub fn commits(&self) -> u64 {
+        self.state.commits()
+    }
+
     /// The elements that draw the windows now, front to back.
     pub(crate) fn render_elements(
         &self,

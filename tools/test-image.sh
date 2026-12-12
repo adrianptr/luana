@@ -91,7 +91,7 @@ results="$work/results"
     run_in_image 'if /usr/libexec/luana/luana-compositor --socket /run/luana/wayland-test --exit-after-first-frame >/tmp/compositor.log 2>&1; then echo "PASS: the compositor shows a frame on the display"; else echo "FAIL: compositor: $(tail -n 1 /tmp/compositor.log)"; fi'
     # shellcheck disable=SC2016
     # Windows: an app opens a window and the compositor draws it on the display
-    run_in_image 'sock=/run/luana/wayland-test2; rm -f $sock; /usr/libexec/luana/luana-compositor --socket $sock --exit-after-window-drawn >/tmp/window.log 2>&1 & comp=$!; sleep 1; /usr/libexec/luana/luana-test-window $sock >/tmp/test-window.log 2>&1 & if wait $comp; then echo "PASS: the compositor draws the window of an app"; else echo "FAIL: window: $(tail -n 1 /tmp/window.log)"; fi'
+    run_in_image 'sock=/run/luana/wayland-test2; rm -f $sock; /usr/libexec/luana/luana-compositor --socket $sock --exit-after-window-drawn >/tmp/window.log 2>&1 & comp=$!; sleep 1; /usr/libexec/luana/luana-test-window $sock >/tmp/test-window.log 2>&1 & if wait $comp; then echo "PASS: the compositor draws the window of an app"; else echo "FAIL: window: $(tail -n 4 /tmp/window.log | tr "\n" " "); client: $(tail -n 2 /tmp/test-window.log | tr "\n" " ")"; fi'
     # shellcheck disable=SC2016
     # Web engine: the library is installed and every library it needs is found
     run_in_image 'lib=$(ls /usr/lib/libWPEWebKit-2.0.so.* 2>/dev/null | head -n 1); if [ -n "$lib" ] && ! ldd "$lib" | grep -q "not found"; then echo "PASS: WPE WebKit is installed and its libraries resolve"; else echo "FAIL: WPE WebKit libraries"; fi'

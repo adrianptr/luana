@@ -40,6 +40,24 @@ struct Loop {
     frames_with_window: u64,
     /// Whether the frame now on its way to the display holds a window
     window_queued: bool,
+    /// Whether a frame is on its way to the display
+    pending: bool,
+    /// The commit count of the apps when the last frame was drawn
+    drawn_commits: u64,
+}
+
+impl Loop {
+    /// Draws a frame, unless one is still on its way to the display.
+    fn redraw(&mut self) -> std::io::Result<()> {
+        if self.pending {
+            return Ok(());
+        }
+        self.drawn_commits = self.server.commits();
+        let frame = self.screen.render(&self.server)?;
+        self.pending = frame.queued;
+        self.window_queued = frame.queued && frame.windows > 0;
+        Ok(())
+    }
 }
 
 fn parse_options() -> Result<Options, String> {
@@ -103,10 +121,9 @@ fn run(options: &Options) -> Result<(), Box<dyn std::error::Error>> {
                     state.frames_with_window += 1;
                 }
                 let shown = state.screen.frame_presented().and_then(|()| {
+                    state.pending = false;
                     state.window_queued = false;
-                    let drawn = state.screen.render(&state.server)?;
-                    state.window_queued = drawn > 0;
-                    Ok(())
+                    state.redraw()
                 });
                 if let Err(err) = shown {
                     eprintln!("luana-compositor: {err}");
@@ -121,13 +138,19 @@ fn run(options: &Options) -> Result<(), Box<dyn std::error::Error>> {
         frames: 0,
         frames_with_window: 0,
         window_queued: false,
+        pending: false,
+        drawn_commits: 0,
     };
-    state.window_queued = state.screen.render(&state.server)? > 0;
+    state.redraw()?;
 
     let started = Instant::now();
     loop {
         event_loop.dispatch(POLL_INTERVAL, &mut state)?;
         state.server.dispatch()?;
+        // Without a frame in flight there is no vertical blank to wake the drawing up
+        if state.server.commits() != state.drawn_commits {
+            state.redraw()?;
+        }
         if options.exit_after_window_drawn {
             if state.frames_with_window > 0 {
                 println!("PASS: a window of an app is drawn on the display");
