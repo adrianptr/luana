@@ -25,14 +25,28 @@ check() {
     fi
 }
 
+# systemd removes a finished transient unit a moment later; starting a unit with the same
+# name before that fails, and the identity the broker reads from the cgroup is the name. So
+# wait until the name is free (up to 10 seconds).
+wait_unit_gone() {
+    tries=0
+    while [ "$(systemctl show --property=LoadState --value "$1")" != "not-found" ]; do
+        tries=$((tries + 1))
+        [ "$tries" -lt 100 ] || return 1
+        sleep 0.1
+    done
+}
+
 # Runs luana-devctl in the scope of the app (stands in for an app process).
 as_app() {
+    wait_unit_gone "luana-app-$app.scope"
     systemd-run --quiet --scope --slice=luana.slice --unit="luana-app-$app" \
         "$ctl" call "$socket" "$@"
 }
 
 # Runs luana-devctl in the service of the host (stands in for the app host).
 as_host() {
+    wait_unit_gone luana-host.service
     systemd-run --quiet --wait --pipe --slice=luana.slice --unit=luana-host \
         "$ctl" call "$socket" "$@"
 }
