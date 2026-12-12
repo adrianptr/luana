@@ -224,10 +224,11 @@ is proven in the image in QEMU, D-083):
       llvmpipe, OpenGL ES 3.2, Mesa 26.0.5; in `tools/test-image.sh`); without a usable GPU, WebKit's CPU
       drawing into shared-memory buffers, Smithay's pixman renderer, llvmpipe only as a
       fallback for WebGL (D-050); a test program draws through EGL in QEMU
-- [ ] 2. WPE WebKit recipe that builds from the fork (`-DPORT=WPE`, D-051), pinned to the
-      2.54.4 tag or a commit of `project-os/2.54`; the longest build, started in the
-      background while the next steps proceed
-- [ ] 3. Minimal Rust/Smithay compositor (D-007, D-013), tested in the image
+- [x] 2. WPE WebKit recipe that builds from the fork (`-DPORT=WPE`, D-051), pinned to the
+      2.54.4 release commit; built and installed in the image, library check in
+      `tools/test-image.sh` (the media, ATK and other options left out are listed in D-051)
+- [ ] 3. Minimal Rust/Smithay compositor (D-007, D-013), tested in the image (protocol and
+      window list done and tested in the image; the DRM output and the unit are left)
 - [ ] 4. A Rust test host that shows a local page in a window, first with the Wayland
       platform that WPE includes (only to prove the stack): in QEMU
 - [ ] 5. Own WPEPlatform implementation (`WPEDisplay`, `WPEView`, `WPEToplevel`) set as the

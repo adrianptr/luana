@@ -1190,6 +1190,19 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
 - **Discarded alternatives:** WebKitGTK (GTK 4 in the image); WebKitGTK on desktop and
   another library on mobile (two engines); Servo (embeddable and in Rust, but not yet
   mature enough for full apps; to be watched).
+- **Implementation (Phase 2):** recipe `wpewebkit_2.54.4.bb`, built from the fork
+  (`webkitglib/2.54`, pinned to the 2.54.4 release commit, not yet to a Luana tag). Port WPE
+  with WPEPlatform on and the legacy libwpe API off; options `gbm gpu-process jit dfg-jit
+  remote-inspector wpe-platform`. Left out for now, to be turned on when an app needs
+  them: GStreamer and everything that depends on it (video, audio, web audio, media
+  source and stream, web codecs, media recorder), ATK accessibility, AVIF, JPEG XL, WOFF2
+  (no recipe yet), hyphenation, speech, spell checking, bubblewrap (the sandbox is the
+  cgroup and process isolation of the broker). Two build fixes are carried as patches:
+  libpas C build without `stdatomic` (submitted upstream) and the missing
+  `AXObjectCacheInlines.h` include in `AXTextMarker.cpp` (not yet submitted). Compile time
+  is about 9 hours at `-j2` on 7.6 GB of RAM; the result is kept in sstate, and any edit to
+  the recipe or its patches discards it, so those files are final before a build starts.
+  `tools/test-image.sh` checks that the library is installed and its dependencies resolve.
 
 ### D-052 — App folders and `.pak` packages · `requirement` (R-39), `confirmed` (the user's approval, 2026-12-08)
 - **What:** an app is either a folder or a `.pak` file; in both cases its resources
