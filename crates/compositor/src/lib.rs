@@ -6,8 +6,10 @@
 //! the renderer) is the job of the next layers, which need the system libraries of the
 //! image and are tested there (D-083).
 
+mod screen;
 mod server;
 mod state;
 
+pub use screen::Screen;
 pub use server::Server;
 pub use state::WindowInfo;

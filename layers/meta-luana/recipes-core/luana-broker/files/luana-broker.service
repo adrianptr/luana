@@ -13,6 +13,7 @@ Slice=luana.slice
 Restart=on-failure
 RuntimeDirectory=luana
 RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
 StateDirectory=luana
 StateDirectoryMode=0700
 

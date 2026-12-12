@@ -1,0 +1,43 @@
+# The compositor (D-007, D-013): shows the windows of the apps on the display.
+# Not enabled by default yet: it takes the display over, and the shell does not exist yet.
+[Unit]
+Description=Luana compositor
+Documentation=https://github.com/adrianptr/luana
+After=local-fs.target systemd-udevd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/luana/luana-compositor
+Slice=luana.slice
+Restart=on-failure
+# The directory is shared with the broker: it stays when one of the two stops
+RuntimeDirectory=luana
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+
+# The display device and nothing else of /dev. It runs as root for now, because it has to
+# be the DRM master; a dedicated user with a seat comes with the input layer.
+PrivateDevices=no
+DevicePolicy=closed
+DeviceAllow=char-drm rw
+
+# Hardening: the display, its own socket and nothing else.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

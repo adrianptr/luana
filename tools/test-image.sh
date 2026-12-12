@@ -5,10 +5,11 @@
 #
 # Build the image first (tools/build.sh image). The script boots it without a window on a
 # fresh disk, waits for the login, runs the ptests of the broker crates, the end-to-end
-# check of the broker, the graphics check (kmscube) and the web engine check through the
-# serial console, prints every PASS/FAIL line and powers the system off. Exit status: 0 if
-# everything passed, 1 if a test failed, 2 if the system did not boot or answer in time.
-# The development image only: the tests are not in the images to be distributed.
+# check of the broker, the graphics check (kmscube), the compositor check and the web engine
+# check through the serial console, prints every PASS/FAIL line and powers the system off.
+# Exit status: 0 if everything passed, 1 if a test failed, 2 if the system did not boot or
+# answer in time. The development image only: the tests are not in the images to be
+# distributed.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -18,7 +19,7 @@ for arg in "$@"; do
     case "$arg" in
         --timeout=*) timeout="${arg#--timeout=}" ;;
         -h | --help)
-            sed -n '2,11s/^# \{0,1\}//p' "$0"
+            sed -n '2,12s/^# \{0,1\}//p' "$0"
             exit 0
             ;;
         *)
@@ -85,6 +86,9 @@ results="$work/results"
     # Graphics stack (Phase 2): GBM, EGL and OpenGL ES on the DRM device, drawn on the CPU
     # by llvmpipe in QEMU
     run_in_image 'if kmscube -c 30 >/tmp/kmscube.log 2>&1; then echo "PASS: kmscube draws through EGL and OpenGL ES"; else echo "FAIL: kmscube"; fi'
+    # shellcheck disable=SC2016
+    # Compositor: the display is opened through DRM, drawn on the CPU and a frame is shown
+    run_in_image 'if /usr/libexec/luana/luana-compositor --socket /run/luana/wayland-test --exit-after-first-frame >/tmp/compositor.log 2>&1; then echo "PASS: the compositor shows a frame on the display"; else echo "FAIL: compositor: $(tail -n 1 /tmp/compositor.log)"; fi'
     # shellcheck disable=SC2016
     # Web engine: the library is installed and every library it needs is found
     run_in_image 'lib=$(ls /usr/lib/libWPEWebKit-2.0.so.* 2>/dev/null | head -n 1); if [ -n "$lib" ] && ! ldd "$lib" | grep -q "not found"; then echo "PASS: WPE WebKit is installed and its libraries resolve"; else echo "FAIL: WPE WebKit libraries"; fi'

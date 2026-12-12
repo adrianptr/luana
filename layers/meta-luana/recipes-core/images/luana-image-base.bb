@@ -25,7 +25,7 @@ IMAGE_INSTALL += "packagegroup-luana-graphics"
 # The web engine every app runs on (D-051)
 IMAGE_INSTALL += "wpewebkit"
 # The broker: permissions, system operations, audit (D-082)
-IMAGE_INSTALL += "luana-broker"
+IMAGE_INSTALL += "luana-broker luana-compositor"
 # Recommended packages we do not want (R-02):
 #   squashfs-tools     bundles are mounted with the kernel driver
 #   busybox-udhcpc     second DHCP client: NetworkManager already does DHCP
