@@ -102,12 +102,14 @@ impl Screen {
     }
 
     /// Draws a frame and queues it for the next vertical blank. Nothing is queued when
-    /// nothing changed since the last frame.
+    /// nothing changed since the last frame. Returns how many window elements the frame
+    /// holds.
     ///
     /// # Errors
     /// Fails if the frame cannot be drawn or queued.
-    pub fn render(&mut self, server: &Server) -> io::Result<()> {
+    pub fn render(&mut self, server: &Server) -> io::Result<usize> {
         let elements = server.render_elements(&mut self.renderer);
+        let drawn = elements.len();
         let frame = self
             .compositor
             .render_frame(
@@ -122,7 +124,7 @@ impl Screen {
                 .queue_frame(())
                 .map_err(failed("queue frame"))?;
         }
-        Ok(())
+        Ok(drawn)
     }
 
     /// Tells the screen that the queued frame is on display (the page flip happened), so the

@@ -5,7 +5,7 @@
 #
 # Build the image first (tools/build.sh image). The script boots it without a window on a
 # fresh disk, waits for the login, runs the ptests of the broker crates, the end-to-end
-# check of the broker, the graphics check (kmscube), the compositor check and the web engine
+# check of the broker, the graphics check (kmscube), the compositor checks and the web engine
 # check through the serial console, prints every PASS/FAIL line and powers the system off.
 # Exit status: 0 if everything passed, 1 if a test failed, 2 if the system did not boot or
 # answer in time. The development image only: the tests are not in the images to be
@@ -89,6 +89,9 @@ results="$work/results"
     # shellcheck disable=SC2016
     # Compositor: the display is opened through DRM, drawn on the CPU and a frame is shown
     run_in_image 'if /usr/libexec/luana/luana-compositor --socket /run/luana/wayland-test --exit-after-first-frame >/tmp/compositor.log 2>&1; then echo "PASS: the compositor shows a frame on the display"; else echo "FAIL: compositor: $(tail -n 1 /tmp/compositor.log)"; fi'
+    # shellcheck disable=SC2016
+    # Windows: an app opens a window and the compositor draws it on the display
+    run_in_image 'sock=/run/luana/wayland-test2; rm -f $sock; /usr/libexec/luana/luana-compositor --socket $sock --exit-after-window-drawn >/tmp/window.log 2>&1 & comp=$!; sleep 1; /usr/libexec/luana/luana-test-window $sock >/tmp/test-window.log 2>&1 & if wait $comp; then echo "PASS: the compositor draws the window of an app"; else echo "FAIL: window: $(tail -n 1 /tmp/window.log)"; fi'
     # shellcheck disable=SC2016
     # Web engine: the library is installed and every library it needs is found
     run_in_image 'lib=$(ls /usr/lib/libWPEWebKit-2.0.so.* 2>/dev/null | head -n 1); if [ -n "$lib" ] && ! ldd "$lib" | grep -q "not found"; then echo "PASS: WPE WebKit is installed and its libraries resolve"; else echo "FAIL: WPE WebKit libraries"; fi'

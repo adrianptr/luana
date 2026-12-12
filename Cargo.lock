@@ -235,6 +235,8 @@ dependencies = [
  "install",
  "serde_json",
  "testutil",
+ "wayland-client",
+ "wayland-protocols",
 ]
 
 [[package]]

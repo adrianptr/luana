@@ -12,10 +12,16 @@ publish = false
 name = "luana-devctl"
 path = "src/main.rs"
 
+[[bin]]
+name = "luana-test-window"
+path = "src/bin/test_window.rs"
+
 [dependencies]
 install = { path = "../install" }
 serde_json = "1"
 testutil = { path = "../testutil" }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client"] }
 
 [lints]
 workspace = true

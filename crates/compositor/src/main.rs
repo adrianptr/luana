@@ -5,7 +5,9 @@
 //!
 //! Options: `--drm PATH` (default: the first `/dev/dri/card*`), `--socket PATH`
 //! (default `/run/luana/wayland-0`), `--exit-after-first-frame` (used by the image tests:
-//! exit with status 0 as soon as one frame has been shown on the display).
+//! exit with status 0 as soon as one frame has been shown on the display),
+//! `--exit-after-window-drawn` (the same, but only once a frame that holds an app's window
+//! has been shown).
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -26,6 +28,7 @@ struct Options {
     drm: Option<PathBuf>,
     socket: PathBuf,
     exit_after_first_frame: bool,
+    exit_after_window_drawn: bool,
 }
 
 /// Everything the event loop works on.
@@ -33,6 +36,10 @@ struct Loop {
     screen: Screen,
     server: Server,
     frames: u64,
+    /// Frames shown since a frame holding a window was queued
+    frames_with_window: u64,
+    /// Whether the frame now on its way to the display holds a window
+    window_queued: bool,
 }
 
 fn parse_options() -> Result<Options, String> {
@@ -40,6 +47,7 @@ fn parse_options() -> Result<Options, String> {
         drm: None,
         socket: PathBuf::from("/run/luana/wayland-0"),
         exit_after_first_frame: false,
+        exit_after_window_drawn: false,
     };
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -47,6 +55,7 @@ fn parse_options() -> Result<Options, String> {
             "--drm" => options.drm = Some(args.next().ok_or("--drm needs a path")?.into()),
             "--socket" => options.socket = args.next().ok_or("--socket needs a path")?.into(),
             "--exit-after-first-frame" => options.exit_after_first_frame = true,
+            "--exit-after-window-drawn" => options.exit_after_window_drawn = true,
             other => return Err(format!("unknown option {other}")),
         }
     }
@@ -90,10 +99,15 @@ fn run(options: &Options) -> Result<(), Box<dyn std::error::Error>> {
         .insert_source(notifier, |event, _metadata, state| match event {
             DrmEvent::VBlank(_) => {
                 state.frames += 1;
-                let shown = state
-                    .screen
-                    .frame_presented()
-                    .and_then(|()| state.screen.render(&state.server));
+                if state.window_queued {
+                    state.frames_with_window += 1;
+                }
+                let shown = state.screen.frame_presented().and_then(|()| {
+                    state.window_queued = false;
+                    let drawn = state.screen.render(&state.server)?;
+                    state.window_queued = drawn > 0;
+                    Ok(())
+                });
                 if let Err(err) = shown {
                     eprintln!("luana-compositor: {err}");
                 }
@@ -105,14 +119,24 @@ fn run(options: &Options) -> Result<(), Box<dyn std::error::Error>> {
         screen,
         server,
         frames: 0,
+        frames_with_window: 0,
+        window_queued: false,
     };
-    state.screen.render(&state.server)?;
+    state.window_queued = state.screen.render(&state.server)? > 0;
 
     let started = Instant::now();
     loop {
         event_loop.dispatch(POLL_INTERVAL, &mut state)?;
         state.server.dispatch()?;
-        if options.exit_after_first_frame {
+        if options.exit_after_window_drawn {
+            if state.frames_with_window > 0 {
+                println!("PASS: a window of an app is drawn on the display");
+                return Ok(());
+            }
+            if started.elapsed() > FIRST_FRAME_TIMEOUT {
+                return Err("no window was drawn within the time limit".into());
+            }
+        } else if options.exit_after_first_frame {
             if state.frames > 0 {
                 println!(
                     "PASS: the display shows frames ({})",
