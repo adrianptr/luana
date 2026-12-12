@@ -5,6 +5,8 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
+use smithay::backend::renderer::element::surface::WaylandSurfaceRenderElement;
+use smithay::backend::renderer::pixman::PixmanRenderer;
 use smithay::reexports::wayland_server::{Display, ListeningSocket};
 
 use crate::state::{ClientState, State, WindowInfo};
@@ -64,5 +66,13 @@ impl Server {
     #[must_use]
     pub fn windows(&self) -> Vec<WindowInfo> {
         self.state.windows()
+    }
+
+    /// The elements that draw the windows now, front to back.
+    pub(crate) fn render_elements(
+        &self,
+        renderer: &mut PixmanRenderer,
+    ) -> Vec<WaylandSurfaceRenderElement<PixmanRenderer>> {
+        self.state.render_elements(renderer)
     }
 }

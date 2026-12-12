@@ -1,5 +1,11 @@
 //! The protocol state: the globals the compositor offers and the windows of the apps.
 
+use smithay::backend::renderer::element::Kind;
+use smithay::backend::renderer::element::surface::{
+    WaylandSurfaceRenderElement, render_elements_from_surface_tree,
+};
+use smithay::backend::renderer::pixman::PixmanRenderer;
+use smithay::backend::renderer::utils::{RendererSurfaceStateUserData, on_commit_buffer_handler};
 use smithay::delegate_compositor;
 use smithay::delegate_seat;
 use smithay::delegate_shm;
@@ -13,14 +19,13 @@ use smithay::reexports::wayland_server::{Client, DisplayHandle};
 use smithay::utils::Serial;
 use smithay::wayland::buffer::BufferHandler;
 use smithay::wayland::compositor::{
-    BufferAssignment, CompositorClientState, CompositorHandler, CompositorState, SurfaceAttributes,
-    with_states,
+    CompositorClientState, CompositorHandler, CompositorState, with_states,
 };
 use smithay::wayland::shell::xdg::{
     PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
     XdgToplevelSurfaceData,
 };
-use smithay::wayland::shm::{ShmHandler, ShmState, with_buffer_contents};
+use smithay::wayland::shm::{ShmHandler, ShmState};
 
 /// What the compositor knows about a window of an app.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -93,6 +98,39 @@ impl State {
     }
 }
 
+/// Distance between the corners of two windows opened one after the other, in pixels.
+const CASCADE_STEP: i32 = 32;
+
+impl State {
+    /// The elements to draw for the windows that are mapped, the oldest first at the back.
+    /// Until the shell decides the layout (D-007), windows cascade from the top left corner.
+    pub(crate) fn render_elements(
+        &self,
+        renderer: &mut PixmanRenderer,
+    ) -> Vec<WaylandSurfaceRenderElement<PixmanRenderer>> {
+        let mut elements = Vec::new();
+        let mut offset = 0;
+        for window in self.windows.iter().filter(|window| window.toplevel.alive()) {
+            if window.size.is_none() {
+                continue;
+            }
+            let mut window_elements = render_elements_from_surface_tree(
+                renderer,
+                window.toplevel.wl_surface(),
+                (offset, offset),
+                1.0,
+                1.0,
+                Kind::Unspecified,
+            );
+            // The front window comes first in the list
+            window_elements.append(&mut elements);
+            elements = window_elements;
+            offset += CASCADE_STEP;
+        }
+        elements
+    }
+}
+
 impl CompositorHandler for State {
     fn compositor_state(&mut self) -> &mut CompositorState {
         &mut self.compositor
@@ -109,26 +147,23 @@ impl CompositorHandler for State {
     }
 
     fn commit(&mut self, surface: &WlSurface) {
-        // The buffer is only measured: its pixels reach the screen through the renderer of
-        // the next layer. Releasing it tells the app it may draw again.
-        let assignment = with_states(surface, |states| {
+        // Smithay keeps the committed buffer for the renderer and releases the previous
+        // one, which tells the app it may draw again.
+        on_commit_buffer_handler::<Self>(surface);
+        let size = with_states(surface, |states| {
             states
-                .cached_state
-                .get::<SurfaceAttributes>()
-                .current()
-                .buffer
-                .take()
+                .data_map
+                .get::<RendererSurfaceStateUserData>()
+                .and_then(|data| data.lock().ok())
+                .and_then(|data| data.buffer_size())
+                .map(|size| (size.w, size.h))
         });
-        if let Some(BufferAssignment::NewBuffer(buffer)) = assignment {
-            let size = with_buffer_contents(&buffer, |_, _, data| (data.width, data.height));
-            if let Some(window) = self
-                .windows
-                .iter_mut()
-                .find(|window| window.toplevel.wl_surface() == surface)
-            {
-                window.size = size.ok();
-            }
-            buffer.release();
+        if let Some(window) = self
+            .windows
+            .iter_mut()
+            .find(|window| window.toplevel.wl_surface() == surface)
+        {
+            window.size = size;
         }
     }
 }

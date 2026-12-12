@@ -102,7 +102,9 @@ R-34, R-37, R-38, R-40, R-41, R-43…R-45).
   tested on the host; the screen part opens the DRM device, takes the first connected
   connector with its preferred mode and draws with Smithay's pixman renderer into dumb
   buffers, so it needs no GPU (D-050); `tools/test-image.sh` checks in QEMU that a frame
-  reaches the display. Left for the next slices: drawing the windows, input (libinput and
+  reaches the display. Windows are drawn by Smithay's surface render elements (the committed
+  buffer is kept by `on_commit_buffer_handler`), cascaded until the shell sets the layout.
+  Left for the next slices: the in-image check of a drawn window, input (libinput and
   a seat: today the unit runs as root so that it can be the DRM master), the Wayland socket
   in the event loop instead of the 5 ms poll, the GPU path (GBM + GLES), the private
   protocol with the shell.

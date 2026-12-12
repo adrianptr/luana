@@ -93,7 +93,7 @@ fn run(options: &Options) -> Result<(), Box<dyn std::error::Error>> {
                 let shown = state
                     .screen
                     .frame_presented()
-                    .and_then(|()| state.screen.render());
+                    .and_then(|()| state.screen.render(&state.server));
                 if let Err(err) = shown {
                     eprintln!("luana-compositor: {err}");
                 }
@@ -106,7 +106,7 @@ fn run(options: &Options) -> Result<(), Box<dyn std::error::Error>> {
         server,
         frames: 0,
     };
-    state.screen.render()?;
+    state.screen.render(&state.server)?;
 
     let started = Instant::now();
     loop {

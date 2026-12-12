@@ -2,20 +2,19 @@
 //!
 //! The renderer is Smithay's pixman one and the buffers are "dumb" DRM buffers, so this
 //! works on every display driver with no GPU involved (D-050); the GPU path (GBM + GLES)
-//! comes later, for the hardware that has one. For now the screen shows a background colour:
-//! drawing the windows of the apps is the next slice.
+//! comes later, for the hardware that has one. It shows a background colour and the windows of the apps on top of it.
 
 use std::fs::OpenOptions;
 use std::io;
 use std::os::fd::OwnedFd;
 use std::path::Path;
 
+use crate::Server;
 use smithay::backend::allocator::Fourcc;
 use smithay::backend::allocator::dumb::DumbAllocator;
 use smithay::backend::drm::compositor::{DrmCompositor, FrameFlags};
 use smithay::backend::drm::{DrmDevice, DrmDeviceFd, DrmDeviceNotifier};
 use smithay::backend::renderer::ImportDma;
-use smithay::backend::renderer::element::solid::SolidColorRenderElement;
 use smithay::backend::renderer::pixman::PixmanRenderer;
 use smithay::output::OutputModeSource;
 use smithay::reexports::drm::control::{Device as ControlDevice, ModeTypeFlags, connector, crtc};
@@ -107,8 +106,8 @@ impl Screen {
     ///
     /// # Errors
     /// Fails if the frame cannot be drawn or queued.
-    pub fn render(&mut self) -> io::Result<()> {
-        let elements: [SolidColorRenderElement; 0] = [];
+    pub fn render(&mut self, server: &Server) -> io::Result<()> {
+        let elements = server.render_elements(&mut self.renderer);
         let frame = self
             .compositor
             .render_frame(
