@@ -7,6 +7,10 @@ license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
 
+[[bin]]
+name = "luana-compositor"
+path = "src/main.rs"
+
 [dependencies]
 smithay = { version = "0.7.0", default-features = false, features = ["wayland_frontend", "backend_drm", "backend_gbm", "renderer_pixman"] }
 
